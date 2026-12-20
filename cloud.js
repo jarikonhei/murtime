@@ -33,21 +33,37 @@ const studyCloud=(()=>{
    detach();
    if(!user){client.state('signedOut');return}
    const id=generation;
-   const source=client.source(user.uid,explicit);
+   const state=k=>{if(id===generation)client.state(k,user.email)};
+   const byUser=explicit;
    explicit=false;
+   state('syncing');
+   // Refuse to upload into an open test database. Only probe a fixed dummy path.
+   if(config.projectId){
+    try{
+     const root='https://firestore.googleapis.com/v1/projects/'+config.projectId+'/databases/(default)/documents';
+     const check=await fetch(root+'/users/murtime-setup-check/devices/permission-check?mask.fieldPaths=ready',{credentials:'omit',cache:'no-store'});
+     const status=await check.json();
+     if(check.status!==403||status.error?.status!=='PERMISSION_DENIED'||
+        status.error.details?.some(detail=>detail.reason)){
+      state('cloudBlocked');return;
+     }
+    }catch{state('syncError');return}
+    if(id!==generation)return;
+   }
+   const source=client.source(user.uid,byUser);
    if(!source){
     client.state('wrongProfile',user.email);
     return;
    }
    const devices=dbApi.collection(db,'users',user.uid,'devices');
    const doc=dbApi.doc(devices,source);
-   const state=k=>{if(id===generation)client.state(k,user.email)};
+   const fail=error=>state(error.code==='permission-denied'?'cloudBlocked':'syncError');
    const push=()=>{
     if(id!==generation)return;
-    const history=client.local();
+    const history=client.local(user.uid);
     if(!history)return;
     state('syncing');
-    dbApi.setDoc(doc,{days:encode(history)}).catch(()=>state('syncError'));
+    dbApi.setDoc(doc,{days:encode(history)}).catch(fail);
    };
    stop=client.listen(push);
    push();
@@ -57,7 +73,7 @@ const studyCloud=(()=>{
      client.replace(snapshot.docs.filter(d=>d.id!==source).map(d=>d.data().days));
      state(snapshot.metadata.hasPendingWrites?'syncing':'synced');
     }else state('syncing');
-   },()=>state('syncError'));
+   },fail);
   });
   return async ()=>{
    if(auth.currentUser)return authApi.signOut(auth);

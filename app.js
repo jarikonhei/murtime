@@ -235,7 +235,7 @@ async function connectAccount(){
    if(!save()){delete s.cloudSource;return null}
    return s.cloudSource.id;
   },
-  local:()=>testing?null:s.history,
+  local:uid=>testing||s.cloudSource?.uid!==uid?null:s.history,
   listen(push){syncHistory=push;return ()=>{syncHistory=null}},
   replace(days){
    otherDevices=days;
@@ -252,7 +252,14 @@ async function connectAccount(){
 $('googleButton').onclick=async()=>{
  if(testing||s.mode==='run'||!cloudAction)return;
  $('googleButton').disabled=true;
- try{await cloudAction()}catch{cloudStatus='syncError'}
+ try{await cloudAction()}catch(error){
+  const messages={
+   'auth/popup-closed-by-user':'signedOut','auth/cancelled-popup-request':'signedOut',
+   'auth/unauthorized-domain':'googleDomain','auth/operation-not-allowed':'googleSetup',
+   'auth/configuration-not-found':'googleSetup','auth/popup-blocked':'googlePopup'
+  };
+  cloudStatus=messages[error.code]||'syncError';
+ }
  renderAccount();
 };
 function summary(){

@@ -1,6 +1,10 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ googleDomain:['This website is not yet authorized for Google sign-in.','Домен сайта ещё не добавлен в Firebase Authentication.','Este sitio aún no está autorizado para acceder con Google.'],
+ googleSetup:['Google sign-in is not enabled yet.','Вход через Google ещё не включён в Firebase.','El acceso con Google aún no está activado.'],
+ googlePopup:['Allow pop-ups for this site and try again.','Разреши всплывающие окна для этого сайта и попробуй снова.','Permite las ventanas emergentes e inténtalo de nuevo.'],
+ cloudBlocked:['Cloud access is unavailable. Your history is safe on this device.','Нет доступа к Firestore. История сохранена на устройстве.','Sin acceso a Firestore. El historial sigue en el dispositivo.'],
  googleLogin:['Sign in with Google','Войти через Google','Acceder con Google'],
  googleLogout:['Sign out','Выйти из аккаунта','Cerrar sesión'],
  signedOut:['Signing in syncs this device’s study history with your account.','При входе история занятий с этого устройства синхронизируется с аккаунтом.','Al acceder se sincroniza el historial de estudio de este dispositivo.'],
