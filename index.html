@@ -14,6 +14,7 @@
 <link rel="manifest" href="app.webmanifest" crossorigin="use-credentials">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="planner.css">
 </head>
 <body data-mode="idle">
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -314,6 +315,7 @@
 <button id="shieldButton" data-label="shields"><svg><use href="#shield"/></svg><span id="stock">1</span><span aria-hidden="true">+</span></button>
 <button id="lighting" class="circle"><svg viewBox="0 0 24 24"><path id="luna" d="M21 14A9.4 9.4 0 0 1 10 3A9.4 9.4 0 1 0 21 14Z"/><g id="sol"><circle cx="12" cy="12" r="4.5"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.4 6.4M17.6 17.6L19 19M5 19L6.4 17.6M17.6 6.4L19 5"/></g></svg></button>
 <button id="wallet"><svg class="bag"><use href="#bag"/></svg><svg class="money"><use href="#coin"/></svg><b id="balance">0</b></button>
+<button class="circle" id="plannerButton" data-icon="tasks" data-label="planner"></button>
 <button data-label="report" class="circle" id="stats"><svg><use href="#bars"/></svg></button>
 <button data-label="options" class="circle" id="settings"><svg><use href="#gear"/></svg></button></header>
 <section class="panel">
@@ -329,6 +331,15 @@
 <button id="streakButton" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#flame"/></svg><b id="streakValue">0</b></button>
 <button id="deathButton"><svg><use href="#ghost"/></svg><span data-text="deaths"></span><b id="deaths">0</b></button></div>
 </div>
+<section id="homeTasks" data-label="planner">
+ <div id="homeTaskBar">
+  <button id="homeOpen" data-icon="tasks" data-label="planner"></button>
+  <select id="homeList" data-label="taskLists"></select>
+  <span id="homeCount"></span>
+  <button data-label="addTask" data-icon="plus" id="homeAdd"></button>
+ </div>
+ <div id="homeRows"></div>
+</section>
 <section id="store" hidden>
 <div id="giftCaption" role="status" hidden></div>
 <div id="earning" class="earning"><svg class="money"><use href="#coin"/></svg><span data-text="reward"></span><div class="meter"><i id="earned"></i></div><b id="portion"></b></div>
@@ -338,6 +349,70 @@
 </section>
 </section>
 </main>
+<dialog id="planner" aria-labelledby="plannerTitle">
+ <div class="pWrap">
+  <div class="pTop">
+   <button class="circle" id="pBack" data-label="back" data-icon="back"></button>
+   <h1 data-text="planner" id="plannerTitle"></h1>
+   <button id="pNewList" data-icon="plus"><span data-text="newList"></span></button>
+  </div>
+  <div class="pLayout">
+   <nav id="pLists" data-label="taskLists"></nav>
+   <section class="pPage">
+    <div class="pHeading"><h2 id="pTitle"></h2><button id="pEditList" data-label="editList" data-icon="edit"></button>
+     <button id="pSort" data-icon="sort" data-label="sortDate"></button>
+    </div>
+    <div id="pCalendar">
+     <div class="pMonth">
+      <button data-icon="back" id="pPrev" data-label="prevWeek"></button>
+      <div class="pPick"><span id="pMonthName"></span><input type="date" id="pDate" data-label="pickDate"></div>
+      <button data-icon="next" id="pNext" data-label="nextWeek"></button>
+     </div>
+     <div id="pDays"></div>
+    </div>
+    <div class="pTools">
+     <input id="pSearch" type="search" autocomplete="off" data-label="findTask">
+     <button id="pAdd" data-icon="plus"><span data-text="addTask"></span></button>
+    </div>
+    <div id="pOpen"></div>
+    <details id="pFinished"><summary id="pCount"></summary><div id="pDone"></div></details>
+   </section>
+  </div>
+ </div>
+</dialog>
+<dialog id="pEditor" aria-labelledby="pAction">
+ <form id="pForm">
+  <div class="pHeading"><h2 id="pAction"></h2>
+   <button type="button" data-icon="star" id="pImportant" data-label="starred"></button>
+   <button type="button" id="pCancel" data-label="close" data-icon="close"></button>
+  </div>
+  <input type="text" id="pName" maxlength="160" required autocomplete="off">
+  <fieldset id="pFields">
+   <textarea id="pNotes" rows="2" maxlength="4000" data-label="notes"></textarea>
+   <label><span data-text="taskList"></span><select id="pList"></select></label>
+   <div class="pPair">
+    <label><span data-text="pickDate"></span><input type="date" id="pDue" min="1000-01-01" max="9999-12-31"></label>
+    <label><span data-text="taskTime"></span><input type="time" id="pTime"></label>
+   </div>
+   <div class="pShortcuts">
+    <button type="button" data-text="today" id="pToday"></button>
+    <button type="button" data-text="tomorrow" id="pTomorrow"></button>
+    <button type="button" data-text="noDate" id="pNone"></button>
+   </div>
+   <label><span data-text="repeatTask"></span><select id="pRepeat">
+    <option value="" data-text="noRepeat"></option><option value="daily" data-text="daily"></option>
+    <option value="weekly" data-text="weekly"></option><option value="monthly" data-text="monthly"></option>
+   </select></label>
+   <div id="pSubs"></div>
+   <button type="button" data-icon="plus" id="pAddSub"><span data-text="newSub"></span></button>
+  </fieldset>
+  <div class="pBottom">
+   <button type="button" id="pDelete" data-icon="trash" data-label="deleteItem"></button>
+   <button id="pSave" class="primary" data-text="saveTask"></button>
+  </div>
+  <small id="pPrivacy" data-text="taskPrivacy"></small>
+ </form>
+</dialog>
 <div id="overlay" hidden>
 <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="heading">
 <button class="circle" id="close" data-label="close"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
@@ -450,5 +525,7 @@
 <script src="truffle.js"></script>
 <script src="firebase-config.js"></script>
 <script src="cloud.js"></script>
+<script src="planner-model.js"></script>
+<script src="planner.js"></script>
 <script src="app.js"></script>
 </body></html>

@@ -87,7 +87,7 @@ const studyCloud=(()=>{
     const self=snapshot.docs.find(d=>d.id===source);
     const remote=snapshot.docs.filter(d=>d.id!==source).map(d=>d.data().days);
     const signature=JSON.stringify(remote);
-    if(signature!==others){others=signature;client.replace(remote)}
+    if(signature!==others){others=signature;client.replace(remote,user.uid)}
     if(!ready){
      const saved=self?.data().days;
      client.restore(saved);

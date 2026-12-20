@@ -219,7 +219,7 @@ function studyHistory(){
 // The starter shield is shared. A negative contribution spends a remote shield.
 function exportDays(){
  const {bonusCoins,spent,purchases,wearing,wearingAt=0,shields,deaths,resetAt=0,giftUnlocked,pairUnlocked}=s;
- return {...studyCloud.encode(s.history),_progress:{bonusCoins,spent,purchases,wearing,wearingAt,shields,deaths,resetAt,giftUnlocked,pairUnlocked}};
+ return {...studyCloud.encode(s.history),_planner:s.planner||{},_progress:{bonusCoins,spent,purchases,wearing,wearingAt,shields,deaths,resetAt,giftUnlocked,pairUnlocked}};
 }
 function progress(){
  if(testing)return s;
@@ -280,11 +280,23 @@ async function connectAccount(){
    for(const [day,row] of Object.entries(studyCloud.merge({},[days]))){
     if(row[1]>(s.history[day]?.[1]||0)){s.history[day]=row;changed=true}
    }
+   // Recover newer revisions saved by this installation before sending local changes.
+   if(days._planner){
+    const newest=plannerModel.merge([s.planner,days._planner]);
+    for(const [id,row] of newest){
+     if(row===s.planner?.[id])continue;
+     s.planner??={};s.planner[id]=row;changed=true;
+    }
+   }
    if(changed){save();summary();showBalance()}
   },
   listen(push){syncHistory=push;return ()=>{syncHistory=null}},
-  replace(days){
+  replace(days,uid){
    otherDevices=days;
+   if(uid&&uid===s.cloudSource?.uid){
+    const merged=plannerModel.merge(days.map(d=>d?._planner));
+    cacheTasks({uid,rows:Object.fromEntries(merged)});
+   }
    if(testing)return;
    summary();showBalance();showStatus();
    if(shopping)showSection(category,true);
@@ -292,7 +304,13 @@ async function connectAccount(){
    if(currentSheet==='reset'||currentSheet==='shields')renderService(currentSheet);
    if(currentSheet==='report')stats();
   },
-  state(status,email=''){cloudStatus=status;accountEmail=email;renderAccount()}
+  state(status,email=''){
+   cloudStatus=status;accountEmail=email;
+   if(status==='signedOut'||status==='wrongProfile'){
+    cacheTasks(null);planner.refresh();
+   }
+   renderAccount();
+  }
  };
  try{
   cloudAction=await studyCloud.connect(firebaseConfig,client);
@@ -318,6 +336,7 @@ $('googleButton').onclick=async()=>{
 };
 function summary(){
  lastDay=key(new Date());
+ planner.refresh();
  const history=studyHistory();
  $('total').textContent=duration((history[lastDay]||[0])[0]);
  updateStreak(history);
@@ -747,6 +766,7 @@ function closeSheet(){
  document.querySelector('main').removeAttribute('inert');
 }
 function openSheet(id){
+ if(id==='stop')planner.close();
  currentSheet=id;
  if(id==='options'){renderAccount();$('redeem').reset();promoMessage('')}
  if(id==='report'){selectedDate=null;stats()}
@@ -776,6 +796,7 @@ $('wipeConfirm').onclick=()=>{
  const {lang,theme,minutes,sound,awake,strict,breaks,interval,pauseLength,playful}=s;
  s={...defaults(),lang,theme,minutes,sound,awake,strict,breaks,interval,pauseLength,playful};
  if(!save()){s=previous;$('paymentError').hidden=false;return}
+ cacheTasks(null);
  category='skin';selection=null;
  $('shelf').replaceChildren();
  document.body.classList.remove('fall');
@@ -785,7 +806,7 @@ $('wipeConfirm').onclick=()=>{
 $('settings').onclick=()=>openSheet('options');
 $('overlay').onclick=e=>{if(e.target===$('overlay'))closeSheet()};
 $('close').onclick=$('stay').onclick=closeSheet;
-window.back=()=>{if(currentSheet){closeSheet();return true}if(shopping){exitShop();return true}return false};
+window.back=()=>{if(planner.back())return true;if(currentSheet){closeSheet();return true}if(shopping){exitShop();return true}return false};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 opts.forEach(k=>$(k).onchange=()=>{
  s[k]=$(k).checked;if(k==='sound')audioReady();save();
@@ -1059,6 +1080,31 @@ function demo(id){
 $('adminButton').onclick=showTests;
 $('leaveAdmin').onclick=()=>location.reload();
 
+// Keep a read-only snapshot for offline starts. Never send it as this device's edits.
+let taskCache=null;
+try{taskCache=JSON.parse(localStorage.getItem('mur.tasks.cache'))}catch{}
+function cacheTasks(value){
+ taskCache=value;
+ try{
+  if(value)localStorage.setItem('mur.tasks.cache',JSON.stringify(value));
+  else localStorage.removeItem('mur.tasks.cache');
+ }catch{} // The live records remain available if there is no storage space.
+}
+const planner=createPlanner({
+ t,
+ read:()=>({home:s.homeList,sources:[s.planner,
+  !testing&&taskCache?.uid===s.cloudSource?.uid?taskCache?.rows:null]}),
+ write(delta){
+  const previous=s;
+  const records={...s.planner,...delta};
+  // Leave space for study history and rewards in the per-installation Firestore document.
+  if(new Blob([JSON.stringify(records)]).size>640000)return false;
+  s={...s,planner:records};
+  if(save())return true;
+  s=previous;return false;
+ },
+ selectHome(homeList){s.homeList=homeList;save()}
+});
 translate();
 syncTime();
 setInterval(syncTime,1000);
