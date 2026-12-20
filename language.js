@@ -1,6 +1,21 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ googleLogin:['Sign in with Google','Войти через Google','Acceder con Google'],
+ googleLogout:['Sign out','Выйти из аккаунта','Cerrar sesión'],
+ signedOut:['Signing in syncs this device’s study history with your account.','При входе история занятий с этого устройства синхронизируется с аккаунтом.','Al acceder se sincroniza el historial de estudio de este dispositivo.'],
+ syncing:['Syncing study history…','Синхронизация занятий…','Sincronizando el historial…'],
+ synced:['Study history synced','История занятий синхронизирована','Historial sincronizado'],
+ wrongProfile:['This device’s history belongs to a different account. Sign out and use the original account.','История привязана к другому аккаунту. Выйди и выбери исходный аккаунт.','Este historial pertenece a otra cuenta. Usa la cuenta original.'],
+ syncError:['Connection failed. Study history stays on your device.','Не удалось подключиться. История осталась на устройстве.','Sin conexión. Tu historial sigue en el dispositivo.'],
+ logoutFirst:['Sign out before resetting local progress. Cloud history will stay in your account.','Для сброса на устройстве выйди из аккаунта. Облачная история сохранится.','Cierra sesión para borrar el progreso local. El historial en la nube se conservará.'],
+ streak:['Study streak','Ударный режим','Racha de estudio'],
+ inARow:['Days in a row','Дней подряд','Días seguidos'],
+ record:['Best streak','Рекорд в днях','Récord en días'],
+ dayDone:['Today counts!','Сегодняшний день засчитан!','¡Hoy ya cuenta!'],
+ dayPending:['Complete a session today to keep your streak.','Заверши занятие сегодня, чтобы продлить серию.','Completa una sesión hoy para mantener tu racha.'],
+ beginStreak:['Finish a session to start your streak.','Заверши занятие, чтобы начать серию.','Completa una sesión para empezar tu racha.'],
+ streakRule:['One completed session a day is enough. A missed day resets the streak. Your best stays.','Достаточно одного завершённого занятия в день. Если пропустить день, серия начнётся заново, а рекорд сохранится.','Basta con una sesión completa al día. Si te saltas un día, la racha se reinicia y conservas tu récord.'],
  trySkin:['Try new skin','Примерить новый скин','Probar aspecto'],
  switchBack:['Previous skin','Вернуть прежний скин','Volver al anterior'],
  adminButton:['Admin ▾','Админ ▾','Admin ▾'],

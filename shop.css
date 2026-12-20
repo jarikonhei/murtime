@@ -528,3 +528,23 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
  #chart[data-period=year]{gap:5px}
  #chart[data-period=year] button{padding:7px 2px}
 }
+
+/* Daily study streak */
+.footStats{container-type:inline-size;gap:clamp(6px,2vw,12px)}
+.footStats:before{display:none}
+#streakButton{order:1;gap:4px;padding:0 7px;height:34px;border-radius:14px;color:var(--muted);font-size:15px;font-weight:900;background:var(--faint)}
+#streakButton svg{width:19px;height:23px}
+#streakButton.lit{background:#ffebce;color:#944516}
+.night #streakButton.lit{background:#59362a;color:#ffda98}
+#streakButton:not(.lit) svg{filter:saturate(.4)}
+#streak .summary strong{display:flex;align-items:center;gap:6px;min-height:36px;font-size:26px}
+#streak .summary svg{width:25px;height:31px}
+#lastSeven{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:23px 0;text-align:center;color:var(--muted);font-size:13px}
+#lastSeven b{display:grid;place-items:center;margin:6px auto 0;width:min(100%,40px);aspect-ratio:1;border-radius:50%;background:var(--faint)}
+#lastSeven .studied{background:#ffdfae;color:#934416;font-size:18px}
+#lastSeven div:last-child b{outline:2px solid #f29743;outline-offset:1px}
+#dailyStatus{font-weight:900;color:var(--ink);font-size:17px;margin-bottom:8px}
+#viewStats{margin:22px 0 5px}
+@container (max-width:315px){#deathButton span{position:absolute;clip-path:inset(50%);width:1px;height:1px}}
+#account{padding:16px;background:var(--faint);border-radius:18px;margin-bottom:16px;overflow-wrap:anywhere}
+#account .primary{margin:12px 0 3px;height:46px}

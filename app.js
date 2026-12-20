@@ -209,13 +209,95 @@ function save(){
  try{localStorage.setItem('mur',JSON.stringify(s.mode==='win'?{...s,mode:'idle',gained:0}:s))}catch(e){ok=false}
  screen();return ok;
 }
+// Keep the local ledger intact for offline use and shop accounting.
+let otherDevices=[],syncHistory=null,cloudAction=null,cloudStatus='syncing',accountEmail='';
+function studyHistory(){
+ return testing||!otherDevices.length?s.history:studyCloud.merge(s.history,otherDevices);
+}
+function renderAccount(){
+ $('account').hidden=!firebaseConfig||testing;
+ const run=s.mode==='run';
+ $('googleButton').disabled=run||!cloudAction;
+ $('googleButton').textContent=t(accountEmail?'googleLogout':'googleLogin');
+ $('accountStatus').textContent=[accountEmail,t(cloudStatus),run?t('finishFirst'):''].filter(Boolean).join(' · ');
+ $('clearProgress').disabled=run||!!accountEmail;
+ $('finishFirst').hidden=!run&&!accountEmail;
+ $('finishFirst').textContent=t(run?'finishFirst':'logoutFirst');
+}
+async function connectAccount(){
+ if(!firebaseConfig)return;
+ const client={
+  source(uid,explicit){
+   if(testing)return null;
+   if(s.cloudSource)return s.cloudSource.uid===uid?s.cloudSource.id:null;
+   if(!explicit)return null;
+   s.cloudSource={uid,id:crypto.randomUUID()};
+   if(!save()){delete s.cloudSource;return null}
+   return s.cloudSource.id;
+  },
+  local:()=>testing?null:s.history,
+  listen(push){syncHistory=push;return ()=>{syncHistory=null}},
+  replace(days){
+   otherDevices=days;
+   summary();
+   if(currentSheet==='report')stats();
+  },
+  state(status,email=''){cloudStatus=status;accountEmail=email;renderAccount()}
+ };
+ try{
+  cloudAction=await studyCloud.connect(firebaseConfig,client);
+  renderAccount();
+ }catch{client.state('syncError')}
+}
+$('googleButton').onclick=async()=>{
+ if(testing||s.mode==='run'||!cloudAction)return;
+ $('googleButton').disabled=true;
+ try{await cloudAction()}catch{cloudStatus='syncError'}
+ renderAccount();
+};
 function summary(){
  lastDay=key(new Date());
- $('total').textContent=duration((s.history[lastDay]||[0])[0]);
+ const history=studyHistory();
+ $('total').textContent=duration((history[lastDay]||[0])[0]);
+ updateStreak(history);
 }
 // Local calendar boundaries keep day keys stable through clock changes.
 let period='week',selectedDate=null;
 const dateAt=(d,days=0,months=0)=>new Date(d.getFullYear(),d.getMonth()+months,d.getDate()+days,12);
+// Use calendar days, so a daylight-saving change cannot break a streak.
+function updateStreak(history=studyHistory()){
+ const today=dateAt(new Date());
+ const studied=d=>history[key(d)]?.[1]>0;
+ const done=studied(today);
+ let current=0;
+ for(let d=done?today:dateAt(today,-1);studied(d);d=dateAt(d,-1))current++;
+ $('streakValue').textContent=current;
+ $('streakButton').classList.toggle('lit',done);
+ $('streakButton').setAttribute('aria-label',t('streak')+' · '+t('inARow')+' '+current);
+ if(currentSheet!=='streak')return;
+ let previous='',run=0,best=0;
+ for(const day of Object.keys(history).sort()){
+  if(day>key(today)||!history[day][1])continue;
+  const date=new Date(day+'T12:00:00');
+  run=key(dateAt(date,-1))===previous?run+1:1;
+  best=Math.max(best,run);previous=day;
+ }
+ $('currentRun').textContent=current;
+ $('bestRun').textContent=best;
+ $('dailyStatus').textContent=t(done?'dayDone':current?'dayPending':'beginStreak');
+ const names=t('days').split(' ');
+ $('lastSeven').replaceChildren();
+ for(let i=6;i>=0;i--){
+  const d=dateAt(today,-i),cell=document.createElement('div');
+  const mark=document.createElement('b');
+  mark.textContent=studied(d)?'✓':d.getDate();
+  mark.classList.toggle('studied',studied(d));
+  cell.append(names[d.getDay()],mark);
+  $('lastSeven').append(cell);
+ }
+}
+$('streakButton').onclick=()=>openSheet('streak');
+$('viewStats').onclick=()=>{period='week';openSheet('report')};
 const mondayIndex=d=>(d.getDay()+6)%7;
 function periodStart(d){
  if(period==='week')return dateAt(d,-mondayIndex(d));
@@ -239,6 +321,7 @@ for(const tab of $('periods').children)tab.onclick=()=>{
  stats();
 };
 function stats(){
+ const history=studyHistory();
  const today=dateAt(new Date()),selected=selectedDate||today;
  const start=periodStart(selected),end=adjacent(start,1),last=dateAt(end,-1);
  const weekly=period==='week',yearly=period==='year';
@@ -260,7 +343,7 @@ function stats(){
  let total=0,sessions=0;
  const bins=[];
  for(let d=start;d<end;d=dateAt(d,1)){
-  const [minutes,count]=s.history[key(d)]||[0,0];
+  const [minutes,count]=history[key(d)]||[0,0];
   total+=minutes;sessions+=count;
   if(!yearly||d.getDate()===1)bins.push({date:d,minutes:0,count:0});
   const bin=bins[bins.length-1];
@@ -477,8 +560,7 @@ function update(){
   document.body.classList.remove('resting');$('skipRest').hidden=true;phaseKey='';
  }
  $('kitten').setAttribute('tabindex',s.mode==='dead'?'-1':'0');
- $('clearProgress').disabled=run;
- $('finishFirst').hidden=!run;
+ renderAccount();
  showStatus();showBalance();
  if(!shopping)dress(s.wearing);
  $('go').querySelector('span').textContent=t(run?'end':s.mode==='idle'?'start':'restart');
@@ -515,6 +597,7 @@ function win(){
  if(currentSheet==='report')stats();
  if(s.sound&&left()>-5000)ring();
  save();update();
+ if(!testing)syncHistory?.();
 }
 function tick(){
  if(s.mode!=='run'||document.hidden)return;
@@ -601,8 +684,9 @@ function closeSheet(){
 }
 function openSheet(id){
  currentSheet=id;
- if(id==='options'){$('redeem').reset();promoMessage('')}
+ if(id==='options'){renderAccount();$('redeem').reset();promoMessage('')}
  if(id==='report'){selectedDate=null;stats()}
+ if(id==='streak')updateStreak();
  const forced=id==='stop'&&s.interrupted;
  $('paymentError').hidden=true;
  $('close').hidden=forced;
@@ -616,14 +700,14 @@ function openSheet(id){
   $('warning').textContent=t(s.shields?'shieldWarning':'warning');
   $('confirm').textContent=t(s.shields?'noShield':'confirm');
  }
- ['options','report','stop','reset','shields','wipe','plan','admin'].forEach(item=>$(item).hidden=item!==id);
+ ['options','report','stop','reset','shields','wipe','plan','admin','streak'].forEach(item=>$(item).hidden=item!==id);
  $('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0;document.querySelector('main').setAttribute('inert','');$(forced?'useShield':'close').focus();
 }
 $('stats').onclick=()=>openSheet('report');
 $('today').onclick=()=>{period='week';openSheet('report')};
 $('clearProgress').onclick=()=>{if(s.mode!=='run')openSheet('wipe')};
 $('wipeConfirm').onclick=()=>{
- if(currentSheet!=='wipe'||s.mode==='run')return;
+ if(currentSheet!=='wipe'||s.mode==='run'||accountEmail)return;
  const previous=s;
  const {lang,theme,minutes,sound,awake,strict,breaks,interval,pauseLength,playful}=s;
  s={...defaults(),lang,theme,minutes,sound,awake,strict,breaks,interval,pauseLength,playful};
@@ -913,6 +997,7 @@ syncTime();
 setInterval(syncTime,1000);
 update();
 resume();
+connectAccount();
 
 if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
   document.getElementById('installHelp').hidden=true;

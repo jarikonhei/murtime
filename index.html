@@ -20,6 +20,10 @@
 <symbol id="paw" viewBox="0 0 32 32"><g fill="currentColor" stroke="none"><ellipse cx="5.5" cy="13.6" rx="3.3" ry="4.7" transform="rotate(-24 5.5 13.6)"/><ellipse cx="12" cy="7.7" rx="3.4" ry="4.8" transform="rotate(-10 12 7.7)"/><ellipse cx="20.6" cy="7.7" rx="3.4" ry="4.8" transform="rotate(12 20.6 7.7)"/><ellipse cx="27" cy="13.6" rx="3.3" ry="4.7" transform="rotate(24 27 13.6)"/><path d="M6 24C6 20 10 18 12 15Q16 10 20 15C22 18 26 20 26 24C26 32 19 28 16 28S6 32 6 24"/></g></symbol>
 <symbol id="bars" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" rx="1.6"/><rect x="10" y="4" width="4" height="17" rx="1.6"/><rect x="17" y="8" width="4" height="13" rx="1.6"/></symbol>
 <symbol id="gear" viewBox="0 0 24 24"><path d="M9.5 3Q9.8 1.8 11 1.8H13Q14.3 1.8 14.5 3L15 4.6 17 5.8 18.7 5.4Q20 5 20.6 6.2L21.6 8Q22.2 9 21.4 10L20.2 11V13L21.4 14Q22.2 15 21.6 16L20.6 17.8Q20 19 18.7 18.6L17 18.2 15 19.4 14.5 21Q14.3 22.2 13 22.2H11Q9.8 22.2 9.5 21L9 19.4 7 18.2 5.3 18.6Q4 19 3.4 17.8L2.4 16Q1.8 15 2.6 14L3.8 13V11L2.6 10Q1.8 9 2.4 8L3.4 6.2Q4 5 5.3 5.4L7 5.8 9 4.6Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="flame" viewBox="0 0 32 38">
+<path d="M13 2C14 10 6 12 6 20Q3 18 3 15C-2 26 6 36 16 36C30 36 34 22 26 11Q26 17 22 18C24 10 18 4 13 2Z" stroke="#c95b22" stroke-width="2" fill="#ff8439"/>
+<path d="M16 33C8 33 9 24 14 20Q14 23 16 24Q20 19 18 15C28 24 23 33 16 33Z" fill="#ffe280" stroke="none"/>
+</symbol>
 <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.8V12L15.6 14.2"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 5Q6 2 9 3.6L21 10.4Q23 12 21 13.6L9 20.4Q6 22 6 19Z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="shield" viewBox="0 0 36 38">
@@ -321,7 +325,8 @@
 <div class="focusActions"><button class="primary" id="go"><svg><use href="#play"/></svg><span>Start focus session</span></button>
 <button id="planButton" data-label="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H6M12 7H21M3 17H12M18 17H21"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
 <button id="skipRest" data-text="skipRest" hidden></button></div>
-<div class="footStats"><button id="today"><svg><use href="#clock"/></svg><span data-text="focused"></span> <b id="total">0 min</b></button>
+<div class="footStats"><button id="today"><svg><use href="#clock"/></svg><span data-text="today"></span> <b id="total">0 min</b></button>
+<button id="streakButton" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#flame"/></svg><b id="streakValue">0</b></button>
 <button id="deathButton"><svg><use href="#ghost"/></svg><span data-text="deaths"></span><b id="deaths">0</b></button></div>
 </div>
 <section id="store" hidden>
@@ -360,6 +365,11 @@
 <button class="primary" id="leaveAdmin" data-text="leaveAdmin"></button>
 </div>
 <div id="options" hidden>
+<section id="account" hidden>
+ <strong>Google</strong>
+ <small id="accountStatus" role="status"></small>
+ <button type="button" class="primary" id="googleButton" disabled></button>
+</section>
 <label><span data-text="language"></span><select id="language"><option value="en">English</option><option value="ru">Русский</option><option value="es">Español</option></select></label>
 <label><span data-text="theme"></span><select id="theme">
 <option value="light" data-text="light"></option><option value="dark" data-text="dark"></option><option value="auto" data-text="auto"></option>
@@ -384,6 +394,16 @@
 <p data-text="wipeInfo"></p>
 <button class="primary" id="wipeConfirm" data-text="wipeConfirm"></button>
 <button class="cancel" data-text="cancel"></button>
+</div>
+<div id="streak" hidden>
+<div class="summary">
+ <div><small data-text="inARow"></small><strong><svg aria-hidden="true"><use href="#flame"/></svg><span id="currentRun"></span></strong></div>
+ <div><small data-text="record"></small><strong id="bestRun"></strong></div>
+</div>
+<div id="lastSeven"></div>
+<p id="dailyStatus" role="status"></p>
+<p data-text="streakRule"></p>
+<button class="primary" id="viewStats" data-text="report"></button>
 </div>
 <div id="report" hidden>
 <div id="periods">
@@ -427,5 +447,7 @@
 <script src="language.js"></script>
 <script src="catalog.js"></script>
 <script src="truffle.js"></script>
+<script src="firebase-config.js"></script>
+<script src="cloud.js"></script>
 <script src="app.js"></script>
 </body></html>
