@@ -58,10 +58,6 @@ input:checked:after{transform:translateX(20px)}
 .summary>div{flex:1;background:#ebf2df;padding:14px;border-radius:17px}
 .summary small{margin:0}
 strong{font-size:21px;font-weight:900}
-#chart{display:flex;justify-content:space-between;margin:28px 0 20px;align-items:flex-end;font-size:12px;text-align:center}
-#chart i{display:block;border-radius:8px;width:22px;margin:6px auto;background:#aecfaa}
-#chart div:last-child i{background:var(--green)}
-#count{text-align:center}
 @media(max-height:690px){:root{--area:310px}header{top:12px}.circle{width:40px;height:40px}.timeRow{margin-top:-4px}}
 @media(max-height:590px){:root{--area:265px}.primary{height:47px}#choices button{height:36px}#today{height:29px}#digits{font-size:min(17vw,10vh)}#status{font-size:15px}}
 @media(orientation:landscape) and (max-height:580px){main{flex-direction:row}header{width:43%;left:24%}.brand{font-size:20px}.panel{height:100%;width:52%;border-radius:28px 0 0 28px}.controls{width:90%}#scene{margin:0 -26px 0 0}.sheet{padding:20px 6%}}
@@ -72,8 +68,6 @@ strong{font-size:21px;font-weight:900}
 #earL{transform-origin:158px 204px;animation:listen 8.5s ease infinite}
 #earR{transform-origin:262px 204px;animation:listen 9s 3s ease reverse infinite}
 @keyframes listen{0%,65%,70%,73%,78%,100%{transform:rotate(0)}67%,75%{transform:rotate(-9deg)}}
-#tail{transform-origin:270px 360px;animation:wag 4s ease-in-out infinite alternate}
-@keyframes wag{0%{transform:rotate(14deg)}60%{transform:rotate(-6deg)}85%{transform:rotate(2deg)}100%{transform:rotate(-4deg)}}
 #blink{transform-origin:210px 251px;animation:blink 6.7s ease infinite}
 @keyframes blink{0%,28%,31%,79%,82%,85%,88%,100%{transform:scaleY(1)}29.5%,80.5%,86.5%{transform:scaleY(.09)}}
 #joy,#closedeyes,#sadeyes,#xeyes,#spirit,#frown,#tongue{opacity:0}
@@ -92,7 +86,6 @@ body:not([data-mode=idle]) #book{transform:translateY(95px) scale(.6);opacity:0}
 [data-mode=run] #face{animation:look 12s infinite ease-in-out}
 @keyframes chase{0%,100%{transform:translate(5px,8px)}12%{transform:translate(25px,-21px)}35%{transform:translate(-90px,-77px)}55%{transform:translate(-238px,3px) rotate(-32deg)}68%{transform:translate(-253px,-24px)}83%{transform:translate(-104px,-81px)}}
 @keyframes look{0%,100%,15%{transform:translate(7px,-4px)}35%,85%{transform:translate(0,-10px)}55%,69%{transform:translate(-7px,-4px)}}
-[data-mode=run] #rightpaw{transform-origin:236px 381px;animation:wave 12s infinite}
 [data-mode=win] #joy,[data-mode=win] #closedeyes,[data-mode=win] #tongue{opacity:1}
 [data-mode=win] #joy{animation:hearts 2.9s infinite ease-in-out}
 @keyframes hearts{0%,100%{transform:translateY(9px)}50%{transform:translateY(-9px)}}
@@ -105,24 +98,19 @@ body:not([data-mode=idle]) #book{transform:translateY(95px) scale(.6);opacity:0}
 [data-mode=dead] #earR{transform:rotate(23deg)}
 [data-mode=dead] #head{transform-origin:210px 250px;transform:translate(-53px,68px) rotate(-68deg) scale(.82);animation:none}
 [data-mode=dead] #bodycat{transform-origin:210px 345px;transform:translate(52px,3px) rotate(-82deg) scale(.74);animation:none}
-[data-mode=dead] #tail{transform:translate(21px,-10px) rotate(28deg) scale(.75);animation:none}
 [data-mode=dead] #xeyes,[data-mode=dead] #frown{opacity:1}
 [data-mode=dead].fall #head{animation:lower 2.15s both}
 [data-mode=dead].fall #bodycat{animation:collapse 2.15s both}
-[data-mode=dead].fall #tail{animation:drop 2.15s both}
 .fall #spirit{animation:ghost 2.6s 1.8s both}
 .fall #sadeyes{animation:sad 1.87s both}
 .fall #tear{animation:cry 1.8s both}
 [data-mode=dead].fall #xeyes{animation:cross 1.88s both}
 @keyframes lower{0%{transform:none}55%{transform:translateY(16px) rotate(-8deg)}88%{transform:translate(-53px,73px) rotate(-72deg) scale(.82,.77)}}
 @keyframes collapse{0%,54%{transform:none}86%{transform:translate(52px,5px) rotate(-82deg) scale(.72)}}
-@keyframes drop{0%{transform:none}53%{transform:rotate(15deg)}}
 @keyframes sad{0%,94%{opacity:1}100%{opacity:0}}
 @keyframes cross{0%,94%{opacity:0}100%{opacity:1}}
 @keyframes cry{0%,18%{opacity:0}32%{opacity:1}85%,100%{transform:translateY(37px);opacity:0}}
 @keyframes ghost{0%{opacity:0}30%{opacity:.96;transform:translate(0,-59px)}70%{opacity:.88;transform:translate(37px,-106px)}100%{transform:translate(25px,-172px);opacity:0}}
-#rightpaw{transform-origin:236px 381px}
-@keyframes wave{0%,8%,25%,100%{transform:none}12%,20%{transform:translate(7px,-11px) rotate(-12deg)}16%{transform:translate(6px,-9px) rotate(11deg)}}
 
 :root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
@@ -132,7 +120,6 @@ header{top:calc(var(--safe-top) + clamp(10px,2.2vh,25px))}
 .sheet{padding-bottom:calc(24px + var(--safe-bottom));max-height:calc(96dvh - var(--safe-top))}
 #scene{background:linear-gradient(#a6dcf0,#fff3c4 57%,#afd57f 70%)}
 #digits{white-space:nowrap}
-#chart{font-size:14px}
 #options p{font-size:14px;border-top:1px solid #e8e9de;padding-top:14px}
 button{-webkit-touch-callout:none}
 @supports(height:100dvh){

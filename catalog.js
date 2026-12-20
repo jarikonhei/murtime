@@ -9,6 +9,7 @@ const catalog={
   ['rose',10,'Peach','Персик','Melocotón'],
   ['onyx',10,'Black','Чёрный','Negro'],
   ['tabby',10,'Grey tabby','Полосатик','Atigrado'],
+  ['truffle',15,'Truffle','Трюфель','Trufa'],
   ['tiger',20,'Tiger','Тигр','Tigre'],
   ['calico',10,'Calico','Трёхцветка','Tricolor'],
   ['siam',10,'Siamese','Сиамский','Siamés'],
@@ -58,7 +59,6 @@ const giftSet={
 };
 const shirtPrint='Девушка лучшего парня';
 // Highlight, coat, shade, stripes, outline
-const truffleSkin=['truffle',0,'Truffle','Трюфель','Trufa'];
 const coats={
  truffle:['#cc9679','#996552','#764339','#633838','#4b2b30'],
  lyolik:['#f1bc77','#d99450','#b25f36','#874121','#673b2b'],

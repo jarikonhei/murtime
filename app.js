@@ -213,29 +213,119 @@ function summary(){
  lastDay=key(new Date());
  $('total').textContent=duration((s.history[lastDay]||[0])[0]);
 }
+// Local calendar boundaries keep day keys stable through clock changes.
+let period='week',selectedDate=null;
+const dateAt=(d,days=0,months=0)=>new Date(d.getFullYear(),d.getMonth()+months,d.getDate()+days,12);
+const mondayIndex=d=>(d.getDay()+6)%7;
+function periodStart(d){
+ if(period==='week')return dateAt(d,-mondayIndex(d));
+ return new Date(d.getFullYear(),period==='month'?d.getMonth():0,1,12);
+}
+function adjacent(start,direction){
+ return period==='week'?dateAt(start,7*direction):dateAt(start,0,direction*(period==='month'?1:12));
+}
+function browse(direction){
+ const today=dateAt(new Date());
+ const start=adjacent(periodStart(selectedDate||today),direction);
+ if(start>today)return;
+ selectedDate=adjacent(start,1)>today?null:start;
+ stats();
+}
+$('prevPeriod').onclick=()=>browse(-1);
+$('nextPeriod').onclick=()=>browse(1);
+$('toToday').onclick=()=>{selectedDate=null;stats()};
+for(const tab of $('periods').children)tab.onclick=()=>{
+ period=tab.dataset.period;
+ stats();
+};
 function stats(){
- let sum=0,count=0,peak=1;
- const days=[], names=t('days').split(' ');
- for(let i=6;i>=0;i--){
-  const d=new Date();d.setDate(d.getDate()-i);
-  const row=s.history[key(d)]||[0,0];
-  sum+=row[0];count+=row[1];peak=Math.max(peak,row[0]);days.push([names[d.getDay()],row[0]]);
+ const today=dateAt(new Date()),selected=selectedDate||today;
+ const start=periodStart(selected),end=adjacent(start,1),last=dateAt(end,-1);
+ const weekly=period==='week',yearly=period==='year';
+ const fmt=(d,options)=>d.toLocaleDateString(s.lang,options);
+ const shortDate=(d,year=false)=>fmt(d,{day:'numeric',month:'short',year:year?'numeric':undefined});
+ const monthName=(d,short=false)=>short?fmt(d,{month:'short'}).replace(/\.$/,''):fmt(d,{month:'long',year:'numeric'});
+ const plurals=new Intl.PluralRules(s.lang);
+ const sessionsLabel=n=>{
+  const forms={one:t('oneSession'),few:t('fewSessions')};
+  return n+' '+(forms[plurals.select(n)]||t('manySessions'));
+ };
+ $('rangeTitle').textContent=weekly?
+  shortDate(start,start.getFullYear()!==last.getFullYear())+' – '+shortDate(last,true):
+  yearly?start.getFullYear():monthName(start);
+ $('nextPeriod').disabled=end>today;
+ $('toToday').hidden=key(today)===key(selected);
+ for(const tab of $('periods').children)tab.setAttribute('aria-pressed',String(tab.dataset.period===period));
+
+ let total=0,sessions=0;
+ const bins=[];
+ for(let d=start;d<end;d=dateAt(d,1)){
+  const [minutes,count]=s.history[key(d)]||[0,0];
+  total+=minutes;sessions+=count;
+  if(!yearly||d.getDate()===1)bins.push({date:d,minutes:0,count:0});
+  const bin=bins[bins.length-1];
+  bin.minutes+=minutes;bin.count+=count;
  }
- $('day').textContent=duration(days[6][1]);$('week').textContent=duration(sum);
- $('chart').textContent='';
- days.forEach(([day,n])=>{
-  const bar=document.createElement('div'),line=document.createElement('i');
-  line.style.height=(5+Math.round(100*n/peak))+'px';
-  bar.append(String(n),line,day);$('chart').appendChild(bar);
- });
- $('count').textContent=t('sessions')+' · '+count;
+ $('periodTotal').textContent=duration(total);
+ $('count').textContent=sessions;
+ const peak=Math.max(1,...bins.map(bin=>bin.minutes));
+ const chart=$('chart'),days=t('days').split(' ');
+ chart.dataset.period=period;
+ chart.replaceChildren();
+ if(period==='month'){
+  for(let i=0;i<7;i++){
+   const label=document.createElement('span');
+   label.textContent=days[(i+1)%7];
+   chart.append(label);
+  }
+ }
+ const detail=$('dateInfo');
+ detail.hidden=yearly;
+ $('monthHint').hidden=!yearly;
+ function showDay(btn,bin){
+  for(const b of chart.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===btn));
+  detail.textContent=(key(bin.date)===key(today)?t('today'):shortDate(bin.date))+
+   ' · '+duration(bin.minutes)+' · '+sessionsLabel(bin.count);
+ }
+ for(const bin of bins){
+  const {date,minutes,count}=bin;
+  const b=document.createElement('button');
+  b.disabled=date>today;
+  b.dataset.date=key(date);
+  b.setAttribute('aria-label',(yearly?monthName(date):shortDate(date,true))+' · '+duration(minutes)+' · '+sessionsLabel(count));
+  const portion=minutes/peak;
+  if(weekly||yearly){
+   const label=document.createElement('span'),value=document.createElement('b'),bar=document.createElement('i');
+   label.textContent=yearly?monthName(date,true):days[date.getDay()];
+   value.textContent=b.disabled?'–':yearly?duration(minutes):minutes;
+   bar.style.setProperty('--share',portion);
+   if(yearly)b.append(label,value,bar);
+   else{
+    const unit=document.createElement('span');
+    unit.className='unit';
+    unit.textContent=b.disabled?'':t('min');
+    b.append(value,unit,bar,label);
+   }
+  }else{
+   b.textContent=date.getDate();
+   b.dataset.level=Math.ceil(portion*4);
+   if(date.getDate()===1)b.style.gridColumnStart=mondayIndex(date)+1;
+  }
+  b.onclick=()=>{
+   selectedDate=date;
+   if(yearly){period='month';stats()}
+   else{showDay(b,bin);$('toToday').hidden=key(date)===key(today)}
+  };
+  chart.append(b);
+  if(!yearly&&key(date)===key(selected))showDay(b,bin);
+ }
 }
 // Keep motions separate from timer state. A tap or a change of session takes priority.
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const actions=['wash','stretch','nap'];
 let nextAct=0,actEnd=0,actIndex=0;
 function stopAct(){
- truffle.stop();
+ kittenMotion.stop();
  delete $('pet').dataset.act;
  actEnd=0;
 }
@@ -248,24 +338,22 @@ function activity(now,rest){
  if(rest){
   if(pet.dataset.act!=='relax'){
    pet.dataset.act='relax';
-   if(s.wearing.skin==='truffle')truffle.play('relax');
+   kittenMotion.play('relax');
   }
   return;
  }
  if(pet.dataset.act==='relax'){
   stopAct();nextAct=now+12000;
-  if(s.wearing.skin==='truffle'){
-   pet.dataset.act='wake';
-   truffle.play('wake');
-   actEnd=now+2300;
-  }
+  pet.dataset.act='wake';
+  kittenMotion.play('wake');
+  actEnd=now+2300;
  }
  if(actEnd&&now>=actEnd)stopAct();
  if(!nextAct)nextAct=now+9000;
  if(now<nextAct)return;
  const act=actions[actIndex++%actions.length];
  pet.dataset.act=act;
- if(s.wearing.skin==='truffle')truffle.play(act);
+ kittenMotion.play(act);
  actEnd=now+({wash:5500,stretch:5100,nap:11400})[act];
  nextAct=actEnd+14000+Math.random()*18000;
 }
@@ -514,7 +602,7 @@ function closeSheet(){
 function openSheet(id){
  currentSheet=id;
  if(id==='options'){$('redeem').reset();promoMessage('')}
- if(id==='report')stats();
+ if(id==='report'){selectedDate=null;stats()}
  const forced=id==='stop'&&s.interrupted;
  $('paymentError').hidden=true;
  $('close').hidden=forced;
@@ -531,7 +619,8 @@ function openSheet(id){
  ['options','report','stop','reset','shields','wipe','plan','admin'].forEach(item=>$(item).hidden=item!==id);
  $('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0;document.querySelector('main').setAttribute('inert','');$(forced?'useShield':'close').focus();
 }
-$('stats').onclick=$('today').onclick=()=>openSheet('report');
+$('stats').onclick=()=>openSheet('report');
+$('today').onclick=()=>{period='week';openSheet('report')};
 $('clearProgress').onclick=()=>{if(s.mode!=='run')openSheet('wipe')};
 $('wipeConfirm').onclick=()=>{
  if(currentSheet!=='wipe'||s.mode==='run')return;
@@ -627,13 +716,6 @@ function setScene(place){
 }
 function dress({skin,hat,suit,place}){
  document.body.classList.toggle('dressed',suit!=='classic');
- if($('land').dataset.skin!==skin){
-  const enabled=skin==='truffle';
-  truffle.equip(enabled);
-  const act=$('pet').dataset.act;
-  if(act==='wake')stopAct();
-  else if(enabled&&act)truffle.play(act);
- }
  $('land').dataset.skin=skin;
  for(const side of ['leftEye','rightEye'])$(side).setAttribute('href','#'+eyeId(skin,side==='rightEye'));
  const colors=coats[skin];
@@ -693,8 +775,7 @@ function showSection(key,keepPosition=false){
  for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',String(btn.dataset.key===key));
  $('shelf').replaceChildren();
  const gift=(s.giftUnlocked||(s.pairUnlocked&&key!=='suit'))&&giftSet[key];
- const items=gift?[gift,...catalog[key]]:[...catalog[key]];
- if(testing&&key==='skin')items.unshift(truffleSkin);
+ const items=gift?[gift,...catalog[key]]:catalog[key];
  for(const item of items){
   const [id,cost]=item, b=document.createElement('button'),active=id===s.wearing[key];
   b.dataset.id=id;
@@ -768,6 +849,7 @@ const demos={
  win:['Success','Радость','Victoria'],dead:['Death','Гибель','Muerte'],
  buy:['Purchase sound','Звук покупки','Sonido de compra'],ring:['End sound','Звук конца','Sonido final']
 };
+const truffleSkin=catalog.skin.find(([id])=>id==='truffle');
 let previousSkin='ginger';
 $('tryTruffle').onclick=()=>{
  if(!testing)return;
@@ -810,7 +892,7 @@ function demo(id){
  if(id==='run')return start();
  if(actions.includes(id)||id==='rest'){
   // Restart eye and mouth keyframes even when testing two actions back to back.
-  if(s.wearing.skin==='truffle')$('pet').getBoundingClientRect();
+  $('pet').getBoundingClientRect();
   s.playful=true;
   s.mode='run';
   if(id==='rest'){

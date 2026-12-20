@@ -1,6 +1,6 @@
-// A separate set of joints and outlines for the experimental admin skin.
+// Shared kitten geometry. Coats and accessories are applied independently.
 // Keep paws on the blanket while the spine, hips and head change position.
-const truffle=(()=>{
+const kittenMotion=(()=>{
  const el=id=>document.getElementById(id);
  const transform=(id,value)=>el(id).setAttribute('transform',value);
  const move=(id,x,y,rot=0)=>transform(id,`translate(${x} ${y}) rotate(${rot})`);
@@ -74,7 +74,13 @@ const truffle=(()=>{
    left.push([px-dy*r,py+dx*r]);
    right.unshift([px+dy*r,py-dx*r]);
   }
-  el('trPlume').setAttribute('d',`M${left.join(' L')} A18 18 0 0 0 ${right.join(' L')} A8 8 0 0 0 ${left[0]}Z`);
+  const outline=`M${left.join(' L')} A18 18 0 0 0 ${right.join(' L')} A8 8 0 0 0 ${left[0]}Z`;
+  el('trPlume').setAttribute('d',outline);
+  el('tailEdge').setAttribute('d',outline);
+  // Sample both edges at the same joint so the rings bend with the tail.
+  el('tailBands').setAttribute('d',[3,8,13].map(j=>
+   `M${left[j]}L${left[j+1]}L${left[j+2]}L${right[18-j]}L${right[19-j]}L${right[20-j]}Z`
+  ).join(''));
   move('trTip',u,v,Math.atan2(v-d,u-c)*180/Math.PI);
  }
  const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
@@ -111,6 +117,7 @@ const truffle=(()=>{
   const curl=ramp(progress,.73,settleTime);
   const breath=(1-Math.cos(clock*2.1))*lower;
   for(const joint of joints)joint(turn,fold);
+  move('nearBands',20*turn+11*fold,-6*turn-8*fold);
   tail(curl);
   head(210-16*turn-29*lower,230+7*turn+85*lower-1.6*breath,-4*turn-8*lower+breath);
   // Only the ribcage expands. Feet and elbows stay on the blanket.
@@ -152,16 +159,7 @@ const truffle=(()=>{
   }
   draw(start);
  }
- function equip(enabled){
-  stop();
-  if(enabled){
-   tail(0);
-   head(210,230,0);
-   move('trGear',0,-21);
-  }else{
-   el('headPose').removeAttribute('transform');
-   el('trGear').removeAttribute('transform');
-  }
- }
- return {play,stop,equip};
+ // Set up once so changing clothes or coats cannot reset an ongoing pose.
+ sleep(0,0);
+ return {play,stop};
 })();
