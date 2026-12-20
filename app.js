@@ -180,3 +180,12 @@ document.addEventListener('pointerdown',()=>{if(s.mode==='run')audioReady()});
 if(s.interrupted)lose();else update();
 resume();
 })();
+
+if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+  document.getElementById('installHelp').hidden=true;
+}
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+    document.getElementById('offlineState').textContent='Готово к работе без интернета';
+  }).catch(()=>{});
+}
