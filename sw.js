@@ -1,5 +1,5 @@
 const prefix = 'murtime-' + self.registration.scope + '-';
-const version = prefix + '5';
+const version = prefix + '6';
 const resources = ['./', './index.html', './app.js', './style.css', './shop.css', './language.js', './catalog.js', './app.webmanifest',
   './icon-180.png', './icon-192.png', './icon-512.png'];
 const urls = new Set(resources.map(path=>new URL(path,self.registration.scope).href));

@@ -164,6 +164,8 @@ function showStatus(){
 function update(){
  const run=s.mode==='run';
  document.body.dataset.mode=s.mode;
+ $('clearProgress').disabled=run;
+ $('finishFirst').hidden=!run;
  showStatus();showBalance();
  if(!shopping)dress(s.wearing);
  $('go').querySelector('span').textContent=t(run?'end':s.mode==='idle'?'start':'restart');
@@ -299,10 +301,23 @@ function openSheet(id){
   $('warning').textContent=t(s.shields?'shieldWarning':'warning');
   $('confirm').textContent=t(s.shields?'noShield':'confirm');
  }
- ['options','report','stop','reset','shields'].forEach(item=>$(item).hidden=item!==id);
+ ['options','report','stop','reset','shields','wipe'].forEach(item=>$(item).hidden=item!==id);
  $('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0;document.querySelector('main').setAttribute('inert','');$(forced?'useShield':'close').focus();
 }
 $('stats').onclick=$('today').onclick=()=>openSheet('report');
+$('clearProgress').onclick=()=>{if(s.mode!=='run')openSheet('wipe')};
+$('wipeConfirm').onclick=()=>{
+ if(currentSheet!=='wipe'||s.mode==='run')return;
+ const previous=s;
+ const {lang,theme,minutes,sound,awake,strict}=s;
+ s={...defaults(),lang,theme,minutes,sound,awake,strict};
+ if(!save()){s=previous;$('paymentError').hidden=false;return}
+ category='skin';selection=null;
+ $('shelf').replaceChildren();
+ document.body.classList.remove('fall');
+ closeSheet();update();
+ $('go').focus();
+};
 $('settings').onclick=()=>openSheet('options');
 $('overlay').onclick=e=>{if(e.target===$('overlay'))closeSheet()};
 $('close').onclick=$('stay').onclick=closeSheet;
@@ -380,6 +395,7 @@ function setScene(place){
 function dress({skin,hat,suit,place}){
  document.body.classList.toggle('dressed',suit!=='classic');
  $('land').dataset.skin=skin;
+ for(const side of ['leftEye','rightEye'])$(side).setAttribute('href','#'+eyeId(skin));
  const colors=coats[skin];
  ['light','coat','shade','stripe','outline'].forEach((c,i)=>$('land').style.setProperty('--'+c,colors[i]));
  $('wornHat').setAttribute('href',hat==='bare'?'':'#'+hat);
@@ -406,7 +422,7 @@ function icon(id){
   <path d="M36 19L39 27M50 17V28M64 19L61 27" stroke="${markings[id]&&id!=='tiger'?fur:stripe}" stroke-width="5"/>
   ${markings[id]||''}
   <ellipse cx="50" cy="60" rx="21" ry="12" fill="${muzzle}" stroke="none"/>
-  ${id==='onyx'?'<use href="#greenEye" transform="translate(31 45) scale(.46)"/><use href="#greenEye" transform="translate(69 45) scale(-.46 .46)"/>':'<path d="M31 44V49M69 44V49" stroke-width="8" stroke="'+(dark?id==='siam'?'#a0e3fe':'#ffda6a':'#422e2d')+'"/>'}
+  <use href="#${eyeId(id)}" transform="translate(31 45) scale(.46)"/><use href="#${eyeId(id)}" transform="translate(69 45) scale(-.46 .46)"/>
   <path d="M47 52L50 55L53 52ZM42 58Q47 63 50 56Q53 63 58 58" fill="none" stroke="${dark?'#ffbaac':outline}" stroke-width="3"/>
   </g></svg>`;
  }

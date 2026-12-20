@@ -155,7 +155,7 @@ body.night{--ink:#eef2ff;--muted:#bcc6dc;--faint:#2a3553;--line:#3b4968;--paper:
 #land:is([data-skin=siam],[data-skin=onyx],[data-skin=calico],[data-skin=cosmos]) #head :is([fill="#da6924"],[fill="#d96927"]),
 #land:is([data-skin=siam],[data-skin=onyx],[data-skin=calico]) #bodycat [fill="#d85d21"],
 #land[data-skin=siam] #tail path:nth-child(3){display:none}
-.onyxDetail,#land[data-skin=onyx] #blink>use,#land[data-skin=onyx] #ears use[href="#ear"]{display:none}
+.onyxDetail,#land[data-skin=onyx] #ears use[href="#ear"]{display:none}
 #land[data-skin=onyx] .onyxDetail{display:block}
 #land[data-skin=onyx] #tail path:nth-child(3){stroke:url(#silver);stroke-width:9px;opacity:.74}
 #land[data-skin=onyx] #tail path:last-child{stroke:#19192a}
@@ -164,7 +164,6 @@ body.night{--ink:#eef2ff;--muted:#bcc6dc;--faint:#2a3553;--line:#3b4968;--paper:
 #land[data-skin=onyx] #face g[fill="#ff8065"]{opacity:.2}
 #land[data-skin=onyx] #face [stroke="#ffba88"]{stroke:#8d5a61}
 
-#land:is([data-skin=siam],[data-skin=cosmos]) #eye ellipse{fill:#14131e;stroke:var(--iris,#ffcd56);stroke-width:4px}
 #land:is([data-skin=onyx],[data-skin=siam],[data-skin=cosmos]) :is(#closedeyes,#sadeyes,#xeyes){stroke:var(--iris,#ffdf93)}
 #land:is([data-skin=onyx],[data-skin=siam]) #face :is(#smile,#frown){stroke:#fdccbd}
 #land:is([data-skin=onyx],[data-skin=siam]) #face [fill="#743628"]{fill:#f39494}
@@ -262,7 +261,7 @@ header button{transition-property:transform}
 #giftCaption:before,.giftItem:before{content:'♥';color:#de4c66;font-size:18px;line-height:1}
 .giftItem:before{position:absolute;right:8px;top:7px}
 .night :is(#giftCaption,.giftItem):before{color:#ff96a7}
-.lyolikDetail,#yawn,#land[data-skin=lyolik] #blink>use,
+.lyolikDetail,#yawn,
 #land[data-skin=lyolik] #head :is([fill="#da6924"],[fill="#d96927"],[fill="#fff4db"],[stroke="#76412d"],[fill="#ff8065"],[stroke="#ffba88"]){display:none}
 #land[data-skin=lyolik] .lyolikDetail{display:block}
 #land[data-skin=lyolik] #ear path+path{fill:#f4b39b;stroke:#ae6a54}
@@ -287,3 +286,8 @@ header button{transition-property:transform}
 }
 @keyframes riverFlow{from{transform:translateX(-7px);opacity:.55}to{transform:translateX(9px);opacity:.95}}
 @keyframes gleam{from{transform:translate(-2px,-2px);opacity:.17}to{transform:translate(3px,2px);opacity:.87}}
+
+#clearProgress{width:100%;min-height:48px;color:#a33838;border:1px solid var(--line);border-radius:15px;margin-top:16px;font-weight:850}
+.night #clearProgress{color:#ffada6}
+#wipe p{font-size:16px;margin-bottom:22px}
+#wipeConfirm{background:#b03d42;box-shadow:0 3px #863136}

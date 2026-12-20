@@ -121,11 +121,7 @@
  <ellipse cy="-2" rx="11.2" ry="12.6" fill="#211918"/>
  <circle cx="-4.8" cy="-8" r="4.4" fill="#fffefb"/><circle cx="6" cy="3" r="2.2" fill="#fff8db"/>
 </g>
-<g id="eye">
-<ellipse rx="11.2" ry="14" fill="#472c27"/>
-<path d="M-8 5Q0 10 8 5Q0 19-8 5" fill="#865242"/>
-<circle cx="-3.8" cy="-5.6" r="4" fill="#fffdf5"/><circle cx="4" cy="2.5" r="1.9" fill="white"/>
-</g>
+
 <g id="foot" stroke="#773f2a" stroke-width="4" fill="#fff4db"><path d="M-21 2C-20-21 16-24 20 0Q23 14 2 13Q-24 15-21 2Z"/><path d="M-9 11L-9 6M1 12V6" stroke="#bd8052" stroke-width="2.5"/></g>
 <path id="heart" d="M0 10C-30-9-9-22 0-12C11-22 28-8 0 10" fill="#f57464" stroke="#b34c41" stroke-width="2.6"/>
 <path id="glint" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13" fill="#fffbd6" stroke="#eeb344" stroke-width="1.7"/>
@@ -194,9 +190,10 @@
 <g id="face">
 <g fill="#ff8065" opacity=".85"><ellipse cx="150" cy="272" rx="13.7" ry="7.5"/><ellipse cx="270" cy="272" rx="13.7" ry="7.5"/></g>
 <path d="M145 274L148 270M153 274L155 271M265 274L268 270M273 274L275 271" stroke="#ffba88" stroke-width="2.4"/>
-<g id="openeyes"><g id="blink"><use href="#eye" x="171" y="251"/><use href="#eye" x="249" y="251"/>
-<g class="lyolikDetail"><use href="#tabbyEye" x="170" y="249"/><use href="#tabbyEye" x="250" y="249"/></g>
-<g class="onyxDetail"><use href="#greenEye" x="169" y="247"/><use href="#greenEye" transform="translate(251 247) scale(-1 1)"/></g></g></g>
+<g id="openeyes"><g id="blink">
+<use id="leftEye" transform="translate(169 247)"/>
+<use id="rightEye" transform="translate(251 247) scale(-1 1)"/>
+</g></g>
 <g id="closedeyes" stroke="#522f27" stroke-width="5"><path d="M158 255Q171 237 184 255M236 255Q249 237 262 255"/></g>
 <g id="sadeyes" stroke="#522f27" stroke-width="4.6"><path d="M158 254Q172 265 184 249M236 249Q248 265 262 254M162 237L177 230M243 230L258 237"/><path id="tear" d="M157 258Q142 276 156 277Q169 276 157 258" stroke="#5199b4" stroke-width="2.6" fill="#bdefff"/></g>
 <path id="xeyes" d="M161 242L181 262M161 262L181 242M239 242L259 262M239 262L259 242" stroke="#58352d" stroke-width="5"/>
@@ -301,6 +298,13 @@
 <label id="screenRow"><span><span data-text="awake"></span><small data-text="awakeInfo"></small></span><input type="checkbox" id="awake"></label>
 <label><span><span data-text="strict"></span><small data-text="strictInfo"></small></span><input type="checkbox" id="strict"></label>
 <p data-text="local"></p>
+<button id="clearProgress" data-text="clearProgress"></button>
+<small id="finishFirst" data-text="finishFirst" hidden></small>
+</div>
+<div id="wipe" hidden>
+<p data-text="wipeInfo"></p>
+<button class="primary" id="wipeConfirm" data-text="wipeConfirm"></button>
+<button class="cancel" data-text="cancel"></button>
 </div>
 <div id="report" hidden>
 <div class="summary"><div><small data-text="today"></small><strong id="day"></strong></div><div><small data-text="week"></small><strong id="week"></strong></div></div>

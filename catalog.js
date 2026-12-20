@@ -2,11 +2,11 @@
 const catalog={
  skin:[
   ['ginger',0,'Ginger','Рыжик','Canela'],
-  ['snow',5,'Snowball','Снежок','Nieve'],
-  ['mist',5,'Silver','Дымок','Plata'],
-  ['mocha',5,'Mocha','Мокко','Moca'],
-  ['lilac',5,'Lilac','Сирень','Lila'],
-  ['rose',5,'Peach','Персик','Melocotón'],
+  ['snow',10,'Snowball','Снежок','Nieve'],
+  ['mist',10,'Silver','Дымок','Plata'],
+  ['mocha',10,'Mocha','Мокко','Moca'],
+  ['lilac',10,'Lilac','Сирень','Lila'],
+  ['rose',10,'Peach','Персик','Melocotón'],
   ['onyx',10,'Black','Чёрный','Negro'],
   ['tabby',10,'Grey tabby','Полосатик','Atigrado'],
   ['tiger',20,'Tiger','Тигр','Tigre'],
@@ -23,7 +23,10 @@ const catalog={
   ['crown',10,'Crown','Корона','Corona'],
   ['explorer',7,'Explorer','Шляпа туриста','Explorador'],
   ['pirate',9,'Pirate','Пират','Pirata'],
-  ['chef',5,'Chef','Повар','Chef']
+  ['chef',5,'Chef','Повар','Chef'],
+  ['straw',6,'Sun hat','Соломка','Pamela'],
+  ['graduate',8,'Graduate','Выпускник','Birrete'],
+  ['rabbit',10,'Bunny','Зайка','Conejito']
  ],
  suit:[
   ['classic',0,'Bell','Бубенчик','Cascabel'],
@@ -394,4 +397,40 @@ function riverside(){
  <circle cx="72" cy="276" r="4" fill="#fff2a6"/>`);
 }
 scenery.push(riverside());
-document.getElementById('accessories').innerHTML=skyArt+capArt.join('')+outfitArt.join('')+scenery.join('');
+// Each coat has its own iris gradient, shared by the kitten and its shop portrait.
+const eyeId=skin=>skin==='onyx'?'greenEye':skin==='lyolik'?'tabbyEye':'iris-'+skin;
+const eyeHues={ginger:173,snow:207,mist:38,mocha:156,lilac:283,rose:327,tabby:87,tiger:27,calico:192,siam:219,cosmos:255};
+const eyeArt=Object.entries(eyeHues).map(([skin,h])=>{
+ const id=eyeId(skin);
+ return `<linearGradient id="${id}-color" x2=".15" y2="1">
+ <stop stop-color="hsl(${h},72%,19%)"/><stop offset=".54" stop-color="hsl(${h},85%,49%)"/>
+ <stop offset="1" stop-color="hsl(${h-14},100%,80%)"/></linearGradient>
+ <g id="${id}" transform="scale(.91)">
+ <path d="M-19 0C-19-13-10-24 1-23C14-22 20-5 19 9Q19 20 8 21C-6 23-19 15-19 0Z" fill="url(#${id}-color)" stroke="#291d28" stroke-width="4"/>
+ <ellipse cy="-3" rx="12" ry="16" fill="hsl(${h},78%,30%)"/>
+ <ellipse cy="-6" rx="9.5" ry="13.5" fill="#17131f"/>
+ <path d="M-15 6Q-10 18 5 18Q-10 21-15 6" fill="#fff" opacity=".7"/>
+ <circle cx="4" cy="-12" r="5" fill="#fff"/><circle cx="-6" cy="5" r="2" fill="#fff" opacity=".84"/>
+ </g>`;
+}).join('');
+capArt.push(
+ svgArt('straw',`
+ <ellipse cx="210" cy="174" rx="78" ry="15" fill="#ffd77b"/>
+ <path d="M166 172Q167 124 210 125Q253 124 254 172Q210 181 166 172" fill="#ffe4a1"/>
+ <path d="M177 149Q210 156 243 149M187 136Q210 142 233 136" stroke="#da9845" fill="none" stroke-width="3"/>
+ <path d="M167 157Q210 166 253 157L254 172Q210 181 166 172Z" fill="#ee7069"/>
+ <use href="#daisy" transform="translate(247 162) scale(1.45)" stroke="none"/>`,'#86502b'),
+ svgArt('graduate',`
+ <path d="M169 143H251V178Q210 164 169 178Z" fill="#343a61"/>
+ <path d="M134 136L210 110L286 136L210 164Z" fill="#49527e"/>
+ <path d="M210 136L267 146V171" fill="none" stroke="#ffca50"/>
+ <circle cx="210" cy="136" r="5" fill="#ffcf57"/>
+ <path d="M267 164Q257 172 260 187H274Q277 172 267 164" fill="#ffca50" stroke-width="3"/>`,'#22203d'),
+ svgArt('rabbit',`
+ <path d="M174 160C139 98 179 63 199 150M246 160C281 98 241 63 221 150" fill="#fff6ec"/>
+ <path d="M183 149Q168 90 191 149M237 149Q252 90 229 149" stroke="#f49aaa" stroke-width="7"/>
+ <path d="M151 180Q161 139 210 142Q259 139 269 180Q210 168 151 180Z" fill="#fff7ef"/>
+ <path d="M194 157V161M226 157V161" stroke-width="6"/>
+ <path d="M206 161L210 165L214 161Z" fill="#f498aa" stroke="#cd627a" stroke-width="2"/>`,'#75404d')
+);
+document.getElementById('accessories').innerHTML=eyeArt+skyArt+capArt.join('')+outfitArt.join('')+scenery.join('');
