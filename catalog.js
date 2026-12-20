@@ -56,7 +56,7 @@ const coats={
  mocha:['#f0c394','#ce976c','#ae704d','#884d35','#5d392b'],
  lilac:['#e6d3ff','#c1a6ef','#ad83d2','#8965bc','#554074'],
  rose:['#ffdccb','#ffaaa8','#ed8a85','#d55f71','#803d51'],
-  onyx:['#282930','#15161c','#101116','#15161c','#08090c'],
+  onyx:['#393d55','#1b1c2d','#101020','#c8bb98','#0c0b19'],
   tabby:['#bcbcbe','#a4a4a7','#818184','#515155','#37373b'],
   tiger:['#ffbf5a','#ff912a','#ed7219','#332329','#412829'],
   calico:['#fffcf3','#fff5e6','#f7dcc4','#dd7937','#553939'],
@@ -128,6 +128,12 @@ svgArt('royal',`
 ];
 
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const flyingLights=repeat(9,i=>`<g transform="translate(${i%2===0?22+i*10:410-i*13} ${262+i*17%101})" fill="#fff695">
+ <g class="firefly" style="--flight:${7+i%5}s;--delay:-${i*1.87}s"><circle r="10" opacity=".12"/><circle r="6" opacity=".2"/><circle r="2.4" fill="#fffea6"/></g></g>`);
+document.getElementById('meadowFlies').innerHTML=flyingLights;
+const snowfall=repeat(36,i=>`<g class="flake" style="--fall:${8+i%7}s;--delay:-${(i*3.73)%14}s" transform="translate(0 ${(i*103)%372})">
+ <circle cx="${i*59%420}" r="${3+i%3}" fill="#d4faff" opacity=".25"/><circle cx="${i*59%420}" r="${1.25+i%3*.68}" fill="#f6ffff"/>
+ </g>`);
 const skyArt=`
  <linearGradient id="midnight" x2="0" y2="1"><stop stop-color="#142044"/><stop offset=".6" stop-color="#384a82"/><stop offset="1" stop-color="#ac80aa"/></linearGradient>
  <linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#ffbe91"/><stop offset="1" stop-color="#ffedbe"/></linearGradient>
@@ -139,7 +145,7 @@ const skyArt=`
  <g transform="translate(100 128)"><circle r="49" fill="#ffeeb3" opacity=".09"/><circle r="37" fill="#ffeeb3" opacity=".12"/><path d="M6-29A30 30 0 1 0 30 9A26 26 0 0 1 6-29Z" fill="#fff1b3"/></g>
  <path d="M344 92q1 9 8 10q-7 1-8 10q-1-9-8-10q7-1 8-10M146 84q1 7 6 8q-5 1-6 8q-1-7-6-8q5-1 6-8M58 186q1 8 7 9q-6 1-7 9q-1-8-7-9q6-1 7-9" fill="#fff8cd"/>
  </g>
- <g id="fireflies">${repeat(9,i=>`<g transform="translate(${i%2===0?18+i*10:425-i*13} ${268+i*17%101})" fill="#fff695"><circle r="7" opacity=".17"/><circle r="2.4"/></g>`)}</g>
+
  <g id="pine"><path fill="#347674" d="M0-103L-21-59H-12L-31-29H-18L-39 0H39L18-29H31L12-59H21Z"/><path fill="#f1fcff" d="M0-103L-19-63L-6-71L0-62L8-71L19-63ZM-14-56L-29-32L-9-42L2-34L12-42L30-32L14-56L2-46Z"/></g>
  <g id="palm"><path stroke="#945439" stroke-width="15" d="M0 4Q24-103-5-169"/><path stroke="#c88040" stroke-width="7" d="M1-3Q20-106-7-169"/>
  <path fill="#278067" d="M-6-164Q-51-217-92-156Q-45-172-6-164Q-43-156-32-94Q-11-121-6-164Q53-140 57-111Q61-175-6-164Q60-217 87-166Q30-176-6-164"/>
@@ -157,16 +163,26 @@ function landscape(id,ground,lights='',sky='sky'){
  <g class="cloudLine"><use href="#cloud" x="295" y="130"/><use href="#cloud" x="-32" y="169"/></g>
  <g class="terrain">${ground}</g>
  <g class="afterDark"><rect width="420" height="480" fill="url(#nightShade)"/>${lights}</g>
+ ${id==='arctic'||id==='alps'?snowfall:''}
  </g>`;
+}
+function cityWindows(i){
+ const top=201+i*31%87;
+ // Keep each row above the rooftop ledge.
+ const rows=Math.min(3,1+Math.floor((296-10-top)/20));
+ return repeat(rows,j=>`<path class="windowLight" style="--delay:-${(i*4.1+j*1.2)%9}s" d="M${i*49+1} ${top+20*j}h8v10h-8Z m19 0h8v10h-8Z" fill="#ffd87b" opacity="${.3+((i+j)%3)*.33}"/>`);
 }
 const scenery=[
  landscape('island',`
  <path d="M255 257Q316 151 422 207V280" fill="#67b99c"/>
  <rect y="232" width="420" height="196" fill="#49bed2"/>
- <path d="M0 272Q98 244 233 270T420 269V355H0Z" fill="#7fe1d9"/>
- <path d="M0 291Q88 332 226 303T420 299V480H0Z" fill="#ffdf98"/>
- <path d="M0 291Q88 332 226 303T420 299M57 257L131 252M282 282L353 279" fill="none" stroke="#fffce2" stroke-width="7"/>
- <path d="M311 218H364L353 228H320Z" fill="#ad5135"/><path d="M336 214V169L309 214Z" fill="#fff9d8"/><path d="M340 182V214H362Z" fill="#ec7757"/>
+ <path class="swell" d="M-30 272Q98 244 233 270T450 269V355H-30Z" fill="#7fe1d9"/>
+ <g class="tide"><path d="M-12 287Q88 332 226 303T432 299V480H-12Z" fill="#ffdf98"/>
+ <path d="M-12 287Q88 332 226 303T432 299" fill="none" stroke="#fffce2" stroke-width="7"/></g>
+ <g stroke="#e2ffff" stroke-width="3.5" fill="none">
+ ${repeat(4,i=>`<path class="foam" style="--delay:-${i*1.1}s" d="M${12+i%2*41} ${240+i*15}q15 6 32 0t35 0m220 0q15 6 32 0t35 0"/>`)}
+ </g>
+ <g class="boat"><path d="M311 218H364L353 228H320Z" fill="#ad5135"/><path d="M336 214V169L309 214Z" fill="#fff9d8"/><path d="M340 182V214H362Z" fill="#ec7757"/></g>
  <use href="#palm" transform="translate(25 326) scale(.93)"/><use href="#palm" transform="translate(402 348) scale(-.72 .72)"/>
  ${repeat(18,i=>`<ellipse cx="${i*97%420}" cy="${326+i*23%111}" rx="5" ry="2" fill="#eca961"/>`)}`,
  '<path d="M81 243H113M69 251H133M86 258H119M61 271H133M83 282H127" stroke="#a7e1ff" stroke-width="3"/>'),
@@ -178,7 +194,7 @@ const scenery=[
  ${[11,65,356,414].map((x,i)=>`<use href="#pine" transform="translate(${x} ${307+i*6}) scale(${[1.62,.86,1.05,1.67][i]})"/>`).join('')}
  <path d="M-4 394Q27 315 145 351L336 350Q392 333 422 373V480H0" fill="#c5e7f5"/>
  <path d="M0 373Q74 339 136 363T420 359V480H0" fill="#f2feff"/>`,
- repeat(42,i=>`<circle cx="${i*59%420}" cy="${(i*103)%335+67}" r="${1+i%3*.63}" fill="#e2faff" opacity=".8"/>`)),
+ ''),
  landscape('dunes',`
  <path d="M0 234L35 195L52 194L68 171L78 171L94 201L131 227L343 220L366 162L388 161L420 217V394H0" fill="#d78962"/>
  <path d="M0 253Q72 192 209 249T420 211V471H0" fill="#eaa265"/>
@@ -187,7 +203,7 @@ const scenery=[
  <path d="M0 302Q142 263 211 308T420 277V480H0" fill="#ffd991"/>
  <use href="#cactus" transform="translate(56 314) scale(.86)"/><use href="#cactus" transform="translate(357 296) scale(.53)"/><use href="#cactus" transform="translate(396 322) scale(1.27)"/>
  <path stroke="#df9647" stroke-width="4" d="M25 336L51 335M63 337L76 336M339 319L362 318M301 329L351 326"/>`,
- '<use href="#fireflies"/>','sunset'),
+ flyingLights,'sunset'),
  landscape('city',`
  <path d="M0 220L33 220V183H65V209H125V176H179V211H228V189H266V221H342V178H368V201H420V385H0" fill="#bd93ab"/>
  ${repeat(9,i=>`<rect x="${i*49-8}" y="${189+i*31%87}" width="47" height="180" fill="${['#70678f','#6383aa','#8e7598'][i%3]}"/>`)}
@@ -195,8 +211,8 @@ const scenery=[
  <path d="M0 321H420M0 361H420M0 409H420M0 458H420" stroke="#9f5b56" stroke-width="5"/>
  <path d="M0 296H420V316H0Z" fill="#f0b385"/>
  <path d="M0 88Q210 164 420 86" stroke="#463c56" stroke-width="4"/>`,
- repeat(9,i=>repeat(3,j=>`<path d="M${i*49+1} ${201+i*31%87+20*j}h8v10h-8Z m19 0h8v10h-8Z" fill="#ffd87b" opacity="${.3+((i+j)%3)*.33}"/>`)),'pink') +
- '<g id="stringLights">'+repeat(12,i=>`<g transform="translate(${12+i*36} ${92+Math.sin(i*Math.PI/11)*34})"><path d="M0 -2V9" stroke="#494156" stroke-width="4"/><circle cy="13" r="6" fill="#fff4ae"/><circle class="afterDark" cy="13" r="15" fill="#ffcd71" opacity=".22"/></g>`)+'</g>',
+ repeat(9,cityWindows),'pink') +
+ '<g id="stringLights">'+repeat(12,i=>`<g transform="translate(${12+i*36} ${92+Math.sin(i*Math.PI/11)*34})"><path d="M0 -2V9" stroke="#494156" stroke-width="4"/><circle cy="13" r="6" fill="#fff4ae"/><circle class="afterDark fairyLight" style="--delay:-${i*1.38}s" cy="13" r="16" fill="#ffcd71" opacity=".22"/></g>`)+'</g>',
  landscape('sakura',`
  <path d="M0 253L132 154L248 242Q337 167 420 219V398H0" fill="#959ac9"/>
  <path d="M62 207L132 154L201 209L141 185L121 193L114 184Z" fill="#fff1f2"/>
@@ -204,10 +220,12 @@ const scenery=[
  <path d="M0 278Q118 320 420 275V480H0Z" fill="#acc778"/>
  <path d="M327 265V185M373 265V185M316 201H382" stroke="#bb4847" stroke-width="9"/>
  <path d="M305 179Q353 193 394 179" stroke="#613e56" stroke-width="11"/>
- <path d="M-2 321Q65 227 21 149M36 229L82 168M410 312Q393 128 335 114" stroke="#6d4551" stroke-width="18"/>
+ <g class="cherryTrees"><path d="M-2 321Q65 227 21 149M36 229L82 168M410 312Q393 128 335 114" stroke="#6d4551" stroke-width="18"/>
  ${[[8,113],[64,152],[7,187],[391,89],[351,122],[415,153],[315,102],[34,80]].map(([x,y])=>`<use href="#blossoms" x="${x}" y="${y}"/>`).join('')}
- ${repeat(33,i=>`<ellipse rx="5" ry="3" transform="translate(${i*97%420} ${176+i*37%240}) rotate(${i*19})" fill="#ffd3e5"/>`)}`,
- '<use href="#fireflies"/><path d="M50 180V211M388 175V205" stroke="#584657" stroke-width="3"/><g fill="#ffa972" stroke="#ffe5ab" stroke-width="3"><rect x="37" y="211" width="26" height="35" rx="11"/><rect x="375" y="205" width="26" height="35" rx="11"/></g>','pink')
+ </g>
+ ${repeat(17,i=>`<g transform="translate(${i*97%420} ${119+i*17%85})"><path class="petal" style="--delay:-${i*1.07}s" d="M-6 0Q-4-5 6-2Q2 6-6 0" fill="#ffd3e5"/></g>`)}
+ ${repeat(17,i=>`<ellipse rx="5" ry="3" transform="translate(${i*97%420} ${300+i*37%110}) rotate(${i*19})" fill="#ffd3e5"/>`)}`,
+ flyingLights+'<path d="M50 180V211M388 175V205" stroke="#584657" stroke-width="3"/><g fill="#ffa972" stroke="#ffe5ab" stroke-width="3"><rect x="37" y="211" width="26" height="35" rx="11"/><rect x="375" y="205" width="26" height="35" rx="11"/></g>','pink')
 ];
 
 // Matching sets can also be mixed with the original wardrobe.
@@ -267,7 +285,7 @@ scenery.push(
  <path d="M0 257L55 233L129 247L172 276L0 293" fill="#78a5a6"/>
  <path d="M56 184Q67 181 71 193Q74 181 86 181M84 205Q96 201 100 212Q103 201 113 199" fill="none" stroke="#537385" stroke-width="3"/>
  ${coast}`,
- '<path d="M324 140L0 126V216L324 151" fill="#ffeda2" opacity=".25"/><circle cx="336" cy="146" r="21" fill="#ffce6b" opacity=".26"/><rect x="325" y="139" width="23" height="17" fill="#fff9b2"/>'),
+ '<linearGradient id="beaconGold"><stop stop-color="#ffefac" stop-opacity=".05"/><stop offset=".66" stop-color="#ffeb9b" stop-opacity=".5"/><stop offset="1" stop-color="#fff7b4"/></linearGradient><path class="beam" d="M336 140L-70 95V214L336 152Z" fill="url(#beaconGold)"/><circle class="lamp" cx="336" cy="146" r="29" fill="#ffce6b" opacity=".26"/><rect x="325" y="139" width="23" height="17" fill="#fff9b2"/>'),
  landscape('grove',`
  ${repeat(8,i=>`<use href="#pine" transform="translate(${i*65-14} 292) scale(1.5 ${1+i%3*.4})"/>`)}
  <path d="M0 254Q210 217 420 273V480H0Z" fill="#9cc976"/>
@@ -277,7 +295,7 @@ scenery.push(
  ${coast}${shroom}
  <use href="#mushroom" transform="translate(60 337) scale(1.23)"/><use href="#mushroom" transform="translate(98 346) scale(.62)"/>
  <use href="#mushroom" transform="translate(366 313) scale(.92)"/><use href="#mushroom" transform="translate(395 333) scale(.47)"/>`,
- '<use href="#fireflies"/><use href="#fireflies" transform="translate(-18 -96)"/><g fill="#ffea8a" opacity=".19"><circle cx="57" cy="256" r="42"/><circle cx="363" cy="247" r="30"/></g>'),
+ flyingLights+'<g transform="translate(415 -96) scale(-1 1)">'+flyingLights+'</g><g fill="#ffea8a" opacity=".19"><circle cx="57" cy="256" r="42"/><circle cx="363" cy="247" r="30"/></g>'),
  landscape('arctic',`
  <path d="M0 216Q79 235 98 217L148 173L184 206L206 193L294 230L385 168L420 195V251H0" fill="#98bbda"/>
  <rect y="233" width="420" height="207" fill="#69b5d4"/>${ripples}
@@ -289,8 +307,12 @@ scenery.push(
  <use href="#pine" transform="translate(27 346) scale(1.44)"/><use href="#pine" transform="translate(80 328) scale(.81)"/>
  <path d="M0 333Q40 309 124 343T420 322V480H0" fill="#f2fcff"/>`,
  `<linearGradient id="veil" x2="0" y2="1"><stop stop-color="#8bf6f3" stop-opacity="0"/><stop offset=".62" stop-color="#72f2bd" stop-opacity=".75"/><stop offset="1" stop-color="#c1a1ff" stop-opacity=".27"/></linearGradient>
- <path d="M0 115Q85 53 184 91T420 32V111Q276 185 180 145T0 169Z" fill="url(#veil)"/>
- <path d="M0 58Q87 94 160 44T420 76V141Q239 66 132 128T0 154Z" fill="url(#veil)" opacity=".66"/>
+ <linearGradient id="auroraLilac" x2="0" y2="1"><stop stop-color="#7277fc" stop-opacity="0"/><stop offset=".8" stop-color="#8ecdfb" stop-opacity=".55"/><stop offset="1" stop-color="#cf97fa" stop-opacity=".1"/></linearGradient>
+ <path class="auroraBack" d="M-95 14Q35 122 160 44T515 62V147Q239 66 132 128T-95 158Z" fill="url(#auroraLilac)"/>
+ <g class="auroraFront">
+ <path d="M-95 117Q60 35 184 91T515 18V96Q276 185 180 145T-95 177Z" fill="url(#veil)"/>
+ <path d="M-90 160Q25 97 171 139T510 91Q306 182 171 144T-90 160Z" fill="#a2ffda" opacity=".5"/>
+ </g>
  <path d="M311 280Q319 244 339 280Z" fill="#ffe895"/><circle cx="325" cy="269" r="20" fill="#ffca62" opacity=".16"/>`)
 );
 document.getElementById('accessories').innerHTML=skyArt+capArt.join('')+outfitArt.join('')+scenery.join('');

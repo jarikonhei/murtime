@@ -35,7 +35,7 @@ async function screen(){
 }
 const defaults=()=>({
  mode:'idle', minutes:25, sound:true, awake:false, strict:false, history:{},
- deaths:0,shields:1,spent:0,
+ deaths:0,shields:1,spent:0,bonusCoins:0,theme:'auto',
  lang:'en', purchases:{}, wearing:{skin:'ginger',hat:'bare',suit:'classic',place:'meadow'}
 });
 let s=Object.assign(defaults(),load());
@@ -53,12 +53,34 @@ function translate(){
  document.querySelectorAll('[data-text]').forEach(el=>el.textContent=t(el.dataset.text));
  document.querySelectorAll('[data-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.label)));
  $('language').value=s.lang;
+ $('theme').value=s.theme;
+ $('promoResult').textContent='';
  if(currentSheet)$('heading').textContent=t(currentSheet);
  if(offline)$('offlineState').textContent=t('offline');
  presets.forEach(b=>b.textContent=parseInt(b.textContent)+' '+t('min'));
 }
 $('language').onchange=()=>{
  s.lang=$('language').value;save();translate();update();
+};
+$('theme').onchange=()=>{
+ s.theme=$('theme').value;save();syncTime();
+};
+function promoMessage(message,error=false){
+ $('promoResult').classList.toggle('invalid',error);
+ $('promoResult').textContent=message;
+}
+$('promo').oninput=()=>promoMessage('');
+$('redeem').onsubmit=e=>{
+ e.preventDefault();
+ const code=$('promo').value.trim();
+ const coins=code==='98Akl';
+ if(!coins&&code!=='7575')return promoMessage(t('invalidCode'),true);
+ const previous=s;
+ s=coins?{...s,bonusCoins:s.bonusCoins+10}:{...s,shields:s.shields+1};
+ if(!save()){s=previous;return promoMessage(t('saveError'),true)}
+ showBalance();
+ $('promo').value='';
+ promoMessage(coins?t('bonusCoins')+' · '+balance():t('bonusShield')+' · '+s.shields);
 };
 const presets=Array.from($('choices').children);
 let currentSheet='',lastDay='',timer=0;
@@ -223,6 +245,7 @@ function closeSheet(){
 }
 function openSheet(id){
  currentSheet=id;
+ if(id==='options'){$('redeem').reset();promoMessage('')}
  if(id==='report')stats();
  const forced=id==='stop'&&s.interrupted;
  $('paymentError').hidden=true;
@@ -238,7 +261,7 @@ function openSheet(id){
   $('confirm').textContent=t(s.shields?'noShield':'confirm');
  }
  ['options','report','stop','reset','shields'].forEach(item=>$(item).hidden=item!==id);
- $('overlay').hidden=false;document.querySelector('main').setAttribute('inert','');$(forced?'useShield':'close').focus();
+ $('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0;document.querySelector('main').setAttribute('inert','');$(forced?'useShield':'close').focus();
 }
 $('stats').onclick=$('today').onclick=()=>openSheet('report');
 $('settings').onclick=()=>openSheet('options');
@@ -265,9 +288,9 @@ window.addEventListener('storage',e=>{
  s=Object.assign(defaults(),load());closeSheet();if(shopping)exitShop();translate();update();resume();
 });
 document.addEventListener('pointerdown',()=>{if(s.mode==='run')audioReady()});
-// Completed minutes are the source of truth, including sessions from before the shop.
+// Only completed study minutes count toward the next earned coin.
 const minutesEarned=()=>Object.values(s.history).reduce((sum,row)=>sum+row[0],0);
-const balance=()=>Math.floor(minutesEarned()/30)-s.spent-Object.values(s.purchases).reduce((sum,n)=>sum+n,0);
+const balance=()=>Math.floor(minutesEarned()/30)+s.bonusCoins-s.spent-Object.values(s.purchases).reduce((sum,n)=>sum+n,0);
 const coinIcon='<svg aria-hidden="true" class="money"><use href="#coin"/></svg>';
 const owned=item=>item[1]===0 || Object.prototype.hasOwnProperty.call(s.purchases,item[0]);
 const itemName=item=>item[2+languages.indexOf(s.lang)];
@@ -285,7 +308,8 @@ function showBalance(){
 }
 function syncTime(){
  const d=new Date(), h=d.getHours();
- const night=previewNight===null?(h<6||h>=18):previewNight;
+ const scheduled=s.theme==='auto'?(h<6||h>=18):s.theme==='dark';
+ const night=previewNight===null?scheduled:previewNight;
  if(document.body.classList.contains('night')!==night||!document.body.dataset.lighting){
   document.body.classList.toggle('night',night);
   document.body.dataset.lighting=night?'night':'day';
@@ -293,6 +317,26 @@ function syncTime(){
  }
  $('lighting').setAttribute('aria-label',t(night?'dayView':'nightView'));
  if(lastDay!==key(d)){summary();if(currentSheet==='report')stats()}
+}
+// Animate real SVG nodes on the stage. Shop thumbnails reference the static originals.
+function setScene(place){
+ const stage=$('newScene');
+ if(stage.dataset.place===place)return;
+ const meadow=place==='meadow';
+ $('baseLayer').style.display=meadow?'':'none';
+ $('flowers').style.display=meadow?'':'none';
+ stage.dataset.place=place;
+ stage.replaceChildren();
+ if(meadow)return;
+ const scene=$(place).cloneNode(true);
+ scene.removeAttribute('id');
+ scene.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+ stage.append(scene);
+ if(place==='city'){
+  const lights=$('stringLights').cloneNode(true);
+  lights.removeAttribute('id');
+  stage.append(lights);
+ }
 }
 function dress({skin,hat,suit,place}){
  document.body.classList.toggle('dressed',suit!=='classic');
@@ -302,10 +346,7 @@ function dress({skin,hat,suit,place}){
  $('wornHat').setAttribute('href',hat==='bare'?'':'#'+hat);
  $('wornSuit').setAttribute('href',suit==='classic'?'':'#'+suit);
  $('collar').style.display=suit==='classic'?'':'none';
- $('baseLayer').style.display=place==='meadow'?'':'none';
- $('newScene').setAttribute('href',place==='meadow'?'':'#'+place);
- $('flowers').style.display=place==='meadow'?'':'none';
- $('cityLights').style.display=place==='city'?'':'none';
+ setScene(place);
 }
 function icon(id){
  if(category==='skin'){
@@ -313,6 +354,7 @@ function icon(id){
   const dark=['onyx','siam','cosmos'].includes(id);
   const muzzle=['onyx','tabby'].includes(id)?fur:id==='siam'?'#795345':'#fff5df';
   const markings={
+   onyx:'<path d="M43 16Q34 21 40 32Q39 21 43 16M52 16Q44 18 49 34Q49 22 52 16M66 21Q57 19 56 33Z" fill="#fff0bd" stroke="none"/>',
    tiger:'<path d="M15 32L28 40L13 38M85 32L72 40L87 38M13 46L24 51L14 52M87 46L76 51L86 52" fill="#37232d" stroke="none"/>',
    calico:'<path d="M15 36Q24 20 44 18Q48 34 16 46M82 36Q73 18 57 18Q59 31 85 40" fill="#df7f31" stroke="none"/><path d="M82 36Q73 18 57 18Q59 31 85 40" fill="#44414b" stroke="none"/>',
    cosmos:'<path d="M41 20A10 10 0 1 0 59 20Q49 30 41 20" fill="#ffe373" stroke="none"/>',
@@ -324,7 +366,7 @@ function icon(id){
   <path d="M36 19L39 27M50 17V28M64 19L61 27" stroke="${markings[id]&&id!=='tiger'?fur:stripe}" stroke-width="5"/>
   ${markings[id]||''}
   <ellipse cx="50" cy="60" rx="21" ry="12" fill="${muzzle}" stroke="none"/>
-  <path d="M31 44V49M69 44V49" stroke-width="8" stroke="${dark?id==='siam'?'#a0e3fe':'#ffda6a':'#422e2d'}"/>
+  ${id==='onyx'?'<use href="#greenEye" transform="translate(31 45) scale(.46)"/><use href="#greenEye" transform="translate(69 45) scale(-.46 .46)"/>':'<path d="M31 44V49M69 44V49" stroke-width="8" stroke="'+(dark?id==='siam'?'#a0e3fe':'#ffda6a':'#422e2d')+'"/>'}
   <path d="M47 52L50 55L53 52ZM42 58Q47 63 50 56Q53 63 58 58" fill="none" stroke="${dark?'#ffbaac':outline}" stroke-width="3"/>
   </g></svg>`;
  }

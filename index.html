@@ -87,8 +87,8 @@
 <use href="#sprig" transform="translate(401 97) rotate(220) scale(.72)" color="#4e955b"/>
 <use href="#sprig" transform="translate(19 85) rotate(155) scale(.6)" color="#56995d"/>
 <use href="#leaf" transform="translate(48 117) rotate(195) scale(.43)" color="#88ba58"/>
-<use href="#leaf" transform="translate(357 147) rotate(222) scale(.42)" color="#82b65e"/></g><g class="afterDark"><rect width="420" height="480" fill="url(#nightShade)"/><rect x="346" y="217" width="7" height="7" fill="#ffdf83"/><use href="#fireflies"/></g></g>
-</g><use id="newScene"/><use id="cityLights" href="#stringLights"/>
+<use href="#leaf" transform="translate(357 147) rotate(222) scale(.42)" color="#82b65e"/></g><g class="afterDark"><rect width="420" height="480" fill="url(#nightShade)"/><rect x="346" y="217" width="7" height="7" fill="#ffdf83"/><g id="meadowFlies"></g></g></g>
+</g><g id="newScene"></g>
 </svg>
 <svg width="100%" height="100%" viewBox="0 0 420 480" preserveAspectRatio="xMidYMax meet">
 <g id="rug"><ellipse cx="211" cy="406" rx="204" ry="40" fill="#548343" opacity=".33"/>
@@ -100,6 +100,21 @@
 <path d="M146 207Q141 186 146 166Q159 171 174 192" fill="#ff8a79" stroke="#bf5835" stroke-width="3"/>
 </g>
 <radialGradient id="siamMask"><stop stop-color="#593728"/><stop offset=".65" stop-color="#805543"/><stop offset="1" stop-color="#99593c" stop-opacity="0"/></radialGradient>
+<linearGradient id="emerald" x2=".15" y2="1"><stop stop-color="#064619"/><stop offset=".48" stop-color="#1aca28"/><stop offset=".86" stop-color="#83fb39"/><stop offset="1" stop-color="#dfff9c"/></linearGradient>
+<linearGradient id="silver" x2=".12" y2="1"><stop stop-color="#fff8c7"/><stop offset=".5" stop-color="#f1e3b5"/><stop offset="1" stop-color="#81b8d6"/></linearGradient>
+<radialGradient id="midnightFur" cx=".56" cy=".15" r=".85"><stop stop-color="#414a62"/><stop offset=".45" stop-color="#212337"/><stop offset="1" stop-color="#131323"/></radialGradient>
+<g id="greenEye">
+ <path d="M-19 0C-19-13-10-24 1-23C14-22 20-5 19 9Q19 20 8 21C-6 23-19 15-19 0Z" fill="url(#emerald)" stroke="#0a0b17" stroke-width="4"/>
+ <ellipse cy="-3" rx="12" ry="16" fill="#0c8f1a"/>
+ <ellipse cy="-6" rx="9" ry="13" fill="#062113"/>
+ <path d="M-15 6Q-10 18 5 18Q-10 21-15 6" fill="#deff94"/>
+ <circle cx="4" cy="-12" r="4.8" fill="#fbfff6"/><circle cx="-6" cy="5" r="1.8" fill="#f5ffdc" opacity=".83"/>
+</g>
+<g id="pointedEar">
+ <path d="M139 222Q114 192 121 136Q122 126 131 134L195 187" fill="url(#midnightFur)" stroke="#0d0c1b" stroke-width="5"/>
+ <path d="M132 150Q129 196 148 200L145 189L155 196L155 188L165 192Q165 174 132 150" fill="#735151" stroke="#151423" stroke-width="3"/>
+ <path d="M127 135L180 177Q148 149 127 135" fill="#c9e7e8"/>
+</g>
 <g id="eye">
 <ellipse rx="11.2" ry="14" fill="#472c27"/>
 <path d="M-8 5Q0 10 8 5Q0 19-8 5" fill="#865242"/>
@@ -122,18 +137,23 @@
 <path d="M180 302Q161 347 187 380L234 381Q257 335 238 300" fill="url(#chest)"/>
 <use href="#foot" transform="translate(154 375) scale(.92 .88)"/><use href="#foot" transform="translate(266 375) scale(.92 .88)"/>
 <path d="M166 328L169 378Q187 388 199 380L199 346M254 328L251 378Q233 388 221 380V346" stroke="#803e25" stroke-width="4" fill="#ffab49"/>
+<path class="onyxDetail" fill="url(#silver)" opacity=".83" d="M142 339Q153 331 162 345Q150 341 138 348ZM278 339Q267 331 258 345Q270 341 282 348ZM170 350Q182 344 197 353L197 361Q184 352 170 357ZM250 350Q238 344 223 353L223 361Q236 352 250 357Z"/>
 <g id="leftpaw"><use href="#foot" transform="translate(184 381)"/></g>
 <g id="rightpaw"><use href="#foot" transform="translate(236 381) scale(-1 1)"/></g>
 <g id="collar"><path d="M160 297Q210 326 260 297L248 327Q224 342 210 344Q190 340 171 328Z" fill="#388977" stroke="#6a3a27" stroke-width="4"/>
 <circle cx="210" cy="338" r="10" fill="#ffcc42" stroke="#773e25" stroke-width="3.3"/><path d="M207 334L205 337" stroke="#fff6af" stroke-width="3"/><path d="M210 348V343" stroke="#733f27" stroke-width="3"/></g><use id="wornSuit"/>
 </g>
 <g id="head">
-<g id="ears"><g id="earL"><use href="#ear"/></g><g id="earR"><use href="#ear" transform="translate(420 0) scale(-1 1)"/></g></g>
+<g id="ears"><g id="earL"><use href="#ear"/><use class="onyxDetail" href="#pointedEar"/></g><g id="earR"><use href="#ear" transform="translate(420 0) scale(-1 1)"/><use class="onyxDetail" href="#pointedEar" transform="translate(420 0) scale(-1 1)"/></g></g>
 <path d="M136 214C151 188 181 178 210 179C247 178 273 191 284 214Q295 226 297 241C318 285 279 320 210 319C142 320 100 289 123 240Q126 224 136 214" fill="url(#fur)"/>
 <path d="M208 181Q219 179 215 192Q211 218 205 206Q200 194 202 181M182 185Q193 181 193 201Q195 216 186 207L176 187M238 185Q227 181 227 201Q225 216 234 207L244 187" fill="#da6924"/>
 <path d="M127 234Q158 239 147 247Q139 250 121 244M117 255Q142 256 138 263Q135 268 117 266M293 234Q262 239 273 247Q281 250 299 244M303 255Q278 256 282 263Q285 268 303 266" fill="#d96927"/>
 <path d="M128 289Q140 274 167 277C192 277 192 244 210 244C228 244 229 277 253 277Q277 273 292 288Q270 320 210 319Q148 318 128 289" fill="#fff4db"/>
 <path d="M136 214Q126 224 123 240C100 289 142 320 210 319C279 320 318 285 297 241Q295 226 284 214M173 185Q210 172 247 185" stroke="#753d28" stroke-width="4.8"/>
+<g class="onyxDetail">
+ <path fill="url(#midnightFur)" stroke="#0c0b19" stroke-width="4" d="M137 212C171 168 248 164 283 212Q295 226 301 237Q304 245 318 241Q314 249 305 251Q310 263 328 267Q319 275 300 268Q306 281 318 286Q307 291 290 284Q294 295 305 298Q294 304 277 299Q252 319 210 319Q168 319 143 299Q126 304 115 298Q126 295 130 284Q113 291 102 286Q114 281 120 268Q101 275 92 267Q110 263 115 251Q106 249 102 241Q116 245 119 237Q125 224 137 212Z"/>
+ <path d="M197 179Q178 185 186 214Q185 192 197 179M215 178Q195 179 205 221Q205 192 215 178M240 188Q222 186 222 218Q232 198 246 191Z" fill="url(#silver)" stroke="#111224" stroke-width="1.7"/>
+</g>
 <g class="markings" id="tigerMarks" fill="#342229">
  <path d="M166 191Q174 207 184 221Q164 210 157 195ZM254 191Q246 207 236 221Q256 210 263 195ZM135 220L161 237L130 228ZM285 220L259 237L290 228ZM120 277L146 274L125 285ZM300 277L274 274L295 285Z"/>
  <path d="M152 235Q165 213 188 231Q170 228 152 235M268 235Q255 213 232 231Q250 228 268 235" fill="#fff4db"/>
@@ -153,7 +173,8 @@
 <g id="face">
 <g fill="#ff8065" opacity=".85"><ellipse cx="150" cy="272" rx="13.7" ry="7.5"/><ellipse cx="270" cy="272" rx="13.7" ry="7.5"/></g>
 <path d="M145 274L148 270M153 274L155 271M265 274L268 270M273 274L275 271" stroke="#ffba88" stroke-width="2.4"/>
-<g id="openeyes"><g id="blink"><use href="#eye" x="171" y="251"/><use href="#eye" x="249" y="251"/></g></g>
+<g id="openeyes"><g id="blink"><use href="#eye" x="171" y="251"/><use href="#eye" x="249" y="251"/>
+<g class="onyxDetail"><use href="#greenEye" x="169" y="247"/><use href="#greenEye" transform="translate(251 247) scale(-1 1)"/></g></g></g>
 <g id="closedeyes" stroke="#522f27" stroke-width="5"><path d="M158 255Q171 237 184 255M236 255Q249 237 262 255"/></g>
 <g id="sadeyes" stroke="#522f27" stroke-width="4.6"><path d="M158 254Q172 265 184 249M236 249Q248 265 262 254M162 237L177 230M243 230L258 237"/><path id="tear" d="M157 258Q142 276 156 277Q169 276 157 258" stroke="#5199b4" stroke-width="2.6" fill="#bdefff"/></g>
 <path id="xeyes" d="M161 242L181 262M161 262L181 242M239 242L259 262M239 262L259 242" stroke="#58352d" stroke-width="5"/>
@@ -235,6 +256,15 @@
 <h2 id="heading"></h2><p id="funds" hidden></p>
 <div id="options" hidden>
 <label><span data-text="language"></span><select id="language"><option value="en">English</option><option value="ru">Русский</option><option value="es">Español</option></select></label>
+<label><span data-text="theme"></span><select id="theme">
+<option value="light" data-text="light"></option><option value="dark" data-text="dark"></option><option value="auto" data-text="auto"></option>
+</select></label>
+<form id="redeem">
+<label for="promo" data-text="promo"></label>
+<div><input id="promo" type="text" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="go" aria-describedby="promoResult" required>
+<button type="submit" data-text="apply"></button></div>
+<small id="promoResult" role="status" aria-live="polite"></small>
+</form>
 <details id="installHelp"><summary data-text="install"></summary><p data-text="guide"></p></details>
 <small id="offlineState" role="status"></small>
 <label><span><span data-text="sound"></span><small data-text="soundInfo"></small></span><input type="checkbox" id="sound"></label>

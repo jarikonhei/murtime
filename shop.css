@@ -26,7 +26,7 @@ header .circle,#wallet{background:var(--float);box-shadow:0 2px 5px #203d4c10;co
 #wallet .bag{width:20px;height:20px;margin-right:1px}
 #wallet:disabled{opacity:1;cursor:default}
 #wallet:disabled .bag{display:none}
-#language{font:800 16px Nunito,sans-serif;background:var(--faint);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px}
+#language,#theme{font:800 16px Nunito,sans-serif;background:var(--faint);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px}
 .shopping .panel{height:clamp(340px,calc((100dvh - var(--safe-top) - var(--safe-bottom)) * .54),520px);border-radius:30px 30px 0 0}
 #store{width:min(91%,460px);height:100%;margin:auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(7px,1.35dvh,15px);padding:clamp(11px,2dvh,20px) 0 clamp(14px,2.3dvh,25px)}
 .earning{display:flex;gap:7px;align-items:center;justify-content:center;font-size:clamp(13px,3.6vw,16px);font-weight:800;padding:0 4px;line-height:1.25}
@@ -154,12 +154,17 @@ body.night{--ink:#eef2ff;--muted:#bcc6dc;--faint:#2a3553;--line:#3b4968;--paper:
 #land:is([data-skin=onyx],[data-skin=tabby],[data-skin=siam]) #tail path:last-child{stroke:var(--foot,var(--coat))}
 #land:is([data-skin=siam],[data-skin=onyx],[data-skin=calico],[data-skin=cosmos]) #head :is([fill="#da6924"],[fill="#d96927"]),
 #land:is([data-skin=siam],[data-skin=onyx],[data-skin=calico]) #bodycat [fill="#d85d21"],
-#land:is([data-skin=siam],[data-skin=onyx]) #tail path:nth-child(3){display:none}
-#land[data-skin=onyx] #ear path+path{fill:#643f51;stroke:#36202d}
+#land[data-skin=siam] #tail path:nth-child(3){display:none}
+.onyxDetail,#land[data-skin=onyx] #blink>use,#land[data-skin=onyx] #ears use[href="#ear"]{display:none}
+#land[data-skin=onyx] .onyxDetail{display:block}
+#land[data-skin=onyx] #tail path:nth-child(3){stroke:url(#silver);stroke-width:9px;opacity:.74}
+#land[data-skin=onyx] #tail path:last-child{stroke:#19192a}
+#land[data-skin=onyx] #head [stroke="#76412d"]{display:none}
+#land[data-skin=onyx]{--iris:#a9ff75}
 #land[data-skin=onyx] #face g[fill="#ff8065"]{opacity:.2}
 #land[data-skin=onyx] #face [stroke="#ffba88"]{stroke:#8d5a61}
-#land[data-skin=onyx] #head [stroke="#76412d"]{stroke:#847f87}
-#land:is([data-skin=onyx],[data-skin=siam],[data-skin=cosmos]) #eye ellipse{fill:#14131e;stroke:var(--iris,#ffcd56);stroke-width:4px}
+
+#land:is([data-skin=siam],[data-skin=cosmos]) #eye ellipse{fill:#14131e;stroke:var(--iris,#ffcd56);stroke-width:4px}
 #land:is([data-skin=onyx],[data-skin=siam],[data-skin=cosmos]) :is(#closedeyes,#sadeyes,#xeyes){stroke:var(--iris,#ffdf93)}
 #land:is([data-skin=onyx],[data-skin=siam]) #face :is(#smile,#frown){stroke:#fdccbd}
 #land:is([data-skin=onyx],[data-skin=siam]) #face [fill="#743628"]{fill:#f39494}
@@ -172,3 +177,81 @@ body.night{--ink:#eef2ff;--muted:#bcc6dc;--faint:#2a3553;--line:#3b4968;--paper:
 #land[data-skin=calico] #ear path:first-child{fill:#ea9044}
 #land[data-skin=calico] #earR{filter:grayscale(1) brightness(.53)}
 #land[data-skin=cosmos]{--iris:#b7e8ff}
+
+/* Settings */
+header button{transition-property:transform}
+#options>label select{min-width:126px;height:44px}
+#redeem{padding-bottom:16px}
+#redeem label{padding-bottom:8px}
+#redeem div{display:flex;gap:8px}
+#promo{flex:1;min-width:0;height:45px;background:var(--faint);border:1px solid var(--line);border-radius:13px;padding:0 12px;user-select:text;-webkit-user-select:text}
+#promo:after{display:none}
+#redeem button{background:var(--green);color:white;font-size:15px;font-weight:850;padding:0 16px;border-radius:13px}
+#promo:focus{outline:2px solid var(--active);outline-offset:-2px}
+#promoResult:empty{display:none}
+#promoResult{color:var(--active);font-weight:800;margin-top:9px}
+#promoResult.invalid{color:#a44837}
+.night #promoResult.invalid{color:#ffb49d}
+
+/* Only the current landscape moves. The catalog stays still. */
+@media (prefers-reduced-motion:no-preference){
+ #meadowFlies .firefly,#newScene .firefly{animation:drift var(--flight) ease-in-out var(--delay) infinite}
+ #newScene .flake{animation:floatDown var(--fall) linear var(--delay) infinite}
+ #newScene .cherryTrees{transform-origin:210px 315px;animation:breeze 5.8s ease-in-out infinite alternate}
+ #newScene .petal{animation:scatter 7s ease-in-out var(--delay) infinite}
+ #newScene .swell{animation:swell 4.4s ease-in-out infinite alternate}
+ #newScene .tide{animation:tide 3.7s ease-in-out infinite alternate}
+ #newScene .foam{animation:foam 4.4s ease-in-out var(--delay) infinite}
+ #newScene .boat{transform-origin:336px 228px;animation:bob 2.7s ease-in-out infinite alternate}
+ .night #newScene .auroraBack{animation:auroraBack 9s ease-in-out infinite alternate}
+ .night #newScene .auroraFront{transform-origin:205px 120px;animation:auroraFront 6.4s ease-in-out infinite alternate}
+ .night #newScene .beam{transform-origin:336px 146px;animation:sweep 5.5s ease-in-out infinite}
+ .night #newScene .lamp{animation:lamp 5.5s ease-in-out infinite}
+ .night #newScene .fairyLight{animation:twinkle 3.7s ease-in-out var(--delay) infinite alternate}
+ .night #newScene .windowLight{animation:windowLight 9s ease var(--delay) infinite}
+}
+@keyframes drift{
+ 0%,100%{transform:translate(-9px,5px);opacity:.55}
+ 25%{transform:translate(8px,-18px);opacity:1}
+ 52%{transform:translate(24px,-7px);opacity:.35}
+ 78%{transform:translate(7px,15px);opacity:.95}
+}
+@keyframes floatDown{
+ 0%{transform:translate(0,-6px);opacity:0}
+ 12%{opacity:.95}
+ 28%{transform:translate(13px,115px)}
+ 56%{transform:translate(-6px,236px)}
+ 78%{opacity:.7}
+ 100%{transform:translate(18px,426px);opacity:0}
+}
+@keyframes breeze{from{transform:skewX(-1.6deg)}to{transform:skewX(2deg)}}
+@keyframes scatter{
+ 0%{transform:translate(-25px,-15px) rotate(0);opacity:0}
+ 23%{transform:translate(28px,46px) rotate(112deg);opacity:.94}
+ 55%{transform:translate(6px,102px) rotate(259deg)}
+ 100%{transform:translate(64px,185px) rotate(430deg);opacity:0}
+}
+@keyframes swell{from{transform:translate(-16px,-5px)}to{transform:translate(17px,4px)}}
+@keyframes tide{from{transform:translate(-5px,-4px)}to{transform:translate(6px,6px)}}
+@keyframes foam{
+ 0%,100%{opacity:0;transform:translate(-15px,-4px)}
+ 48%{opacity:.9}
+ 95%{opacity:0;transform:translate(18px,6px)}
+}
+@keyframes bob{from{transform:translateY(-2px) rotate(-4deg)}to{transform:translateY(4px) rotate(4deg)}}
+@keyframes auroraBack{
+ from{transform:translate(-48px,5px) skewY(-2deg);opacity:.45}
+ to{transform:translate(42px,-15px) skewY(4deg);opacity:.95}
+}
+@keyframes auroraFront{
+ 0%{transform:translate(-43px,-7px) skewY(-4deg) scaleY(.88);opacity:.75}
+ 50%{transform:translate(3px,6px) skewY(1deg) scaleY(1.14);opacity:1}
+ 100%{transform:translate(55px,-10px) skewY(5deg);opacity:.64}
+}
+@keyframes sweep{
+ 0%,100%{transform:rotate(-9deg);opacity:.78}
+ 50%{transform:rotate(13deg);opacity:1}
+}
+@keyframes lamp{0%,100%{opacity:.15}48%,56%{opacity:.48}}
+@keyframes twinkle{from{opacity:.08}to{opacity:.48}}
+@keyframes windowLight{0%,100%{opacity:.85}21%,42%{opacity:.2}50%,69%{opacity:1}77%{opacity:.48}}
