@@ -380,3 +380,94 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
  #choices button{height:32px}
  #digits{font-size:min(10vw,14vh)}
 }
+
+/* Focus plan and scheduled breaks */
+.focusActions{display:flex;gap:10px;width:100%}
+#go{flex:1;min-width:0;line-height:1.08}
+#planButton,#skipRest{position:relative;flex:none;min-width:48px;aspect-ratio:1;background:var(--faint);color:var(--ink);border-radius:18px;box-shadow:0 3px var(--line)}
+#planButton.planned{background:var(--selected);color:var(--active)}
+#planButton.planned:after{content:"";position:absolute;top:7px;right:7px;border-radius:50%;width:7px;height:7px;background:var(--active)}
+#skipRest{aspect-ratio:auto;background:var(--green);color:white;box-shadow:0 3px #1b5743;font-size:clamp(14px,3.8vw,17px);min-width:43%;padding:0 10px}
+.resting #status:before,.resting #fill,.night.resting #fill{background:#e4a444}
+#plan select{min-width:108px;color:var(--ink);background:var(--faint);font:800 16px Nunito,sans-serif;padding:9px;border:1px solid var(--line);border-radius:13px;min-height:44px}
+#plan label{border-color:var(--line);padding:12px 0}
+#planNote{margin:0 0 14px}
+#plan .primary{margin:9px 0 6px}
+.planPreview{background:var(--faint);border-radius:19px;padding:15px 18px;margin-bottom:14px}
+.planPreview strong{margin-right:7px}
+.planPreview span{font-size:14px;color:var(--muted)}
+#timeline{display:flex;height:10px;overflow:hidden;border-radius:6px;margin:9px 0}
+#timeline i{background:var(--active)}
+#timeline b{background:#efb155}
+@media(max-width:375px),(orientation:landscape) and (max-width:880px){
+ #go{font-size:clamp(14px,4.2vw,16px);gap:4px}
+ #go svg{width:16px}
+ .focusActions{gap:7px}
+ #planButton{border-radius:15px}
+}
+
+/* Focus activities use independent joints so hats, eyes and paws stay attached. */
+#washingPaw,#sleepMarks{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #pet[data-act]{--span:5.5s;--pose:0px;--angle:0deg}
+ #pet[data-act] #face,#pet[data-act] #rightpaw{animation:none}
+ #pet[data-act] #openeyes{transform-origin:210px 249px;animation:closeLids var(--span) both}
+ #pet[data-act] #blink{animation:none}
+ #pet[data-act] #closedeyes{animation:contented var(--span) both}
+ #pet[data-act] #head{animation:lowerHead var(--span) ease-in-out both}
+ #pet[data-act] #bodycat{transform-origin:210px 389px;animation:poseBody var(--span) ease-in-out both}
+ #pet[data-act=wash]{--pose:17px;--angle:9deg}
+ #pet[data-act=wash] :is(#rightpaw,.rightLeg){display:none}
+ #pet[data-act=wash] #washingPaw{display:block;transform-origin:241px 356px;animation:washPaw var(--span) both}
+ #pet[data-act=wash] #tongue{transform-origin:210px 273px;animation:lick var(--span) ease-in-out both}
+ #pet[data-act=wash] #head{animation-name:groom}
+ #pet[data-act=stretch]{--span:5.1s;--pose:-35px;--angle:-6deg;--height:1.39;--width:.95}
+ #pet[data-act=stretch] #yawn{display:block;transform-origin:210px 271px;animation:bigYawn var(--span) both}
+ #pet[data-act=stretch] #smile{animation:shut var(--span) both}
+ #pet[data-act=stretch] #tail{animation:tailUp var(--span) both}
+ #pet:is([data-act=nap],[data-act=relax]){--span:11.4s;--shift:-42px;--pose:58px;--angle:-12deg;--width:1.34;--height:.77;--hips:39px}
+ #pet:is([data-act=nap],[data-act=relax]) #sleepMarks{display:block;animation:dream 2.8s ease-in-out 1.45s 3 both}
+ #pet:is([data-act=nap],[data-act=relax]) #tail{animation:curl var(--span) both}
+ #pet:is([data-act=nap],[data-act=relax]) #frontLegs{transform-origin:209px 380px;animation:tuck var(--span) both}
+ #pet[data-act=relax] #head{animation:dozing 4s ease-in-out infinite}
+ #pet[data-act=relax] #bodycat{animation:none;transform:translateX(39px) scale(1.34,.77)}
+ #pet[data-act=relax] #tail{animation:none;transform:translate(35px,0) rotate(12deg)}
+ #pet[data-act=relax] #frontLegs{animation:none;transform:translate(-36px,6px) scale(.92,1)}
+ #pet[data-act=relax] #sleepMarks{animation:dream 3.2s ease-in-out infinite}
+ #pet[data-act=relax] #openeyes{animation:none;opacity:0}
+ #pet[data-act=relax] #closedeyes{animation:none;opacity:1}
+}
+@keyframes shut{0%,100%{opacity:1}12%,88%{opacity:0}}
+@keyframes closeLids{
+ 0%,100%{opacity:1;transform:scaleY(1)}
+ 5%,95%{opacity:1;transform:scaleY(.15)}
+ 6%,94%{opacity:0;transform:scaleY(0)}
+}
+@keyframes contented{0%,5%,95%,100%{opacity:0}6%,94%{opacity:1}}
+@keyframes lowerHead{
+ 0%,100%{transform:none}
+ 15%,85%{transform:translate(var(--shift,0px),var(--pose)) rotate(var(--angle))}
+ 35%,70%{transform:translate(var(--shift,0px),calc(var(--pose) - 4px)) rotate(var(--angle))}
+ 52%{transform:translate(var(--shift,0px),calc(var(--pose) + 1px)) rotate(var(--angle))}
+}
+@keyframes poseBody{0%,100%{transform:none}15%,85%{transform:translateX(var(--hips,0px)) scale(var(--width,1),var(--height,1))}}
+@keyframes groom{
+ 0%,100%{transform:none}
+ 17%,34%,51%,68%,85%{transform:translate(2px,12px) rotate(8deg)}
+ 25%,42%,59%,76%{transform:translate(4px,20px) rotate(12deg)}
+}
+@keyframes washPaw{
+ 0%,100%{transform:translate(0,-10px) rotate(-147deg)}
+ 17%,34%,51%,68%,85%{transform:translate(3px,3px)}
+ 25%,42%,59%,76%{transform:translate(-3px,-2px) rotate(-3deg)}
+}
+@keyframes lick{
+ 0%,17%,34%,51%,68%,85%,100%{opacity:0;transform:scaleY(0)}
+ 25%,42%,59%,76%{opacity:1;transform:scaleY(1.35)}
+}
+@keyframes bigYawn{0%,14%,84%,100%{transform:scale(0)}37%,62%{transform:scale(1.12,1.22)}}
+@keyframes tailUp{0%,100%{transform:none}30%,68%{transform:rotate(-21deg)}}
+@keyframes curl{0%,100%{transform:none}15%,85%{transform:translateX(35px) rotate(12deg)}}
+@keyframes tuck{0%,100%{transform:none}15%,85%{transform:translate(-36px,6px) scale(.92,1)}}
+@keyframes dream{0%{opacity:0;transform:translate(0,7px)}33%,60%{opacity:1}100%{opacity:0;transform:translate(12px,-27px)}}
+@keyframes dozing{0%,100%{transform:translate(-42px,58px) rotate(-12deg)}50%{transform:translate(-42px,54px) rotate(-10deg)}}

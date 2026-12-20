@@ -397,22 +397,62 @@ function riverside(){
  <circle cx="72" cy="276" r="4" fill="#fff2a6"/>`);
 }
 scenery.push(riverside());
-// Each coat has its own iris gradient, shared by the kitten and its shop portrait.
-const eyeId=skin=>skin==='onyx'?'greenEye':skin==='lyolik'?'tabbyEye':'iris-'+skin;
-const eyeHues={ginger:173,snow:207,mist:38,mocha:156,lilac:283,rose:327,tabby:87,tiger:27,calico:192,siam:219,cosmos:255};
-const eyeArt=Object.entries(eyeHues).map(([skin,h])=>{
- const id=eyeId(skin);
- return `<linearGradient id="${id}-color" x2=".15" y2="1">
- <stop stop-color="hsl(${h},72%,19%)"/><stop offset=".54" stop-color="hsl(${h},85%,49%)"/>
- <stop offset="1" stop-color="hsl(${h-14},100%,80%)"/></linearGradient>
- <g id="${id}" transform="scale(.91)">
- <path d="M-19 0C-19-13-10-24 1-23C14-22 20-5 19 9Q19 20 8 21C-6 23-19 15-19 0Z" fill="url(#${id}-color)" stroke="#291d28" stroke-width="4"/>
- <ellipse cy="-3" rx="12" ry="16" fill="hsl(${h},78%,30%)"/>
- <ellipse cy="-6" rx="9.5" ry="13.5" fill="#17131f"/>
- <path d="M-15 6Q-10 18 5 18Q-10 21-15 6" fill="#fff" opacity=".7"/>
- <circle cx="4" cy="-12" r="5" fill="#fff"/><circle cx="-6" cy="5" r="2" fill="#fff" opacity=".84"/>
- </g>`;
-}).join('');
+// Draw the same eyes on the stage and the miniature. Snow has two different irises.
+function eyeId(skin,right=false){
+ if(skin==='onyx')return 'greenEye';
+ if(skin==='lyolik')return 'tabbyEye';
+ return 'iris-'+(skin==='snow'&&right?'sunny':skin);
+}
+const eyes={
+ ginger:['round','#613728','#bc6631','#ffce6b'],
+ snow:['doll','#205896','#58b9ea','#e0fbff'],
+ sunny:['doll','#975619','#e29831','#ffe6a1'],
+ mist:['almond','#245d50','#63b88d','#e0f4ae'],
+ mocha:['bean','#392434','#673846','#e99868'],
+ lilac:['lash','#482a65','#9766cc','#ffd4ee'],
+ rose:['round','#315554','#419795','#c1f9d7'],
+ tabby:['sleepy','#995228','#e3a131','#fff0ab'],
+ tiger:['wild','#8b3a0a','#ec8520','#ffdc62'],
+ calico:['bean','#344634','#699667','#e2ed9d'],
+ siam:['almond','#1d407f','#398cde','#a1f6ff'],
+ cosmos:['star','#362863','#7056ce','#8ce9fa']
+};
+function drawEye([name,[shape,top,mid,base]]){
+ const id='iris-'+name;
+ const iris='url(#'+id+'-color)';
+ const rim='#2a2028';
+ const almond=shape==='almond'||shape==='wild';
+ const star=shape==='star';
+ const pupil=almond?6:shape==='doll'?12:10;
+ const outlines={
+  almond:'M-21 -6Q-13-20 3-14Q18-10 19 7Q8 20-10 12Q-20 7-21-6Z',
+  wild:'M-20-14Q1-10 19-2Q20 15 4 16Q-17 16-20-14Z',
+  sleepy:'M-18-3Q0-8 18-3Q18 15 0 15Q-18 15-18-3Z',
+  lash:'M-17-5C-14-25 13-24 16-4Q21 16 0 17Q-21 16-17-5Z'
+ };
+ let art;
+ if(shape==='bean'){
+  art=`<ellipse rx="11.8" ry="16" fill="${top}" stroke="${rim}" stroke-width="3"/>
+  <path d="M-9 4Q0 11 9 4Q1 23-9 4" fill="${base}" opacity=".75"/>
+  <circle cx="-3" cy="-7" r="4.4" fill="white"/><circle cx="4" cy="2" r="2" fill="white"/>`;
+ }else{
+  const edge=outlines[shape]?`<path d="${outlines[shape]}"/>`:`<ellipse rx="${shape==='round'?15.6:18.7}" ry="${shape==='round'?16.6:19.5}"/>`;
+  const low=shape==='sleepy'||shape==='wild';
+  art=`<clipPath id="${id}-edge">${edge}</clipPath>
+   <g fill="${iris}" stroke="${rim}" stroke-width="3.6">${edge}</g>
+   <g clip-path="url(#${id}-edge)">
+    <ellipse rx="${pupil}" ry="${almond?14:13}" cy="-2" fill="#201922"/>
+    <path d="M-14 6Q-4 18 10 10Q-3 22-14 6" fill="${base}"/>
+    ${star?'<path d="M-4-14L-1-8L6-6L-1-3L-4 4L-6-3L-13-6L-6-8Z" fill="#fff6be"/>':`<circle cx="-5" cy="${low?1:-7}" r="${low?3:4.5}" fill="#fff"/>`}
+    <circle cx="6" cy="5" r="2.1" fill="#fff"/>
+   </g>`;
+  if(shape==='lash')art+='<path d="M-16-5Q-23-6-24-12M-13-12L-17-19" stroke="#382341" stroke-width="3.5"/>';
+  if(shape==='wild')art+='<path d="M-27-21Q-15-14 18-4L19 1Q-13-6-27-21" fill="#322028"/>';
+  if(shape==='sleepy')art+='<path d="M-14-12Q-4-18 4-14" stroke="#58453a" stroke-width="3"/>';
+ }
+ return `<linearGradient id="${id}-color" x2="0" y2="1"><stop stop-color="${top}"/><stop offset=".58" stop-color="${mid}"/><stop offset="1" stop-color="${base}"/></linearGradient><g id="${id}">${art}</g>`;
+}
+const eyeArt=Object.entries(eyes).map(drawEye).join('');
 capArt.push(
  svgArt('straw',`
  <ellipse cx="210" cy="174" rx="78" ry="15" fill="#ffd77b"/>
