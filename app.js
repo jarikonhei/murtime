@@ -33,17 +33,40 @@ async function screen(){
  try{wake=await navigator.wakeLock.request('screen');if(s.mode!=='run'||!s.awake||document.hidden){await wake.release();wake=null}}
  catch(e){}finally{waiting=false}
 }
-let s=Object.assign({mode:'idle',minutes:25,sound:true,awake:false,strict:false,history:{}},load());
-const opts=['sound','awake','strict'], captions={idle:'Время фокусировки',run:'В фокусе',win:'Рыжик гордится тобой!',dead:'Фокусировка прервана'};
+const defaults=()=>({
+ mode:'idle', minutes:25, sound:true, awake:false, strict:false, history:{},
+ lang:'en', purchases:{}, wearing:{skin:'ginger',hat:'bare',suit:'classic',place:'meadow'}
+});
+let s=Object.assign(defaults(),load());
+const opts=['sound','awake','strict'];
+const t=key=>words[key][languages.indexOf(s.lang)];
+let offline=false;
+function translate(){
+ if(!languages.includes(s.lang))s.lang='en';
+ document.documentElement.lang=s.lang;
+ document.title=t('brand');
+ document.querySelector('meta[name="description"]').content=t('description');
+ document.querySelector('meta[name="apple-mobile-web-app-title"]').content=t('brand');
+ document.querySelectorAll('[data-text]').forEach(el=>el.textContent=t(el.dataset.text));
+ document.querySelectorAll('[data-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.label)));
+ $('language').value=s.lang;
+ if(currentSheet)$('heading').textContent=t(currentSheet);
+ if(offline)$('offlineState').textContent=t('offline');
+ presets.forEach(b=>b.textContent=parseInt(b.textContent)+' '+t('min'));
+}
+$('language').onchange=()=>{
+ s.lang=$('language').value;save();translate();update();
+};
 const presets=Array.from($('choices').children);
 let currentSheet='',lastDay='',timer=0;
 function left(){return s.end-Date.now()}
 const two=n=>('0'+n).slice(-2);
 const key=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
-const duration=n=>n<60?n+' мин':Math.floor(n/60)+' ч'+(n%60?' '+n%60+' мин':'');
+const duration=n=>n<60?n+' '+t('min'):Math.floor(n/60)+' '+t('hour')+(n%60?' '+n%60+' '+t('min'):'');
 function save(){
- try{localStorage.setItem('mur',JSON.stringify(s))}catch(e){}
- screen();
+ let ok=true;
+ try{localStorage.setItem('mur',JSON.stringify(s))}catch(e){ok=false}
+ screen();return ok;
 }
 function summary(){
  lastDay=key(new Date());
@@ -51,7 +74,7 @@ function summary(){
 }
 function stats(){
  let sum=0,count=0,peak=1;
- const days=[], names=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+ const days=[], names=t('days').split(' ');
  for(let i=6;i>=0;i--){
   const d=new Date();d.setDate(d.getDate()-i);
   const row=s.history[key(d)]||[0,0];
@@ -64,7 +87,7 @@ function stats(){
   line.style.height=(5+Math.round(100*n/peak))+'px';
   bar.append(String(n),line,day);$('chart').appendChild(bar);
  });
- $('count').textContent='Завершено занятий за неделю · '+count;
+ $('count').textContent=t('sessions')+' · '+count;
 }
 function showTime(sec){
  const str=two(Math.floor(sec/60))+':'+two(sec%60);
@@ -73,8 +96,13 @@ function showTime(sec){
 function update(){
  const run=s.mode==='run';
  document.body.dataset.mode=s.mode;
- $('status').textContent=captions[s.mode];
- $('go').querySelector('span').textContent=run?'Прервать':s.mode==='idle'?'Начать фокусировку':'Начать заново';
+ $('status').textContent=t(s.mode);
+ if(s.mode==='win' && s.gained>0){
+  $('status').insertAdjacentHTML('beforeend','<span class="prize">+'+s.gained+coinIcon+'</span>');
+ }
+ showBalance();
+ if(!shopping)dress(s.wearing);
+ $('go').querySelector('span').textContent=t(run?'end':s.mode==='idle'?'start':'restart');
  $('minus').disabled=s.minutes<=1||run;$('plus').disabled=s.minutes>=99||run;
  presets.forEach(b=>{
   const chosen=parseInt(b.textContent)===s.minutes;
@@ -94,13 +122,16 @@ function start(){
  save();update();
 }
 function lose(){
+ if(shopping)exitShop();
  closeSheet();s.mode='dead';s.interrupted=false;save();
  document.body.classList.add('fall');update();
 }
 function win(){
+ if(shopping)exitShop();
+ const before=balance();
  const k=key(new Date(s.end));
  const row=s.history[k]||[0,0];
- s.history[k]=[row[0]+s.minutes,row[1]+1];s.mode='win';
+ s.history[k]=[row[0]+s.minutes,row[1]+1];s.mode='win';s.gained=balance()-before;
  if(currentSheet==='stop')closeSheet();
  if(currentSheet==='report')stats();
  if(s.sound&&left()>-5000)ring();
@@ -114,7 +145,7 @@ function tick(){
  showTime(Math.ceil(ms/1000));
  $('fill').style.width=Math.max(0,100-ms/(s.minutes*600))+'%';
  const end=new Date(Date.now()+ms);
- const label='До '+two(end.getHours())+':'+two(end.getMinutes())+' · '+s.minutes+' мин';
+ const label=t('until')+' '+two(end.getHours())+':'+two(end.getMinutes())+' · '+s.minutes+' '+t('min');
  if($('finish').textContent!==label)$('finish').textContent=label;
  if(lastDay!==key(new Date()))summary();
 }
@@ -148,7 +179,7 @@ function closeSheet(){
 function openSheet(id){
  currentSheet=id;
  if(id==='report')stats();
- $('heading').textContent={options:'Настройки',report:'Статистика',stop:'Прервать занятие?'}[id];
+ $('heading').textContent=t(id);
  ['options','report','stop'].forEach(item=>$(item).hidden=item!==id);
  $('overlay').hidden=false;document.querySelector('main').setAttribute('inert','');$('close').focus();
 }
@@ -156,14 +187,14 @@ $('stats').onclick=$('today').onclick=()=>openSheet('report');
 $('settings').onclick=()=>openSheet('options');
 $('overlay').onclick=e=>{if(e.target===$('overlay'))closeSheet()};
 $('close').onclick=$('stay').onclick=closeSheet;
-window.back=()=>{if(currentSheet){closeSheet();return true}return false};
+window.back=()=>{if(currentSheet){closeSheet();return true}if(shopping){exitShop();return true}return false};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 opts.forEach(k=>$(k).onchange=()=>{
  s[k]=$(k).checked;if(k==='sound')audioReady();save();
 });
 function resume(){
  if(document.hidden)return;
- tick();summary();screen();
+ syncTime();tick();summary();screen();
  if(currentSheet==='report')stats();
 }
 function leave(){
@@ -174,18 +205,146 @@ window.addEventListener('pagehide',leave);
 window.addEventListener('pageshow',resume);
 window.addEventListener('storage',e=>{
  if(e.key!=='mur')return;
- Object.assign(s,load());closeSheet();update();resume();
+ s=Object.assign(defaults(),load());closeSheet();if(shopping)exitShop();translate();update();resume();
 });
 document.addEventListener('pointerdown',()=>{if(s.mode==='run')audioReady()});
+// Completed minutes are the source of truth, including sessions from before the shop.
+const minutesEarned=()=>Object.values(s.history).reduce((sum,row)=>sum+row[0],0);
+const balance=()=>Math.floor(minutesEarned()/30)-Object.values(s.purchases).reduce((sum,n)=>sum+n,0);
+const coinIcon='<svg aria-hidden="true" class="money"><use href="#coin"/></svg>';
+const owned=item=>item[1]===0 || Object.prototype.hasOwnProperty.call(s.purchases,item[0]);
+const itemName=item=>item[2+languages.indexOf(s.lang)];
+let shopping=false,category='skin',selection=null,previewNight=null;
+function showBalance(){
+ const amount=balance();
+ $('balance').textContent=amount;
+ $('wallet').setAttribute('aria-label',t('shop')+' · '+t('coin')+' '+amount);
+ const rem=minutesEarned()%30;
+ $('earned').style.width=100*rem/30+'%';
+ $('portion').textContent=rem+'/30';
+}
+function syncTime(){
+ const d=new Date(), h=d.getHours();
+ const night=previewNight===null?(h<6||h>=18):previewNight;
+ if(document.body.classList.contains('night')!==night||!document.body.dataset.lighting){
+  document.body.classList.toggle('night',night);
+  document.body.dataset.lighting=night?'night':'day';
+  document.querySelector('meta[name="theme-color"]').content=night?'#142044':'#a6dcf0';
+ }
+ $('lighting').setAttribute('aria-label',t(night?'dayView':'nightView'));
+ if(lastDay!==key(d)){summary();if(currentSheet==='report')stats()}
+}
+function dress({skin,hat,suit,place}){
+ document.body.classList.toggle('dressed',suit!=='classic');
+ const colors=coats[skin];
+ ['light','coat','shade','stripe','outline'].forEach((c,i)=>$('land').style.setProperty('--'+c,colors[i]));
+ $('wornHat').setAttribute('href',hat==='bare'?'':'#'+hat);
+ $('wornSuit').setAttribute('href',suit==='classic'?'':'#'+suit);
+ $('collar').style.display=suit==='classic'?'':'none';
+ $('baseLayer').style.display=place==='meadow'?'':'none';
+ $('newScene').setAttribute('href',place==='meadow'?'':'#'+place);
+ $('flowers').style.display=place==='meadow'?'':'none';
+ $('cityLights').style.display=place==='city'?'':'none';
+}
+function icon(id){
+ if(category==='skin'){
+  const [,fur,,stripe,outline]=coats[id];
+  return `<svg class="art" aria-hidden="true" viewBox="0 0 100 85"><g stroke="${outline}" stroke-width="4">
+  <path d="M13 36Q9 -5 18 6L35 17Q51 12 65 17L82 6Q91 -5 87 36C107 95 -7 95 13 36Z" fill="${fur}"/>
+  <path d="M18 27L18 14L28 22M82 27L82 14L72 22" fill="#f89b8a" stroke="none"/>
+  <path d="M36 19L39 27M50 17V28M64 19L61 27" stroke="${stripe}" stroke-width="5"/>
+  <ellipse cx="50" cy="60" rx="21" ry="12" fill="#fff5df" stroke="none"/>
+  <path d="M31 44V49M69 44V49" stroke-width="8" stroke="#422e2d"/>
+  <path d="M47 52L50 55L53 52ZM42 58Q47 63 50 56Q53 63 58 58" fill="none" stroke-width="3"/>
+  </g></svg>`;
+ }
+ const box={hat:'127 88 166 106',suit:'110 284 200 102',place:'0 62 420 310'}[category];
+ return `<svg class="art" aria-hidden="true" viewBox="${box}" preserveAspectRatio="xMidYMid meet"><use href="#${id}"/>${id==='city'?'<use href="#stringLights"/>':''}</svg>`;
+}
+function choose(item){
+ selection=item;
+ dress({...s.wearing,[category]:item[0]});
+ const active=item[0]===s.wearing[category], cost=item[1], short=cost-balance();
+ for(const b of $('shelf').children)b.setAttribute('aria-pressed',String(b.dataset.id===item[0]));
+ const action=$('purchase');
+ action.disabled=active||(!owned(item)&&short>0);
+ const gear=category==='hat'||category==='suit';
+ if(active)action.textContent=t(gear?'equipped':'active');
+ else if(owned(item))action.textContent=t(gear?'equip':'use')+' · '+itemName(item);
+ else action.innerHTML=(short>0?t('need'):t('buy'))+' '+coinIcon+(short>0?short:cost);
+}
+function showSection(key){
+ category=key;
+ $('shelf').dataset.category=key;
+ for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',String(btn.dataset.key===key));
+ $('shelf').replaceChildren();
+ for(const item of catalog[key]){
+  const [id,cost]=item, b=document.createElement('button'),active=id===s.wearing[key];
+  b.dataset.id=id;
+  const price=active?'<span class="check">✓</span>':owned(item)?t('owned'):coinIcon+cost;
+  b.innerHTML=icon(id)+'<span>'+itemName(item)+'</span><small>'+price+'</small>';
+  b.setAttribute('aria-label',itemName(item)+' · '+(active?t('active'):owned(item)?t('owned'):cost+' '+t('coin')));
+  b.onclick=()=>choose(item);
+  $('shelf').appendChild(b);
+ }
+ choose(catalog[key].find(i=>i[0]===s.wearing[key]));
+}
+function openShop(){
+ shopping=true;
+ document.body.classList.add('shopping');
+ $('wallet').disabled=true;
+ $('store').hidden=false;
+ $('tabs').replaceChildren();
+ for(const key of Object.keys(catalog)){
+  const b=document.createElement('button');
+  b.dataset.key=key;b.textContent=t(key);b.onclick=()=>showSection(key);
+  $('tabs').appendChild(b);
+ }
+ showSection(category);showBalance();syncTime();
+ $('exitShop').focus({preventScroll:true});
+}
+function exitShop(){
+ shopping=false;previewNight=null;
+ document.body.classList.remove('shopping');
+ $('store').hidden=true;
+ $('wallet').disabled=false;
+ dress(s.wearing);syncTime();
+ $('wallet').focus({preventScroll:true});
+}
+$('wallet').onclick=openShop;
+$('exitShop').onclick=exitShop;
+$('lighting').onclick=()=>{previewNight=!document.body.classList.contains('night');syncTime()};
+$('purchase').onclick=()=>{
+ if(!shopping||!selection)return;
+ const [id,cost]=selection;
+ if(s.wearing[category]===id)return;
+ const previous=s.wearing[category],buying=!owned(selection);
+ if(buying){
+  if(balance()<cost)return;
+  s.purchases[id]=cost;
+ }
+ s.wearing[category]=id;
+ if(!save()){
+  s.wearing[category]=previous;
+  if(buying)delete s.purchases[id];
+  $('purchase').textContent=t('error');return;
+ }
+ showBalance();showSection(category);
+};
+
+translate();
+syncTime();
+setInterval(syncTime,1000);
 if(s.interrupted)lose();else update();
 resume();
-})();
 
 if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
   document.getElementById('installHelp').hidden=true;
 }
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
-    document.getElementById('offlineState').textContent='Готово к работе без интернета';
+    offline=true;$('offlineState').textContent=t('offline');
   }).catch(()=>{});
 }
+
+})();

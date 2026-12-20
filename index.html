@@ -1,18 +1,19 @@
 <!doctype html>
-<html lang="ru"><head>
+<html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#b8e2ec">
-<title>Муртайм</title>
-<meta name="description" content="Таймер для учёбы с котиком Рыжиком и статистикой за неделю.">
+<title>Murtime</title>
+<meta name="description" content="Study timer with a kitten and weekly stats">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Муртайм">
+<meta name="apple-mobile-web-app-title" content="Murtime">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="app.webmanifest" crossorigin="use-credentials">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shop.css">
 </head>
 <body data-mode="idle">
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -21,6 +22,13 @@
 <symbol id="gear" viewBox="0 0 24 24"><path d="M9.5 3Q9.8 1.8 11 1.8H13Q14.3 1.8 14.5 3L15 4.6 17 5.8 18.7 5.4Q20 5 20.6 6.2L21.6 8Q22.2 9 21.4 10L20.2 11V13L21.4 14Q22.2 15 21.6 16L20.6 17.8Q20 19 18.7 18.6L17 18.2 15 19.4 14.5 21Q14.3 22.2 13 22.2H11Q9.8 22.2 9.5 21L9 19.4 7 18.2 5.3 18.6Q4 19 3.4 17.8L2.4 16Q1.8 15 2.6 14L3.8 13V11L2.6 10Q1.8 9 2.4 8L3.4 6.2Q4 5 5.3 5.4L7 5.8 9 4.6Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
 <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.8V12L15.6 14.2"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 5Q6 2 9 3.6L21 10.4Q23 12 21 13.6L9 20.4Q6 22 6 19Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="coin" viewBox="0 0 32 32">
+<circle cx="16" cy="17" r="14" fill="#e59c28" stroke="#a36025" stroke-width="1.5"/>
+<circle cx="16" cy="15" r="13.5" fill="#ffcf4c" stroke="#b67321" stroke-width="1.5"/>
+<circle cx="16" cy="15" r="11.2" fill="none" stroke="#ffe988" stroke-width="2"/>
+<use href="#paw" color="#ac631a" x="6.5" y="5.5" width="19" height="19"/>
+</symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4 8H20L21.5 19Q22 22 19 22H5Q2 22 2.5 19ZM8 10V6A4 4 0 0 1 16 6V10"/></symbol>
 </defs></svg>
 <main>
 <div id="scene" aria-hidden="true">
@@ -38,13 +46,14 @@
 <g id="daisy"><g fill="#fffdee"><ellipse rx="5" ry="11"/><ellipse rx="5" ry="11" transform="rotate(60)"/><ellipse rx="5" ry="11" transform="rotate(-60)"/></g><circle r="4.6" fill="#ffbd3b"/></g>
 <g id="bush"><path d="M0 10C-4-14 4-24 19-19C18-41 48-45 57-24C65-31 78-28 79-16Q101-22 102 10Z" fill="currentColor"/></g>
 <pattern id="picnic" width="50" height="33" patternUnits="userSpaceOnUse" patternTransform="skewX(-12) rotate(-3)"><rect width="51" height="34" fill="#fff3d2"/><path d="M0 0H25V34H0ZM0 0" fill="#f38b65" opacity=".52"/><rect width="51" height="16.5" fill="#ee6951" opacity=".47"/></pattern>
+<g id="accessories"></g>
 </defs>
 <svg width="100%" height="100%" viewBox="0 0 420 480" preserveAspectRatio="none">
-<rect width="420" height="308" fill="url(#sky)"/>
-<g transform="translate(104 129)"><circle r="55" fill="#fffbc7" opacity=".25"/><circle r="40" fill="#fffbd0" opacity=".55"/><circle r="31" fill="#fff3ab"/></g>
+<g id="baseLayer"><g id="meadow"><rect width="420" height="308" fill="url(#sky)"/>
+<g class="sun" transform="translate(104 129)"><circle r="55" fill="#fffbc7" opacity=".25"/><circle r="40" fill="#fffbd0" opacity=".55"/><circle r="31" fill="#fff3ab"/></g><use href="#moonSky"/>
 <g id="clouds"><use href="#cloud" transform="translate(-25 148) scale(1.17)"/><use href="#cloud" transform="translate(295 112) scale(1.31)"/><use href="#cloud" transform="translate(226 85) scale(.53)" opacity=".82"/><use href="#cloud" transform="translate(108 188) scale(.64)"/></g>
 <path d="M160 112q5-5 10 2q2-8 10-7M189 130q5-5 9 1q3-7 9-6" stroke="#628f88" stroke-width="2.5"/>
-<path d="M0 225Q60 195 125 227Q168 223 211 231Q254 202 307 214C361 187 396 190 420 204V380H0Z" fill="#acd3b8"/>
+<g class="terrain"><path d="M0 225Q60 195 125 227Q168 223 211 231Q254 202 307 214C361 187 396 190 420 204V380H0Z" fill="#acd3b8"/>
 <path d="M0 234C83 255 197 282 294 239Q375 208 420 228V341H0Z" fill="#93c48d"/>
 <g transform="translate(325 228)"><use href="#tree" transform="translate(50 3) scale(.72)"/><use href="#tree" transform="translate(66 0) scale(.5)"/><path fill="#fff3c4" d="M0 1V-17L11-29L36-20V1"/><path fill="#b46548" d="M23-32H28V-24H23"/><path fill="#dd8153" d="M-5-16L8-30H29L40-16H18L8-26L0-16"/><rect x="6" y="-12" width="6" height="11" fill="#995c40"/><rect x="21" y="-11" width="7" height="7" fill="#649388"/></g>
 <path d="M0 222Q50 215 162 260L420 276V400H0Z" fill="#80b885"/>
@@ -68,12 +77,13 @@
 <use href="#sprig" transform="translate(401 97) rotate(220) scale(.72)" color="#4e955b"/>
 <use href="#sprig" transform="translate(19 85) rotate(155) scale(.6)" color="#56995d"/>
 <use href="#leaf" transform="translate(48 117) rotate(195) scale(.43)" color="#88ba58"/>
-<use href="#leaf" transform="translate(357 147) rotate(222) scale(.42)" color="#82b65e"/>
+<use href="#leaf" transform="translate(357 147) rotate(222) scale(.42)" color="#82b65e"/></g><g class="afterDark"><rect width="420" height="480" fill="url(#nightShade)"/><rect x="346" y="217" width="7" height="7" fill="#ffdf83"/><use href="#fireflies"/></g></g>
+</g><use id="newScene"/><use id="cityLights" href="#stringLights"/>
 </svg>
 <svg width="100%" height="100%" viewBox="0 0 420 480" preserveAspectRatio="xMidYMax meet">
-<ellipse cx="211" cy="406" rx="204" ry="40" fill="#548343" opacity=".33"/>
+<g id="rug"><ellipse cx="211" cy="406" rx="204" ry="40" fill="#548343" opacity=".33"/>
 <path d="M65 353Q71 346 83 346L324 333Q336 332 342 341L425 427Q438 442 416 443L30 466Q1 468 10 449Z" fill="url(#picnic)" stroke="#df7953" stroke-width="3"/>
-<ellipse cx="212" cy="382" rx="125" ry="22" fill="#a45630" opacity=".24"/>
+<ellipse cx="212" cy="382" rx="125" ry="22" fill="#a45630" opacity=".24"/></g>
 <defs>
 <g id="ear">
 <path d="M137 227C130 207 129 161 138 150C146 142 179 165 192 188" fill="#ffac46" stroke="#763e29" stroke-width="4.7"/>
@@ -103,8 +113,8 @@
 <path d="M166 328L169 378Q187 388 199 380L199 346M254 328L251 378Q233 388 221 380V346" stroke="#803e25" stroke-width="4" fill="#ffab49"/>
 <g id="leftpaw"><use href="#foot" transform="translate(184 381)"/></g>
 <g id="rightpaw"><use href="#foot" transform="translate(236 381) scale(-1 1)"/></g>
-<path d="M160 297Q210 326 260 297L248 327Q224 342 210 344Q190 340 171 328Z" fill="#388977" stroke="#6a3a27" stroke-width="4"/>
-<circle cx="210" cy="338" r="10" fill="#ffcc42" stroke="#773e25" stroke-width="3.3"/><path d="M207 334L205 337" stroke="#fff6af" stroke-width="3"/><path d="M210 348V343" stroke="#733f27" stroke-width="3"/>
+<g id="collar"><path d="M160 297Q210 326 260 297L248 327Q224 342 210 344Q190 340 171 328Z" fill="#388977" stroke="#6a3a27" stroke-width="4"/>
+<circle cx="210" cy="338" r="10" fill="#ffcc42" stroke="#773e25" stroke-width="3.3"/><path d="M207 334L205 337" stroke="#fff6af" stroke-width="3"/><path d="M210 348V343" stroke="#733f27" stroke-width="3"/></g><use id="wornSuit"/>
 </g>
 <g id="head">
 <g id="ears"><g id="earL"><use href="#ear"/></g><g id="earR"><use href="#ear" transform="translate(420 0) scale(-1 1)"/></g></g>
@@ -125,7 +135,7 @@
 <path id="frown" d="M200 280Q210 271 220 280" stroke="#603121" stroke-width="3.7"/>
 <path d="M204 263Q201 258 210 258Q219 258 216 263Q210 271 204 263" fill="#743628"/><path d="M207 260H210" stroke="#ffa48e" stroke-width="2"/>
 </g>
-<path d="M132 268L105 262M133 279L106 285M288 268L315 262M287 279L314 285" stroke="#76412d" stroke-width="3.2"/>
+<path d="M132 268L105 262M133 279L106 285M288 268L315 262M287 279L314 285" stroke="#76412d" stroke-width="3.2"/><use id="wornHat"/>
 </g>
 </g>
 <g id="book" stroke="#643e30" stroke-width="3.7">
@@ -153,7 +163,7 @@
 <path d="M164 267Q168 273 174 267M188 267Q194 273 198 267M177 279Q181 274 185 279" stroke="#88746d" fill="none"/></g>
 
 </svg>
-<svg width="100%" height="100%" viewBox="0 0 420 480" preserveAspectRatio="none">
+<svg id="flowers" width="100%" height="100%" viewBox="0 0 420 480" preserveAspectRatio="none">
 <g color="#47875b"><use href="#bush" transform="translate(-60 411) scale(1.2 1.5)"/><use href="#bush" transform="translate(364 424) scale(1.5 1.4)"/></g>
 <use href="#sprig" transform="translate(10 406) rotate(35) scale(1.17)" color="#458d5b"/><use href="#sprig" transform="translate(420 398) rotate(-28) scale(1.03)" color="#559553"/>
 <use href="#sprig" transform="translate(10 454) rotate(47) scale(1.22)" color="#72af58"/><use href="#sprig" transform="translate(389 463) rotate(-16) scale(1.27)" color="#68a952"/>
@@ -165,41 +175,55 @@
 </svg></svg>
 
 </div>
-<header><div class="brand"><svg><use href="#paw"/></svg>Муртайм</div>
-<button aria-label="Статистика" class="circle" id="stats"><svg><use href="#bars"/></svg></button>
-<button aria-label="Настройки" class="circle" id="settings"><svg><use href="#gear"/></svg></button></header>
+<header>
+<div class="brand"><svg><use href="#paw"/></svg><span data-text="brand">Murtime</span></div>
+<button id="exitShop" class="circle" data-label="back"><svg viewBox="0 0 24 24"><path d="M14 5L7 12L14 19"/></svg></button>
+<strong id="shopTitle" data-text="shop"></strong>
+<button id="lighting" class="circle"><svg viewBox="0 0 24 24"><path id="luna" d="M21 14A9.4 9.4 0 0 1 10 3A9.4 9.4 0 1 0 21 14Z"/><g id="sol"><circle cx="12" cy="12" r="4.5"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.4 6.4M17.6 17.6L19 19M5 19L6.4 17.6M17.6 6.4L19 5"/></g></svg></button>
+<button id="wallet"><svg class="bag"><use href="#bag"/></svg><svg class="money"><use href="#coin"/></svg><b id="balance">0</b></button>
+<button data-label="report" class="circle" id="stats"><svg><use href="#bars"/></svg></button>
+<button data-label="options" class="circle" id="settings"><svg><use href="#gear"/></svg></button></header>
 <section class="panel">
 <div class="controls">
-<div id="status" role="status">Время фокусировки</div>
-<div class="timeRow"><button class="step circle" id="minus" aria-label="Убавить минуту"><svg viewBox="0 0 24 24"><path d="M5 12H19"/></svg></button><div id="digits" role="timer">25:00</div><button class="step circle" id="plus" aria-label="Добавить минуту"><svg viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></svg></button></div>
-<div id="choices"><button>15 мин</button><button>25 мин</button><button>45 мин</button><button>60 мин</button></div>
+<div id="status" role="status"></div>
+<div class="timeRow"><button class="step circle" id="minus" data-label="minus"><svg viewBox="0 0 24 24"><path d="M5 12H19"/></svg></button><div id="digits" role="timer">25:00</div><button class="step circle" id="plus" data-label="plus"><svg viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></svg></button></div>
+<div id="choices"><button>15 min</button><button>25 min</button><button>45 min</button><button>60 min</button></div>
 <div id="progress"><div class="track"><div id="fill"></div></div><span id="finish"></span></div>
-<button class="primary" id="go"><svg><use href="#play"/></svg><span>Начать фокусировку</span></button>
-<button id="today"><svg><use href="#clock"/></svg>Сегодня в фокусе <b id="total">0 мин</b></button>
+<button class="primary" id="go"><svg><use href="#play"/></svg><span>Start focus session</span></button>
+<button id="today"><svg><use href="#clock"/></svg><span data-text="focused"></span> <b id="total">0 min</b></button>
 </div>
+<section id="store" hidden>
+<div class="earning"><svg class="money"><use href="#coin"/></svg><span data-text="reward"></span><div class="meter"><i id="earned"></i></div><b id="portion"></b></div>
+<nav id="tabs"></nav>
+<div id="shelf"></div>
+<button id="purchase" class="primary"></button>
+</section>
 </section>
 </main>
 <div id="overlay" hidden>
 <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="heading">
-<button class="circle" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+<button class="circle" id="close" data-label="close"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
 <h2 id="heading"></h2>
 <div id="options" hidden>
-<details id="installHelp"><summary>Как добавить на iPhone</summary><p>Открой страницу в Safari. В меню «Поделиться» выбери «На экран Домой». Если есть переключатель «Открывать как веб-приложение», включи его. Нажми «Добавить» и открой Муртайм с новой иконки, пока есть интернет.</p></details>
+<label><span data-text="language"></span><select id="language"><option value="en">English</option><option value="ru">Русский</option><option value="es">Español</option></select></label>
+<details id="installHelp"><summary data-text="install"></summary><p data-text="guide"></p></details>
 <small id="offlineState" role="status"></small>
-<label><span>Звук таймера<small>Мелодия в конце занятия, пока приложение открыто</small></span><input type="checkbox" id="sound"></label>
-<label id="screenRow"><span>Не гасить экран<small>Пока идёт фокусировка</small></span><input type="checkbox" id="awake"></label>
-<label><span>Строгий режим<small>Переход в другое приложение, смена вкладки или блокировка экрана прервут занятие.</small></span><input type="checkbox" id="strict"></label>
-<p>Статистика хранится на этом устройстве. Чтобы занятия сохранялись вместе, запускай таймер каждый раз с одной и той же иконки.</p>
+<label><span><span data-text="sound"></span><small data-text="soundInfo"></small></span><input type="checkbox" id="sound"></label>
+<label id="screenRow"><span><span data-text="awake"></span><small data-text="awakeInfo"></small></span><input type="checkbox" id="awake"></label>
+<label><span><span data-text="strict"></span><small data-text="strictInfo"></small></span><input type="checkbox" id="strict"></label>
+<p data-text="local"></p>
 </div>
 <div id="report" hidden>
-<div class="summary"><div><small>Сегодня</small><strong id="day"></strong></div><div><small>За 7 дней</small><strong id="week"></strong></div></div>
+<div class="summary"><div><small data-text="today"></small><strong id="day"></strong></div><div><small data-text="week"></small><strong id="week"></strong></div></div>
 <div id="chart"></div>
 <p id="count"></p>
 </div>
-<div id="stop" hidden><p>Рыжик погибнет и оживёт в начале следующего занятия. Это время не попадёт в статистику.</p>
-<button class="primary" id="stay">Продолжить занятие</button>
-<button id="confirm">Прервать фокусировку</button></div>
+<div id="stop" hidden><p data-text="warning"></p>
+<button class="primary" id="stay" data-text="stay"></button>
+<button id="confirm" data-text="confirm"></button></div>
 </section>
 </div>
+<script src="language.js"></script>
+<script src="catalog.js"></script>
 <script src="app.js"></script>
 </body></html>
