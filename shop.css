@@ -471,3 +471,8 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 @keyframes tuck{0%,100%{transform:none}15%,85%{transform:translate(-36px,6px) scale(.92,1)}}
 @keyframes dream{0%{opacity:0;transform:translate(0,7px)}33%,60%{opacity:1}100%{opacity:0;transform:translate(12px,-27px)}}
 @keyframes dozing{0%,100%{transform:translate(-42px,58px) rotate(-12deg)}50%{transform:translate(-42px,54px) rotate(-10deg)}}
+#adminButton{margin-right:auto;border-radius:22px;background:var(--green);color:white;min-height:41px;padding:0 13px;font-weight:900;font-size:15px}
+#adminButton:not([hidden])+.brand,.shopping #adminButton{display:none}
+#demos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+#demos button{background:var(--faint);color:var(--ink);border-radius:14px;padding:9px 4px;font-size:15px;font-weight:800;min-height:44px}
+#demos button:active{background:var(--selected)}

@@ -267,7 +267,7 @@
 
 </div>
 <header>
-<div class="brand"><svg><use href="#paw"/></svg><span data-text="brand">Murtime</span></div>
+<button id="adminButton" hidden data-text="adminButton"></button><div class="brand"><svg><use href="#paw"/></svg><span data-text="brand">Murtime</span></div>
 <button id="exitShop" class="circle" data-label="back"><svg viewBox="0 0 24 24"><path d="M14 5L7 12L14 19"/></svg></button>
 <strong id="shopTitle" data-text="shop"></strong>
 <button id="shieldButton" data-label="shields"><svg><use href="#shield"/></svg><span id="stock">1</span><span aria-hidden="true">+</span></button>
@@ -315,6 +315,11 @@
 </div>
 <label><span data-text="playful"></span><input type="checkbox" id="playful"></label>
 <button id="savePlan" class="primary" data-text="savePlan"></button>
+</div>
+<div id="admin" hidden>
+<small data-text="sandboxNote"></small>
+<div id="demos"></div>
+<button class="primary" id="leaveAdmin" data-text="leaveAdmin"></button>
 </div>
 <div id="options" hidden>
 <label><span data-text="language"></span><select id="language"><option value="en">English</option><option value="ru">Русский</option><option value="es">Español</option></select></label>

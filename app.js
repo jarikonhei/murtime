@@ -104,6 +104,7 @@ const defaults=()=>({
  deaths:0,shields:1,spent:0,bonusCoins:0,theme:'auto',giftUnlocked:false,pairUnlocked:false,
  lang:'en', purchases:{}, wearing:{skin:'ginger',hat:'bare',suit:'classic',place:'meadow'}
 });
+let testing=false;
 let s=Object.assign(defaults(),load());
 // A completed session is saved in history. Its celebration belongs to this view only.
 if(s.mode==='win'){s.mode='idle';s.gained=0}
@@ -150,6 +151,19 @@ async function giftForCode(code){
 $('redeem').onsubmit=async e=>{
  e.preventDefault();
  const code=$('promo').value.trim();
+ if(code==='Гость!'){
+  if(s.mode==='run'&&!testing){promoMessage(t('finishFirst'),true);return}
+  if(!testing){
+   testing=true;
+   s={...s,mode:'idle',strict:false,bonusCoins:s.bonusCoins+999,shields:99,giftUnlocked:true};
+   $('adminButton').hidden=false;
+   $('clearProgress').hidden=true;
+   document.body.classList.remove('fall');
+   update();
+  }
+  $('promo').value='';
+  showTests();return;
+ }
  const coins=code==='98Akl';
  if(!coins&&code!=='7575'){
   const reward=await giftForCode(code);
@@ -190,6 +204,7 @@ const two=n=>('0'+n).slice(-2);
 const key=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
 const duration=n=>n<60?n+' '+t('min'):Math.floor(n/60)+' '+t('hour')+(n%60?' '+n%60+' '+t('min'):'');
 function save(){
+ if(testing){screen();return true}
  let ok=true;
  try{localStorage.setItem('mur',JSON.stringify(s.mode==='win'?{...s,mode:'idle',gained:0}:s))}catch(e){ok=false}
  screen();return ok;
@@ -503,7 +518,7 @@ function openSheet(id){
   $('warning').textContent=t(s.shields?'shieldWarning':'warning');
   $('confirm').textContent=t(s.shields?'noShield':'confirm');
  }
- ['options','report','stop','reset','shields','wipe','plan'].forEach(item=>$(item).hidden=item!==id);
+ ['options','report','stop','reset','shields','wipe','plan','admin'].forEach(item=>$(item).hidden=item!==id);
  $('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0;document.querySelector('main').setAttribute('inert','');$(forced?'useShield':'close').focus();
 }
 $('stats').onclick=$('today').onclick=()=>openSheet('report');
@@ -546,7 +561,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();els
 window.addEventListener('pagehide',leave);
 window.addEventListener('pageshow',resume);
 window.addEventListener('storage',e=>{
- if(e.key!=='mur')return;
+ if(testing||e.key!=='mur')return;
  s=Object.assign(defaults(),load());closeSheet();if(shopping)exitShop();translate();update();resume();
 });
 document.addEventListener('pointerdown',()=>{if(s.mode==='run')audioReady()});
@@ -554,7 +569,7 @@ document.addEventListener('pointerdown',()=>{if(s.mode==='run')audioReady()});
 const minutesEarned=()=>Object.values(s.history).reduce((sum,row)=>sum+row[0],0);
 const balance=()=>Math.floor(minutesEarned()/30)+s.bonusCoins-s.spent-Object.values(s.purchases).reduce((sum,n)=>sum+n,0);
 const coinIcon='<svg aria-hidden="true" class="money"><use href="#coin"/></svg>';
-const owned=item=>item[1]===0 || Object.prototype.hasOwnProperty.call(s.purchases,item[0]);
+const owned=item=>testing||item[1]===0 || Object.prototype.hasOwnProperty.call(s.purchases,item[0]);
 const itemName=item=>item[2+languages.indexOf(s.lang)];
 let greetOnExit=false,shopping=false,category='skin',selection=null,previewNight=null;
 function showBalance(){
@@ -723,6 +738,60 @@ $('purchase').onclick=()=>{
  if(category==='skin')greetOnExit=id==='lyolik';
  showBalance();showSection(category,true);
 };
+
+const demos={
+ shop:['Shop','Магазин','Tienda'],night:['Day / night','День / ночь','Día / noche'],
+ idle:['Idle','Ожидание','Espera'],run:['Focus','Фокус','Estudio'],
+ wash:['Groom','Умывание','Aseo'],stretch:['Yawn','Зевок','Bostezo'],
+ nap:['Nap','Дремота','Siesta'],rest:['Break','Перерыв','Descanso'],
+ meow:['Meow','Мяуканье','Maullido'],sneeze:['Sneeze','Чихание','Estornudo'],
+ win:['Success','Радость','Victoria'],dead:['Death','Гибель','Muerte'],
+ buy:['Purchase sound','Звук покупки','Sonido de compra'],ring:['End sound','Звук конца','Sonido final']
+};
+function showTests(){
+ if(!testing)return;
+ $('demos').replaceChildren();
+ for(const [id,names] of Object.entries(demos)){
+  const b=document.createElement('button');
+  b.textContent=names[languages.indexOf(s.lang)];
+  b.onclick=()=>demo(id);
+  $('demos').append(b);
+ }
+ openSheet('admin');
+}
+function demo(id){
+ if(!testing)return;
+ audioReady();
+ if(id==='buy')return effect('buy');
+ if(id==='ring'){if(s.sound)ring();return}
+ closeSheet();
+ if(id==='shop')return openShop();
+ if(id==='night'){
+  s.theme=document.body.classList.contains('night')?'light':'dark';
+  $('theme').value=s.theme;syncTime();return;
+ }
+ stopAct();nextAct=0;phaseKey='';
+ document.body.classList.remove('fall','resting');
+ $('skipRest').hidden=true;
+ s.mode='idle';s.awayUntil=0;s.interrupted=false;
+ if(id==='dead')return lose();
+ if(id==='win'){s.end=Date.now();return win()}
+ if(id==='run')return start();
+ if(actions.includes(id)||id==='rest'){
+  s.playful=true;
+  s.mode='run';
+  if(id==='rest'){
+   Object.assign(s,{minutes:10,breaks:true,interval:5,pauseLength:1,end:Date.now()+6*minute});
+  }else{
+   s.end=Date.now()+schedule(s).total*minute;
+   actIndex=actions.indexOf(id);nextAct=Date.now();
+  }
+ }
+ save();update();
+ if(id==='meow'||id==='sneeze')touchKitten(id);
+}
+$('adminButton').onclick=showTests;
+$('leaveAdmin').onclick=()=>location.reload();
 
 translate();
 syncTime();
