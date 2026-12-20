@@ -488,10 +488,12 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 #land[data-skin=truffle] #face [fill="#743628"]{fill:#d37e75;stroke:#603335;stroke-width:2.5}
 #land[data-skin=truffle] #face [fill="#ff8065"]{opacity:.55}
 #land[data-skin=truffle] #closedeyes{stroke:#341e29;stroke-width:6}
-#land[data-skin=truffle] #trTail{transform-origin:281px 370px;animation:plumeSway 4s ease-in-out infinite alternate}
+#land[data-skin=truffle] #trTail{transform-origin:270px 364px;animation:plumeSway 4s ease-in-out infinite alternate}
 @keyframes plumeSway{from{transform:rotate(-4deg)}to{transform:rotate(7deg)}}
 [data-mode=idle]:not(.shopping):not(.dressed) #land[data-skin=truffle] #trForelegs,
 [data-mode=dead] #land[data-skin=truffle] #trTail{display:none}
+/* The default session entrance lifts the entire kitten, including its feet. */
+[data-mode=run] #land[data-skin=truffle] #pet{animation:none}
 #land[data-skin=truffle] #pet[data-act] :is(#head,#bodycat){animation:none;transform:none}
 #land[data-skin=truffle] #pet[data-act] #trTail{animation:none;transform-origin:0 0}
 #trShoulder{display:none}
@@ -508,4 +510,4 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 @media(prefers-reduced-motion:no-preference){
  [data-mode=dead].fall #land[data-skin=truffle] #headPose{animation:settleHead 2.15s both}
 }
-@keyframes settleHead{0%,54%{transform:translate(199px,230px) scale(.86) translate(-210px,-250px)}}
+@keyframes settleHead{0%,54%{transform:translate(210px,230px) scale(.86) translate(-210px,-250px)}}

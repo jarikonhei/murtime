@@ -7,31 +7,51 @@ const truffle=(()=>{
  function head(x,y,angle){
   transform('headPose',`translate(${x} ${y}) rotate(${angle}) scale(.86) translate(-210 -250)`);
  }
- // Corresponding cubic and quadratic control points in seated and curled poses.
- function contour(id,curled){
-  const path=el(id),seated=path.getAttribute('d');
-  const numbers=/[-\d.]+/g;
-  const from=seated.match(numbers).map(Number),to=curled.match(numbers).map(Number);
-  let previous;
-  return amount=>{
-   if(previous===amount)return;
-   previous=amount;
+ // Interpolate matching path controls from the front through a seated
+ // three-quarter view. Keep the foot contact points fixed in stage space.
+ function contour(id,side,down){
+  const path=el(id),front=path.getAttribute('d');
+  const coords=d=>d.match(/-?[0-9.]+/g).map(Number);
+  const a=coords(front),b=coords(side),c=coords(down);
+  let previousTurn,previousFold;
+  return (turn,fold)=>{
+   if(turn===previousTurn&&fold===previousFold)return;
+   previousTurn=turn;previousFold=fold;
    let n=0;
-   path.setAttribute('d',seated.replace(numbers,()=>{
+   path.setAttribute('d',front.replace(/-?[0-9.]+/g,()=>{
     const i=n++;
-    const k=1-amount;
-    const value=k*from[i]+amount*to[i];
-    return value.toFixed(2);
+    const seated=a[i]+(b[i]-a[i])*turn;
+    return (seated+(c[i]-seated)*fold).toFixed(2);
    }));
   };
  }
- const back=contour('trBack','M141 316C132 344 133 369 159 381C191 391 252 391 290 386C329 382 343 352 329 314C317 284 279 263 239 269C197 273 163 287 141 316Z');
- const bib=contour('trBib','M151 308Q139 343 151 358L154 356Q155 380 181 382L223 381Q252 373 260 344L264 348Q257 300 212 293Z');
- const thigh=contour('trThigh','M314 368C277 386 234 377 243 339Q250 308 285 309');
+ const joints=[
+  contour('trBack',
+   'M161 253C153 275 151 302 149 322C138 352 146 381 176 385C196 390 249 391 277 383C316 376 317 327 282 306C252 289 251 272 242 252Z',
+   'M131 315C126 341 135 367 155 378C174 389 221 387 249 387C294 387 327 381 331 345C337 300 296 264 250 267C200 270 156 289 131 315Z'),
+  contour('trBib',
+   'M164 268Q147 298 151 321L157 317Q156 364 188 372L226 372Q251 356 248 317L254 320Q256 292 233 263Z',
+   'M141 308Q133 343 151 358L154 356Q155 380 181 382L223 381Q252 373 260 344L264 348Q257 300 212 293Z'),
+  contour('trFarThigh',
+   'M158 373C145 353 150 342 170 346Q181 354 182 374',
+   'M183 372C167 365 171 357 184 357Q199 359 200 375'),
+  contour('trFarToes',
+   'M152 379Q154 365 170 366Q186 368 185 383Q182 390 164 389Q152 389 152 379Z',
+   'M172 379Q173 365 189 366Q197 368 198 383Q196 390 183 389Q172 389 172 379Z'),
+  contour('trThigh',
+   'M280 374C314 348 281 302 254 326Q241 337 242 373',
+   'M269 378C323 384 331 314 282 311Q244 310 240 372'),
+  contour('trLeftLeg',
+   'M157 319C151 345 167 360 172 380L202 380Q204 357 197 339',
+   'M145 345C146 364 152 379 172 380L202 380Q205 370 188 362'),
+  contour('trRightLeg',
+   'M245 320C251 339 249 356 248 380L218 380Q212 351 210 339',
+   'M235 344C258 352 262 377 248 380L218 380Q202 379 192 358')
+ ];
  // Sweep a tapered tail along a cubic spine. Rotate the cream tip with
  // the last joint so it keeps its width as it turns towards the paws.
  const poses=[
-  [278,368,319,370,344,339,333,291],
+  [270,364,319,370,344,339,333,291],
   [292,361,329,376,324,320,361,313],
   [312,341,344,333,358,353,356,381],
   [321,331,351,359,336,391,288,392],
@@ -67,7 +87,7 @@ const truffle=(()=>{
   const left=x-dx,top=y-dy,right=x+dx,bottom=y+dy;
   const b=Math.atan2(x-ex,ey-y);
   const nx=18*Math.cos(b),ny=18*Math.sin(b);
-  el('trShoulder').setAttribute('d',`M214 322 Q209 334 ${ex-13} ${ey+5} Q${ex} ${ey+21} ${ex+14} ${ey+4} Q${ex+22} ${ey-10} 243 309`);
+  el('trShoulder').setAttribute('d',`M219 322 Q216 334 ${ex-13} ${ey+5} Q${ex} ${ey+21} ${ex+14} ${ey+4} Q${ex+22} ${ey-10} 253 309`);
   el('trArm').setAttribute('d',`M${left} ${top} Q${left-dy} ${top+dx} ${ex-nx} ${ey-ny} A18 18 0 0 0 ${ex+nx} ${ey+ny} Q${right-dy} ${bottom+dx} ${right} ${bottom}`);
   move('trWrist',x,y,angle);
  }
@@ -77,38 +97,40 @@ const truffle=(()=>{
   const lick=[.76,1.46,3.42,4.04].reduce((v,s)=>v+pulse(t,s,s+.29,s+.6),0);
   const wipe=pulse(t,2.09,2.69,3.42);
   const cheek=pulse(t,2.13,2.89,3.45);
-  head(199+7*lift+5*lick+7*wipe,230+5*lift+11*lick+5*cheek,9*lift+4*lick+8*cheek);
-  arm(216+10*lift-25*arc-2*lick+39*cheek,377-77*lift-4*lick-60*wipe,
-   -180+157*lift+37*wipe,227+13*lift+13*cheek,345-3*lift-34*wipe);
+  head(210-4*lift+5*lick+7*wipe,230+5*lift+11*lick+5*cheek,9*lift+4*lick+8*cheek);
+  arm(233-7*lift-25*arc-2*lick+39*cheek,377-77*lift-4*lick-60*wipe,
+   -180+157*lift+37*wipe,237+3*lift+13*cheek,345-3*lift-34*wipe);
   el('tongue').style.transform='scaleY('+(1.93*lick)+')';
  }
- function sleep(t,hold){
-  const fold=ramp(t,0,1.43)-(hold?0:ramp(t,9.95,11.38));
-  const lower=ramp(t,.29,1.98)-(hold?0:ramp(t,9.45,11.04));
-  const curl=ramp(t,.66,2.32)-(hold?0:ramp(t,9.1,10.76));
-  const breath=(1-Math.cos(t*2.1))*lower;
-  back(fold);bib(fold);thigh(fold);
+ // Use the same track in reverse to stand up, even on an early skip.
+ const settleTime=2.3;
+ function sleep(progress,clock){
+  const turn=ramp(progress,0,.81);
+  const fold=ramp(progress,.5,1.74);
+  const lower=ramp(progress,.68,2);
+  const curl=ramp(progress,.73,settleTime);
+  const breath=(1-Math.cos(clock*2.1))*lower;
+  for(const joint of joints)joint(turn,fold);
   tail(curl);
-  head(199-44*lower-9*Math.sin(lower*Math.PI),230+92*lower-1.6*breath,-12*lower+breath);
-  move('trHind',-17*fold,-12*fold);
-  move('trLeft',-43*fold,-1*fold);
-  move('trRight',-48*fold,-1*fold);
-  transform('trBody',`translate(0 390) scale(1 ${1+.021*breath}) translate(0 -390)`);
-  transform('trGear',`translate(${-10+11*fold} ${-21+67*fold}) rotate(${-14*fold} 210 314) scale(1 ${1-.12*fold})`);
+  head(210-16*turn-29*lower,230+7*turn+85*lower-1.6*breath,-4*turn-8*lower+breath);
+  // Only the ribcage expands. Feet and elbows stay on the blanket.
+  transform('trRibcage',`translate(0 388) scale(1 ${1+.018*breath}) translate(0 -388)`);
+  transform('trGear',`translate(${-9*turn+10*fold} ${-21+6*turn+61*fold}) rotate(${-5*turn-9*fold} 210 314) scale(1 ${1-.12*fold})`);
  }
  function stretch(t){
   const rise=ramp(t,.1,1.48)-ramp(t,3.51,5.05);
-  head(199+7*rise,230-38*rise,-9*rise);
+  head(210+4*rise,230-38*rise,-9*rise);
   transform('trBody',`translate(0 390) scale(1 ${1+.23*rise}) translate(0 -390)`);
   transform('trForelegs',`translate(0 383) scale(1 ${1-.12*rise}) translate(0 -383)`);
-  move('trGear',-10,-21-34*rise);
-  transform('trTail',`rotate(${-15*rise} 280 363)`);
+  move('trGear',0,-21-34*rise);
+  transform('trTail',`rotate(${-15*rise} 270 364)`);
  }
- let frame=0,active=false;
+ let frame=0,active=false,restStart=0;
  function stop(){
   if(!active)return;
   cancelAnimationFrame(frame);
-  sleep(0,false);
+  sleep(0,0);
+  transform('trBody','');
   transform('trForelegs','');
   transform('trTail','');
   el('tongue').style.removeProperty('transform');
@@ -118,11 +140,14 @@ const truffle=(()=>{
   stop();
   active=true;
   const start=performance.now();
+  if(act==='relax')restStart=start;
+  const restingTime=(start-restStart)/1000;
   function draw(now){
    const t=Math.max(0,(now-start)/1000);
    if(act==='wash')wash(t);
    else if(act==='stretch')stretch(t);
-   else sleep(act==='wake'?t+9.1:t,act==='relax');
+   else if(act==='wake')sleep(Math.min(restingTime,settleTime)-t,restingTime+t);
+   else sleep(act==='nap'?Math.min(t,11.4-t):t,t);
    frame=requestAnimationFrame(draw);
   }
   draw(start);
@@ -131,8 +156,8 @@ const truffle=(()=>{
   stop();
   if(enabled){
    tail(0);
-   head(199,230,0);
-   move('trGear',-10,-21);
+   head(210,230,0);
+   move('trGear',0,-21);
   }else{
    el('headPose').removeAttribute('transform');
    el('trGear').removeAttribute('transform');
