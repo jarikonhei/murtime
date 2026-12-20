@@ -297,7 +297,8 @@ header button{transition-property:transform}
 #land{pointer-events:none}
 .shopping #book,body:not([data-mode=idle]) #book{display:none}
 body:not([data-mode=dead]) #kitten{cursor:pointer;touch-action:manipulation;pointer-events:visiblePainted}
-#kitten:focus-visible{outline:3px solid var(--active);outline-offset:4px}
+#kitten,#kitten:focus,#kitten:focus-visible{outline:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#kitten.keyFocus #nose{stroke:var(--active);stroke-width:3;stroke-dasharray:5 5}
 #reactionMouth{display:none}
 body:not([data-mode=dead]) #kitten[data-reaction] #reactionMouth{display:block;transform-origin:210px 270px;animation:chirp .72s both}
 body:not([data-mode=dead]) #kitten[data-reaction] :is(#tongue,#smile,#yawn){display:none}

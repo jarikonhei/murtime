@@ -54,19 +54,28 @@ function effect(kind){
   osc.start(t);osc.stop(t+.66);
  });
 }
-let nextReaction='meow';
-function touchKitten(){
+function touchKitten(reaction){
  const kitten=$('kitten');
  if(s.mode==='dead'||kitten.dataset.reaction)return;
- const reaction=nextReaction;
- nextReaction=reaction==='meow'?'sneeze':'meow';
  kitten.dataset.reaction=reaction;
  setTimeout(()=>delete kitten.dataset.reaction,950);
  playKitten(reaction);
 }
-$('kitten').onclick=touchKitten;
-$('kitten').onkeydown=e=>{
- if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)touchKitten()}
+const kittenButton=$('kitten');
+let pointerTap=false;
+kittenButton.onpointerdown=()=>{
+ pointerTap=true;
+ kittenButton.classList.remove('keyFocus');
+ setTimeout(()=>{pointerTap=false},600);
+};
+kittenButton.onclick=e=>touchKitten(e.target===$('nose')?'sneeze':'meow');
+kittenButton.onfocus=()=>kittenButton.classList.toggle('keyFocus',!pointerTap&&kittenButton.matches(':focus-visible'));
+kittenButton.onblur=()=>kittenButton.classList.remove('keyFocus');
+kittenButton.onkeydown=e=>{
+ if(e.key==='Enter'||e.key===' '){
+  e.preventDefault();
+  if(!e.repeat)touchKitten(e.key===' '?'sneeze':'meow');
+ }
 };
 function ring(){
  if(!audio||document.hidden||audio.state!=='running')return;
