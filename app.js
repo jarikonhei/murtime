@@ -12,70 +12,61 @@ function audioReady(){
   if(audio.state!=='running')audio.resume().catch(()=>{});
  }catch(e){}
 }
-// Short effects are synthesized locally, including offline.
+// Fetch before the first tap, but unlock audio only on a user gesture.
+const recordings=new Map();
+function recording(name){
+ if(!recordings.has(name)){
+  recordings.set(name,fetch('./'+name+'.wav').then(response=>{
+   if(!response.ok)throw new Error(response.status);
+   return response.arrayBuffer();
+  }).catch(()=>{recordings.delete(name);return null}));
+ }
+ return recordings.get(name);
+}
+recording('meow');recording('sneeze');
+async function playKitten(name){
+ if(!s.sound)return;
+ audioReady();
+ if(!audio)return;
+ const bytes=await recording(name);
+ if(!bytes)return;
+ try{
+  const buffer=await audio.decodeAudioData(bytes.slice(0));
+  if(!s.sound||document.hidden||s.mode==='dead'||$('kitten').dataset.reaction!==name)return;
+  const source=audio.createBufferSource();
+  source.buffer=buffer;
+  source.connect(audio.destination);
+  source.start();
+ }catch(e){recordings.delete(name)}
+}
 function effect(kind){
  if(!s.sound)return;
  audioReady();
  if(!audio)return;
- const now=audio.currentTime+.012;
- function voice(source,delay,length,volume,attack){
-  const t=now+delay,g=audio.createGain();
+ const notes=kind==='start'?[392,523.25,659.25]:[987.77,1318.51];
+ notes.forEach((hz,i)=>{
+  const osc=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+.012+i*.105;
+  osc.frequency.value=hz;
   g.gain.setValueAtTime(.0001,t);
-  g.gain.linearRampToValueAtTime(volume,t+attack);
-  g.gain.exponentialRampToValueAtTime(.0001,t+length);
-  source.connect(g);g.connect(audio.destination);
-  source.start(t);source.stop(t+length+.01);
- }
- if(kind==='meow'){
-  // A rising nasal vowel that rounds off as the pitch falls.
-  [1,.52,.28,.19,.09,.05].forEach((level,i)=>{
-   const osc=audio.createOscillator(),n=i+1;
-   osc.frequency.setValueAtTime(370*n,now);
-   for(const [dt,hz] of [[.09,550],[.21,590],[.34,510],[.52,310]])
-    osc.frequency.exponentialRampToValueAtTime(hz*n,now+dt);
-   const gain=audio.createGain();
-   gain.gain.setValueAtTime(0,now);
-   gain.gain.linearRampToValueAtTime(.14*level,now+.09);
-   gain.gain.linearRampToValueAtTime(.11*level/(1+i),now+.34);
-   gain.gain.linearRampToValueAtTime(0,now+.53);
-   osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.54);
-  });
- }else if(kind==='sneeze'){
-  const buf=audio.createBuffer(1,Math.ceil(audio.sampleRate*.45),audio.sampleRate);
-  const data=buf.getChannelData(0);
-  let last=0;
-  for(let i=0;i<data.length;i++){
-   const sample=Math.random()*2-1;
-   data[i]=sample-last*.8;last=sample;
-  }
-  for(const [start,len,vol,attack] of [[0,.18,.026,.14],[.21,.43,.13,.012],[.27,.34,.055,.012]]){
-   const noise=audio.createBufferSource();noise.buffer=buf;
-   noise.playbackRate.value=.54;voice(noise,start,len,vol,attack);
-  }
-  const chirp=audio.createOscillator();
-  chirp.frequency.setValueAtTime(780,now+.21);
-  chirp.frequency.exponentialRampToValueAtTime(260,now+.38);
-  voice(chirp,.21,.32,.12,.035);
- }else{
-  const notes=kind==='start'?[392,523.25,659.25]:[987.77,1318.51];
-  notes.forEach((hz,i)=>{
-   const osc=audio.createOscillator();osc.frequency.value=hz;
-   voice(osc,i*.105,.65,.135,.012);
-  });
- }
+  g.gain.linearRampToValueAtTime(.135,t+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.65);
+  osc.connect(g);g.connect(audio.destination);
+  osc.start(t);osc.stop(t+.66);
+ });
 }
 let nextReaction='meow';
-function touchNose(){
- if(s.mode==='dead'||$('pet').dataset.reaction)return;
+function touchKitten(){
+ const kitten=$('kitten');
+ if(s.mode==='dead'||kitten.dataset.reaction)return;
  const reaction=nextReaction;
  nextReaction=reaction==='meow'?'sneeze':'meow';
- $('pet').dataset.reaction=reaction;
- setTimeout(()=>delete $('pet').dataset.reaction,740);
- effect(reaction);
+ kitten.dataset.reaction=reaction;
+ setTimeout(()=>delete kitten.dataset.reaction,950);
+ playKitten(reaction);
 }
-$('nose').onclick=touchNose;
-$('nose').onkeydown=e=>{
- if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)touchNose()}
+$('kitten').onclick=touchKitten;
+$('kitten').onkeydown=e=>{
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)touchKitten()}
 };
 function ring(){
  if(!audio||document.hidden||audio.state!=='running')return;
@@ -235,7 +226,7 @@ function showStatus(){
 function update(){
  const run=s.mode==='run';
  document.body.dataset.mode=s.mode;
- $('nose').setAttribute('tabindex',s.mode==='dead'?'-1':'0');
+ $('kitten').setAttribute('tabindex',s.mode==='dead'?'-1':'0');
  $('clearProgress').disabled=run;
  $('finishFirst').hidden=!run;
  showStatus();showBalance();

@@ -296,17 +296,27 @@ header button{transition-property:transform}
 [data-mode=idle]:not(.shopping):not(.dressed) #frontLegs{display:none}
 #land{pointer-events:none}
 .shopping #book,body:not([data-mode=idle]) #book{display:none}
-#nose{cursor:pointer;touch-action:manipulation;pointer-events:all}
-#nose:focus-visible{outline:none;stroke:var(--green);stroke-width:3;stroke-dasharray:4 6}
-[data-mode=dead] #nose,#reactionMouth{display:none}
-body:not([data-mode=dead]) #pet[data-reaction] #reactionMouth{display:block;transform-origin:210px 270px;animation:chirp .72s both}
-body:not([data-mode=dead]) #pet[data-reaction] :is(#tongue,#smile,#yawn){display:none}
-body:not([data-mode=dead]) #pet[data-reaction=sneeze] #openeyes{display:none}
-body:not([data-mode=dead]) #pet[data-reaction=sneeze] #closedeyes{animation:none;opacity:1}
+body:not([data-mode=dead]) #kitten{cursor:pointer;touch-action:manipulation;pointer-events:visiblePainted}
+#kitten:focus-visible{outline:3px solid var(--active);outline-offset:4px}
+#reactionMouth{display:none}
+body:not([data-mode=dead]) #kitten[data-reaction] #reactionMouth{display:block;transform-origin:210px 270px;animation:chirp .72s both}
+body:not([data-mode=dead]) #kitten[data-reaction] :is(#tongue,#smile,#yawn){display:none}
+body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #openeyes{display:none}
+body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:none;opacity:1}
 @keyframes chirp{0%,100%{transform:scaleY(.05)}30%,55%{transform:scaleY(1)}}
 @media(prefers-reduced-motion:no-preference){
- body:not([data-mode=dead]) #pet[data-reaction=sneeze] #head{animation:achoo .72s ease-in-out}
- body:not([data-mode=dead]) #pet[data-reaction=meow] #head{animation:tilt .72s ease-in-out}
+ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #head{animation:achoo .72s ease-in-out}
+ body:not([data-mode=dead]) #kitten[data-reaction=meow] #head{animation:tilt .72s ease-in-out}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-mode=dead]) #kitten[data-reaction]{transform-origin:210px 396px;animation:kittenJump .78s both}
+}
+@keyframes kittenJump{
+ 0%,100%{transform:none}
+ 14%{transform:scale(1.045,.92);animation-timing-function:ease-out}
+ 43%{transform:translateY(-41px) scale(.985,1.015);animation-timing-function:ease-in}
+ 72%{transform:scale(1.05,.91)}
+ 87%{transform:scale(.99,1.02)}
 }
 @keyframes achoo{24%{transform:translateY(-10px) rotate(-4deg)}36%{transform:translateY(15px) rotate(6deg)}57%{transform:translateY(-4px) rotate(-3deg)}}
 @keyframes tilt{40%{transform:translateY(-6px) rotate(8deg)}}

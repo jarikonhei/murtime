@@ -1,7 +1,7 @@
 const prefix = 'murtime-' + self.registration.scope + '-';
-const version = prefix + '8';
+const version = prefix + '9';
 const resources = ['./', './index.html', './app.js', './style.css', './shop.css', './language.js', './catalog.js', './app.webmanifest',
-  './icon-180.png', './icon-192.png', './icon-512.png'];
+  './meow.wav', './sneeze.wav', './icon-180.png', './icon-192.png', './icon-512.png'];
 const urls = new Set(resources.map(path=>new URL(path,self.registration.scope).href));
 
 self.addEventListener('install',event=>{

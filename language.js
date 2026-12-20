@@ -47,7 +47,7 @@ const words = {
  install:['Add to iPhone','Как добавить на iPhone','Añadir al iPhone'],
  guide:['Open this page in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if available, tap Add and open Murtime from its icon while online.','Открой страницу в Safari. Нажми «Поделиться» → «На экран Домой». Если есть переключатель «Открывать как веб-приложение», включи его. Нажми «Добавить» и открой Муртайм с новой иконки, пока есть интернет.','Abre esta página en Safari. Pulsa Compartir y luego Añadir a pantalla de inicio. Activa Abrir como app web si aparece, pulsa Añadir y abre Murtime desde su icono con conexión.'],
  offline:['Ready for offline use','Готово к работе без интернета','Disponible sin conexión'],
- nose:['Tap the kitten’s nose','Нажать на нос котика','Tocar la nariz del gatito'],
+ kitten:['Tap the kitten','Нажать на котика','Tocar al gatito'],
  sound:['Sounds','Звуки','Sonidos'],
  soundInfo:['Session start and end, purchases and kitten sounds.','Начало и конец занятия, покупки и звуки котика.','Inicio y fin de sesión, compras y sonidos del gatito.'],
  awake:['Keep screen on','Не гасить экран','Mantener pantalla activa'],
