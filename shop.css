@@ -255,3 +255,35 @@ header button{transition-property:transform}
 @keyframes lamp{0%,100%{opacity:.15}48%,56%{opacity:.48}}
 @keyframes twinkle{from{opacity:.08}to{opacity:.48}}
 @keyframes windowLight{0%,100%{opacity:.85}21%,42%{opacity:.2}50%,69%{opacity:1}77%{opacity:.48}}
+
+/* The gift set */
+#wearGift{width:100%;min-height:44px;margin-top:11px;border-radius:14px;background:var(--selected);color:var(--active);font-weight:900}
+#giftCaption{display:flex;align-items:center;justify-content:center;gap:7px;min-height:21px;font-size:clamp(13px,3.8vw,17px);font-weight:900;color:var(--ink)}
+#giftCaption:before,.giftItem:before{content:'♥';color:#de4c66;font-size:18px;line-height:1}
+.giftItem:before{position:absolute;right:8px;top:7px}
+.night :is(#giftCaption,.giftItem):before{color:#ff96a7}
+.lyolikDetail,#yawn,#land[data-skin=lyolik] #blink>use,
+#land[data-skin=lyolik] #head :is([fill="#da6924"],[fill="#d96927"],[fill="#fff4db"],[stroke="#76412d"],[fill="#ff8065"],[stroke="#ffba88"]){display:none}
+#land[data-skin=lyolik] .lyolikDetail{display:block}
+#land[data-skin=lyolik] #ear path+path{fill:#f4b39b;stroke:#ae6a54}
+#land[data-skin=lyolik] #face [fill="#743628"]{fill:#ce7766;stroke:#813f34;stroke-width:1.7px}
+#land[data-skin=lyolik] #tail path:nth-child(2){stroke:#eeb975}
+#land[data-skin=lyolik] #tail path:nth-child(3){stroke:#a55f30;stroke-width:13px}
+#land[data-skin=lyolik] #foot{fill:#fffaf0;stroke:#6c3d27}
+#land[data-skin=lyolik] #foot path+path{stroke:#c49a7e}
+#land[data-skin=lyolik] #bodycat [fill="url(#chest)"]{fill:#fffaf0}
+@media(prefers-reduced-motion:no-preference){
+ [data-mode=idle]:not(.shopping) #land[data-skin=lyolik] #yawn{display:block;transform-origin:210px 271px;animation:yawn 19s infinite}
+ [data-mode=idle]:not(.shopping) #land[data-skin=lyolik] #closedeyes{animation:sleepy 19s infinite}
+ [data-mode=idle]:not(.shopping) #land[data-skin=lyolik] #blink{animation:blink 6.7s infinite ease,doze 19s infinite}
+}
+@keyframes yawn{0%,66%,75%,100%{transform:scaleY(0)}70%,72%{transform:scaleY(1)}}
+@keyframes sleepy{0%,65%,76%,100%{opacity:0}66%,75%{opacity:1}}
+@keyframes doze{0%,65%,76%,100%{opacity:1}66%,75%{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ #newScene .riverRipples{animation:riverFlow 4s ease-in-out infinite alternate}
+ #newScene .riverGleam{animation:gleam 2.8s ease-in-out var(--delay) infinite alternate}
+ #newScene .skiff{transform-origin:70px 296px;animation:bob 2.4s ease-in-out infinite alternate}
+}
+@keyframes riverFlow{from{transform:translateX(-7px);opacity:.55}to{transform:translateX(9px);opacity:.95}}
+@keyframes gleam{from{transform:translate(-2px,-2px);opacity:.17}to{transform:translate(3px,2px);opacity:.87}}

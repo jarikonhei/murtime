@@ -35,7 +35,7 @@ async function screen(){
 }
 const defaults=()=>({
  mode:'idle', minutes:25, sound:true, awake:false, strict:false, history:{},
- deaths:0,shields:1,spent:0,bonusCoins:0,theme:'auto',
+ deaths:0,shields:1,spent:0,bonusCoins:0,theme:'auto',giftUnlocked:false,
  lang:'en', purchases:{}, wearing:{skin:'ginger',hat:'bare',suit:'classic',place:'meadow'}
 });
 let s=Object.assign(defaults(),load());
@@ -54,7 +54,7 @@ function translate(){
  document.querySelectorAll('[data-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.label)));
  $('language').value=s.lang;
  $('theme').value=s.theme;
- $('promoResult').textContent='';
+ promoMessage('');
  if(currentSheet)$('heading').textContent=t(currentSheet);
  if(offline)$('offlineState').textContent=t('offline');
  presets.forEach(b=>b.textContent=parseInt(b.textContent)+' '+t('min'));
@@ -66,21 +66,50 @@ $('theme').onchange=()=>{
  s.theme=$('theme').value;save();syncTime();
 };
 function promoMessage(message,error=false){
+ $('wearGift').hidden=true;
  $('promoResult').classList.toggle('invalid',error);
  $('promoResult').textContent=message;
 }
 $('promo').oninput=()=>promoMessage('');
-$('redeem').onsubmit=e=>{
+// Keep the surprise phrase out of the published source. Rewards are local to this device.
+async function matchesGift(code){
+ if(!code||!window.crypto?.subtle)return false;
+ const bytes=new TextEncoder().encode(code.normalize('NFC'));
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+ return hex==='7363ef06f908a829b957552b352fc4cdb6605289e628cb16b6b03b7baa666b21';
+}
+$('redeem').onsubmit=async e=>{
  e.preventDefault();
  const code=$('promo').value.trim();
  const coins=code==='98Akl';
- if(!coins&&code!=='7575')return promoMessage(t('invalidCode'),true);
+ if(!coins&&code!=='7575'){
+  const valid=await matchesGift(code);
+  if(currentSheet!=='options'||$('promo').value.trim()!==code)return;
+  if(!valid)return promoMessage(t('invalidCode'),true);
+  const already=s.giftUnlocked;
+  s.giftUnlocked=true;
+  if(!already&&!save()){s.giftUnlocked=false;return promoMessage(t('saveError'),true)}
+  $('promo').value='';
+  promoMessage(t(already?'giftOwned':'giftFound'));
+  $('promo').blur();
+  $('wearGift').hidden=false;
+  return;
+ }
  const previous=s;
  s=coins?{...s,bonusCoins:s.bonusCoins+10}:{...s,shields:s.shields+1};
  if(!save()){s=previous;return promoMessage(t('saveError'),true)}
  showBalance();
  $('promo').value='';
  promoMessage(coins?t('bonusCoins')+' · '+balance():t('bonusShield')+' · '+s.shields);
+};
+$('wearGift').onclick=()=>{
+ if(!s.giftUnlocked)return;
+ const previous=s.wearing;
+ s.wearing={...previous};
+ for(const [key,item] of Object.entries(giftSet))s.wearing[key]=item[0];
+ if(!save()){s.wearing=previous;promoMessage(t('saveError'),true);return}
+ closeSheet();update();greet();
 };
 const presets=Array.from($('choices').children);
 let currentSheet='',lastDay='',timer=0;
@@ -118,14 +147,24 @@ function showTime(sec){
  const str=two(Math.floor(sec/60))+':'+two(sec%60);
  if($('digits').textContent!==str)$('digits').textContent=str;
 }
-function update(){
- const run=s.mode==='run';
- document.body.dataset.mode=s.mode;
- $('status').textContent=t(s.mode);
+let greetingTimer;
+function greet(){
+ if(s.mode!=='idle'||s.wearing.skin!=='lyolik')return;
+ clearTimeout(greetingTimer);
+ $('status').textContent=t('proud');
+ greetingTimer=setTimeout(showStatus,4500);
+}
+function showStatus(){
+ clearTimeout(greetingTimer);
+ $('status').textContent=t(s.mode==='win'&&s.wearing.skin==='lyolik'?'proud':s.mode);
  if(s.mode==='win' && s.gained>0){
   $('status').insertAdjacentHTML('beforeend','<span class="prize">+'+s.gained+coinIcon+'</span>');
  }
- showBalance();
+}
+function update(){
+ const run=s.mode==='run';
+ document.body.dataset.mode=s.mode;
+ showStatus();showBalance();
  if(!shopping)dress(s.wearing);
  $('go').querySelector('span').textContent=t(run?'end':s.mode==='idle'?'start':'restart');
  $('minus').disabled=s.minutes<=1||run;$('plus').disabled=s.minutes>=99||run;
@@ -294,7 +333,7 @@ const balance=()=>Math.floor(minutesEarned()/30)+s.bonusCoins-s.spent-Object.val
 const coinIcon='<svg aria-hidden="true" class="money"><use href="#coin"/></svg>';
 const owned=item=>item[1]===0 || Object.prototype.hasOwnProperty.call(s.purchases,item[0]);
 const itemName=item=>item[2+languages.indexOf(s.lang)];
-let shopping=false,category='skin',selection=null,previewNight=null;
+let greetOnExit=false,shopping=false,category='skin',selection=null,previewNight=null;
 function showBalance(){
  const amount=balance();
  $('balance').textContent=amount;
@@ -354,6 +393,7 @@ function icon(id){
   const dark=['onyx','siam','cosmos'].includes(id);
   const muzzle=['onyx','tabby'].includes(id)?fur:id==='siam'?'#795345':'#fff5df';
   const markings={
+   lyolik:'<path d="M35 19L41 33L40 18M46 16L50 36L54 16M61 18L59 33L66 19M14 35L28 42L12 41M86 35L72 42L88 41M12 47L26 53L12 52M88 47L74 53L88 52" fill="#8c4526" stroke="none"/><path d="M14 55Q38 63 50 50Q62 63 86 55Q73 82 50 77Q23 76 14 55" fill="#fffaf1" stroke="none"/>',
    onyx:'<path d="M43 16Q34 21 40 32Q39 21 43 16M52 16Q44 18 49 34Q49 22 52 16M66 21Q57 19 56 33Z" fill="#fff0bd" stroke="none"/>',
    tiger:'<path d="M15 32L28 40L13 38M85 32L72 40L87 38M13 46L24 51L14 52M87 46L76 51L86 52" fill="#37232d" stroke="none"/>',
    calico:'<path d="M15 36Q24 20 44 18Q48 34 16 46M82 36Q73 18 57 18Q59 31 85 40" fill="#df7f31" stroke="none"/><path d="M82 36Q73 18 57 18Q59 31 85 40" fill="#44414b" stroke="none"/>',
@@ -375,6 +415,10 @@ function icon(id){
 }
 function choose(item){
  selection=item;
+ const caption=item[0]==='lyolik'?t('proud'):item[0]==='loveTee'?shirtPrint:'';
+ $('giftCaption').textContent=caption;
+ $('giftCaption').hidden=!caption;
+ $('earning').hidden=!!caption;
  dress({...s.wearing,[category]:item[0]});
  const active=item[0]===s.wearing[category], cost=item[1], short=cost-balance();
  for(const b of $('shelf').children)b.setAttribute('aria-pressed',String(b.dataset.id===item[0]));
@@ -391,18 +435,21 @@ function showSection(key,keepPosition=false){
  $('shelf').dataset.category=key;
  for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',String(btn.dataset.key===key));
  $('shelf').replaceChildren();
- for(const item of catalog[key]){
+ const gift=s.giftUnlocked&&giftSet[key];
+ const items=gift?[gift,...catalog[key]]:catalog[key];
+ for(const item of items){
   const [id,cost]=item, b=document.createElement('button'),active=id===s.wearing[key];
   b.dataset.id=id;
-  const price=active?'<span class="check">✓</span>':owned(item)?t('owned'):coinIcon+cost;
+  if(item===gift)b.className='giftItem';
+  const price=active?'<span class="check">✓</span>':item===gift?t('gift'):owned(item)?t('owned'):coinIcon+cost;
   b.innerHTML=icon(id)+'<span>'+itemName(item)+'</span><small>'+price+'</small>';
-  b.setAttribute('aria-label',itemName(item)+' · '+(active?t('active'):owned(item)?t('owned'):cost+' '+t('coin')));
+  b.setAttribute('aria-label',itemName(item)+' · '+(active?t('active'):item===gift?t('gift'):owned(item)?t('owned'):cost+' '+t('coin')));
   b.onclick=()=>choose(item);
   $('shelf').appendChild(b);
  }
- choose(catalog[key].find(i=>i[0]===s.wearing[key]));
+ choose(items.find(i=>i[0]===s.wearing[key]));
  const shelf=$('shelf'),active=shelf.querySelector('[aria-pressed=true]');
- shelf.scrollTop=keepPosition?scroll:Math.max(0,active.offsetTop+active.offsetHeight-shelf.clientHeight);
+ shelf.scrollTop=keepPosition?scroll:gift?0:Math.max(0,active.offsetTop+active.offsetHeight-shelf.clientHeight);
 
 }
 function openShop(){
@@ -424,7 +471,9 @@ function exitShop(){
  document.body.classList.remove('shopping');
  $('store').hidden=true;
  $('wallet').disabled=false;
- dress(s.wearing);syncTime();
+ dress(s.wearing);syncTime();showStatus();
+ if(greetOnExit)greet();
+ greetOnExit=false;
  $('wallet').focus({preventScroll:true});
 }
 $('wallet').onclick=openShop;
@@ -445,6 +494,7 @@ $('purchase').onclick=()=>{
   if(buying)delete s.purchases[id];
   $('purchase').textContent=t('error');return;
  }
+ if(category==='skin')greetOnExit=id==='lyolik';
  showBalance();showSection(category,true);
 };
 

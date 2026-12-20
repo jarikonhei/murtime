@@ -48,8 +48,15 @@ const catalog={
   ['arctic',15,'Polar lake','Заполярье','Lago polar']
  ]
 };
+const giftSet={
+ skin:['lyolik',0,'Лёлик','Лёлик','Лёлик'],
+ suit:['loveTee',0,'Love tee','Футболка','Camiseta'],
+ place:['oryol',0,'Орёл','Орёл','Орёл']
+};
+const shirtPrint='Девушка лучшего парня';
 // Highlight, coat, shade, stripes, outline
 const coats={
+ lyolik:['#f1bc77','#d99450','#b25f36','#874121','#673b2b'],
  ginger:['#ffbd58','#ff9f3e','#f1802f','#da6924','#753d28'],
  snow:['#fffefb','#fffdf6','#dedfee','#dbcfc6','#715366'],
  mist:['#cad6e6','#9cafc9','#7087a1','#566885','#394258'],
@@ -104,6 +111,14 @@ svgArt('crown',`
 const shirt=(base,trim)=>`<path d="M156 303Q136 317 139 344L164 352L166 363Q210 371 254 363L256 352L281 344Q284 317 264 303Z" fill="${base}"/><path d="M141 337L164 344L162 352L139 345ZM279 337L256 344L258 352L281 345Z" fill="${trim}"/>`;
 const ribbon=`<path d="M207 335Q167 300 177 350Q182 359 207 342M213 335Q253 300 243 350Q238 359 213 342" fill="#f65b55"/><rect x="200" y="329" width="20" height="18" rx="6" fill="#ff8c64"/>`;
 const outfitArt=[
+svgArt('loveTee',`
+ <path d="M161 299Q141 301 125 335L144 351L153 345L152 367Q210 378 268 367L267 345L276 351L295 335Q279 301 259 299Z" fill="#fff6e8"/>
+ <path d="M161 299Q141 301 125 335L144 351L154 341Q153 320 179 307M259 299Q279 301 295 335L276 351L266 341Q267 320 241 307" fill="#e45772"/>
+ <path d="M131 327L149 342M289 327L271 342" stroke="#ffc4c2" stroke-width="3"/>
+ <path d="M157 364Q210 371 263 364" fill="none" stroke="#f49699" stroke-width="2.5"/>
+ <path d="M172 307Q210 332 248 307" fill="none" stroke="#d43e5d" stroke-width="7"/>
+ <g fill="#e54869" stroke="none"><path d="M165 355Q152 345 161 345L165 347Q176 341 165 355"/><path d="M255 355Q242 345 251 345L255 347Q266 341 255 355"/></g>
+ <text text-anchor="middle" fill="#872140" stroke="none" font-family="Nunito,sans-serif" font-size="14" font-weight="1000">${shirtPrint.split(' ').map((word,i)=>`<tspan x="210" y="${334+i*14}">${word}</tspan>`).join(' ')}</text>`,'#7c3243'),
 svgArt('classic','<path d="M151 312Q210 334 269 312L264 331Q210 355 156 331Z" fill="#38947d"/><circle cx="210" cy="343" r="19" fill="#ffca48"/><path d="M210 362V351M203 334L199 340"/>'),
 svgArt('bow', shirt('#354660','#f8e2ba')+'<path d="M182 306L210 362L238 306" fill="#fffbeb"/>'+ribbon,'#382f3a'),
 svgArt('sailor', shirt('#fff6e0','#4f96cc')+`
@@ -315,4 +330,68 @@ scenery.push(
  </g>
  <path d="M311 280Q319 244 339 280Z" fill="#ffe895"/><circle cx="325" cy="269" r="20" fill="#ffca62" opacity=".16"/>`)
 );
+// Oryol, looking across the river toward the spit and the anniversary stele.
+function riverside(){
+ const bank=[[0,165,24],[24,137,31],[55,172,28],[83,166,27],[110,175,21],[131,182,20],[151,189,20]];
+ let windows='';
+ const skyline=bank.map(([x,y,w],i)=>{
+  const roof=i===1?'#ba785d':'#609887';
+  const pane=Math.round(w/5);
+  let panes='';
+  for(let row=0;row<6&&y+row*12<206;row++){
+   for(let col=0;col<3;col++){
+    const left=x+3+col*(pane+1), top=y+6+row*12;
+    const rect=`x="${left}" y="${top}" width="${pane-1}" height="7" rx=".8"`;
+    panes+='<rect '+rect+' fill="#79a0b4"/>';
+    if((row+col*3+i)%4!==0)windows+='<rect '+rect+' fill="#ffdf91"/>';
+   }
+  }
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${225-y}" fill="${i===1?'#f5c290':'#fff6da'}"/>
+  <path d="M${x+w-5} ${y}v${225-y}h5V${y}" fill="#405170" opacity=".16"/>
+  <path d="M${x-1} ${y}l${w*.5} -9l${w*.5+2} 9Z" fill="${roof}"/>
+  ${panes}</g>`;
+ }).join('');
+ const park=repeat(18,i=>{
+  const x=230+i*12, y=217-(i*7%12), r=9+i*4%9;
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${['#669858','#468479','#7eb363','#4d8970'][i%4]}"/>`;
+ });
+ const lanterns=[16,55,91,125,156,281,343,373,403].map(x=>[x,x<200?223-x*.065:220-Math.abs(314-x)*.16]);
+ const reflection=repeat(24,i=>`<path d="M${i*107%398} ${260+i*17%69}h${10+i%4*6}" stroke="#bff9ff" stroke-width="2.6" opacity=".6"/>`);
+ return landscape('oryol',`
+ <linearGradient id="riverBlue" x2="0" y2="1"><stop stop-color="#77c3df"/><stop offset="1" stop-color="#387da3"/></linearGradient>
+ <linearGradient id="riverGlass" x2="0" y2="1"><stop stop-color="#ffe8bb" stop-opacity=".6"/><stop offset="1" stop-color="#fffadc" stop-opacity="0"/></linearGradient>
+ <path d="M0 209Q117 181 194 212T332 199T420 197V270H0Z" fill="#9eb9ad"/>
+ <rect y="226" width="420" height="193" fill="url(#riverBlue)"/>
+ ${skyline}
+ <path d="M0 214Q54 226 108 218T187 224L187 230L0 248Z" fill="#80a65e"/>
+ <path d="M-3 237L194 224V231L-3 255Z" fill="#e1d1af"/>
+ <path d="M0 255L193 231" stroke="#787470" stroke-width="3"/>
+ ${bank.map(([x,y,w])=>`<path d="M${x} ${255-x*.12}h${w-3}v${(230-y)*.83}h-${w-3}Z" fill="url(#riverGlass)"/>`).join('')}
+ ${park}
+ <path d="M229 220Q256 206 305 215Q387 221 421 212V239L319 252L238 243Z" fill="#93b760"/>
+ <path d="M235 228L314 241L422 222V240L314 259L235 243Z" fill="#b1a795"/>
+ <path d="M235 228L314 241L422 222" stroke="#eee1be" stroke-width="5"/>
+ <path d="M314 243V258M341 239V254M367 233V248M392 229V244M264 234V247" stroke="#887e73" stroke-width="2"/>
+ <path d="M314 215L319 107L327 104L335 215Z" fill="#f6e6be" stroke="#8e8270" stroke-width="2.4"/>
+ <path d="M327 104L335 215H325Z" fill="#ad957a"/>
+ <path d="M311 216H339L344 222H305Z" fill="#d8bd92"/>
+ <rect x="320" y="257" width="9" height="86" fill="url(#riverGlass)"/>
+ ${lanterns.map(([x,y])=>`<g transform="translate(${x} ${y})" stroke="#4c5351"><path d="M0 12V0" stroke-width="2.5"/><circle r="3.2" fill="#fffae2" stroke-width="1.3"/></g>`).join('')}
+ <g class="riverRipples">${reflection}</g>
+ <g class="skiff"><path d="M46 284H99L88 296H55Z" fill="#bf5140" stroke="#813a38" stroke-width="2.3"/>
+ <path d="M57 284L63 271H81L89 284" fill="#fffcdb"/><path d="M65 276H79" stroke="#5f879e" stroke-width="5"/>
+ <path d="M37 298H94M55 303H77" stroke="#e7ffff" stroke-width="3"/></g>
+ <path d="M0 306Q173 432 420 305V480H0Z" fill="#c4a690"/>
+ <path d="M0 306Q173 432 420 305" stroke="#f4dfc4" stroke-width="12"/>
+ <path d="M0 320Q173 446 420 319" stroke="#876f67" stroke-width="5"/>
+ <path d="M0 383L96 353M420 381L335 353" stroke="#9e8479" stroke-width="3"/>
+ <use href="#bush" x="-52" y="350" color="#519479"/><use href="#bush" x="390" y="354" color="#42846a"/>`,
+ `<g opacity=".87">${windows}</g>
+ <path d="M316 209L321 109L324 108L323 209Z" fill="#ffdfa2" opacity=".8"/>
+ ${lanterns.map(([x,y],i)=>`<g transform="translate(${x} ${y})">
+ <circle r="8" fill="#ffdf8b" opacity=".2"/><circle r="2.7" fill="#fff3b8"/>
+ <path class="riverGleam" style="--delay:-${i*.71}s" d="M-3 36h7m-11 7h14m-12 7h10m-8 9h6" stroke="#ffe5a4" stroke-width="3"/></g>`).join('')}
+ <circle cx="72" cy="276" r="4" fill="#fff2a6"/>`);
+}
+scenery.push(riverside());
 document.getElementById('accessories').innerHTML=skyArt+capArt.join('')+outfitArt.join('')+scenery.join('');
