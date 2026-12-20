@@ -7,7 +7,7 @@ body{background:var(--paper)}
 #tail path:nth-child(3){stroke:var(--stripe)}
 #ear path:first-child,#bodycat [fill="#ffab49"]{fill:var(--coat)}
 #pet [fill="#d85d21"],#pet [fill="#da6924"],#pet [fill="#d96927"]{fill:var(--stripe)}
-#ear path:first-child,#bodycat path:first-child,#tail path:first-child,#head [stroke="#753d28"],#head [stroke="#76412d"],#bodycat [stroke="#803e25"]{stroke:var(--outline)}
+#ear path:first-child,#bodycat>path:first-child,#tail path:first-child,#head [stroke="#753d28"],#head [stroke="#76412d"],#bodycat [stroke="#803e25"]{stroke:var(--outline)}
 header{gap:8px;width:min(91%,520px);color:var(--top);z-index:2}
 header .circle,#wallet{background:var(--float);box-shadow:0 2px 5px #203d4c10;color:var(--ink)}
 #exitShop,#shopTitle,#lighting,#sol,.night #luna,.shopping #settings,.shopping #stats,.shopping .brand,.shopping .controls{display:none}
@@ -291,3 +291,81 @@ header button{transition-property:transform}
 .night #clearProgress{color:#ffada6}
 #wipe p{font-size:16px;margin-bottom:22px}
 #wipeConfirm{background:#b03d42;box-shadow:0 3px #863136}
+
+/* The book carries the front paws when the kitten is reading. */
+[data-mode=idle]:not(.shopping):not(.dressed) #frontLegs{display:none}
+#land{pointer-events:none}
+.shopping #book,body:not([data-mode=idle]) #book{display:none}
+#nose{cursor:pointer;touch-action:manipulation;pointer-events:all}
+#nose:focus-visible{outline:none;stroke:var(--green);stroke-width:3;stroke-dasharray:4 6}
+[data-mode=dead] #nose,#reactionMouth{display:none}
+body:not([data-mode=dead]) #pet[data-reaction] #reactionMouth{display:block;transform-origin:210px 270px;animation:chirp .72s both}
+body:not([data-mode=dead]) #pet[data-reaction] :is(#tongue,#smile,#yawn){display:none}
+body:not([data-mode=dead]) #pet[data-reaction=sneeze] #openeyes{display:none}
+body:not([data-mode=dead]) #pet[data-reaction=sneeze] #closedeyes{animation:none;opacity:1}
+@keyframes chirp{0%,100%{transform:scaleY(.05)}30%,55%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-mode=dead]) #pet[data-reaction=sneeze] #head{animation:achoo .72s ease-in-out}
+ body:not([data-mode=dead]) #pet[data-reaction=meow] #head{animation:tilt .72s ease-in-out}
+}
+@keyframes achoo{24%{transform:translateY(-10px) rotate(-4deg)}36%{transform:translateY(15px) rotate(6deg)}57%{transform:translateY(-4px) rotate(-3deg)}}
+@keyframes tilt{40%{transform:translateY(-6px) rotate(8deg)}}
+
+/* Side by side on tablets, desktop and landscape phones */
+@media (min-width:600px),(orientation:landscape),(pointer:fine) and (min-width:540px){
+ main{display:grid;max-width:none;padding:0;grid-template-columns:minmax(0,1fr) clamp(310px,43%,670px);grid-template-rows:auto minmax(0,1fr);background:var(--paper)}
+ .night main{background:var(--paper)}
+ #scene{grid-row:1/3;grid-column:1;margin:0;min-width:0}
+ header,.shopping header{position:static;transform:none;grid-column:2;grid-row:1;justify-self:center;width:min(91%,510px);max-width:none;padding:calc(var(--safe-top) + clamp(12px,4vh,45px)) env(safe-area-inset-right) 10px 0;gap:7px}
+ header .brand{font-size:clamp(20px,2.1vw,31px)}
+ header .circle,#wallet,#shieldButton{background:var(--faint);box-shadow:none}
+ .night .brand,.night #shopTitle{text-shadow:none}
+ .panel,.shopping .panel{grid-column:2;grid-row:2;height:100%;width:100%;border-radius:0;box-shadow:none;min-width:0;overflow:auto;display:flex;align-items:center;flex-direction:column;padding:0 env(safe-area-inset-right) var(--safe-bottom) 0}
+ .controls{width:min(88%,460px);max-height:530px;min-height:290px;margin:auto;flex-shrink:0}
+ #digits{font-size:min(8vw,14vh,109px)}
+ #status{font-size:clamp(16px,1.55vw,22px)}
+ #choices button{font-size:clamp(13px,1.3vw,18px)}
+ .footStats #today,#deathButton{font-size:clamp(12px,1.2vw,16px)}
+ #store{width:min(91%,510px);min-height:266px;max-height:960px;flex-shrink:0}
+ #shelf{grid-auto-rows:clamp(83px,33% - 8px,156px)}
+ #shelf button{font-size:clamp(13px,1.3vw,16px)}
+ #shelf .art{max-height:90px}
+ #tabs button{font-size:clamp(13px,1.3vw,16px)}
+ #overlay{align-items:center}
+ .sheet{padding:28px clamp(24px,4vw,39px);border-radius:26px;max-height:92dvh;width:min(92%,510px)}
+}
+@media (min-width:600px) and (orientation:portrait){
+ main{grid-template-columns:minmax(0,1fr) max(316px,45%)}
+ #land{width:134%;left:-17%}
+ #land>svg:last-child{transform:translateY(-9%)}
+ #digits{font-size:10vw}
+}
+@media (min-width:540px) and (max-width:880px),(orientation:landscape) and (max-width:880px){
+ header,.shopping header{gap:4px;width:96%}
+ header .brand,#shopTitle{font-size:18px;gap:3px}
+ header .circle,#wallet,#shieldButton{height:35px}
+ header .circle{width:35px}
+ #shieldButton,#wallet,.shopping #wallet{padding:0 6px;min-width:0}
+ #wallet .bag,#shieldButton span:last-child{display:none}
+ #shieldButton svg{width:20px}
+ #digits{font-size:min(10vw,14vh)}
+ .footStats{gap:7px}
+ #tabs button{padding:0 2px}
+ #go,#purchase{font-size:16px}
+ .controls{width:93%}
+}
+@media (orientation:landscape) and (max-height:580px){
+ main{grid-template-columns:minmax(0,1fr) max(290px,49%)}
+ header,.shopping header{padding-top:6px;padding-bottom:3px}
+ #store{padding:3px 0 8px;gap:5px;min-height:223px}
+ #shelf{grid-auto-rows:max(78px,45% - 4px)}
+ #shelf button{padding:3px;gap:1px}
+ .controls{min-height:224px}
+ #status{margin-top:0;font-size:15px}
+ #go{height:42px}
+ .footStats{min-height:29px}
+ .timeRow{margin:0}
+ #choices{margin:0}
+ #choices button{height:32px}
+ #digits{font-size:min(10vw,14vh)}
+}
