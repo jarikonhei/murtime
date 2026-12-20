@@ -58,7 +58,9 @@ const giftSet={
 };
 const shirtPrint='Девушка лучшего парня';
 // Highlight, coat, shade, stripes, outline
+const truffleSkin=['truffle',0,'Truffle','Трюфель','Trufa'];
 const coats={
+ truffle:['#cc9679','#996552','#764339','#633838','#4b2b30'],
  lyolik:['#f1bc77','#d99450','#b25f36','#874121','#673b2b'],
  ginger:['#ffbd58','#ff9f3e','#f1802f','#da6924','#753d28'],
  snow:['#fffefb','#fffdf6','#dedfee','#dbcfc6','#715366'],
@@ -404,13 +406,14 @@ function eyeId(skin,right=false){
  return 'iris-'+(skin==='snow'&&right?'sunny':skin);
 }
 const eyes={
+ truffle:['doll','#13436b','#34a7c8','#a3fff6'],
  ginger:['round','#613728','#bc6631','#ffce6b'],
  snow:['doll','#205896','#58b9ea','#e0fbff'],
  sunny:['doll','#975619','#e29831','#ffe6a1'],
  mist:['almond','#245d50','#63b88d','#e0f4ae'],
  mocha:['bean','#392434','#673846','#e99868'],
  lilac:['lash','#482a65','#9766cc','#ffd4ee'],
- rose:['round','#315554','#419795','#c1f9d7'],
+ rose:['lash','#315554','#419795','#c1f9d7'],
  tabby:['sleepy','#995228','#e3a131','#fff0ab'],
  tiger:['wild','#8b3a0a','#ec8520','#ffdc62'],
  calico:['bean','#344634','#699667','#e2ed9d'],

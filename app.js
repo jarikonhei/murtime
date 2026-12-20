@@ -235,6 +235,7 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const actions=['wash','stretch','nap'];
 let nextAct=0,actEnd=0,actIndex=0;
 function stopAct(){
+ truffle.stop();
  delete $('pet').dataset.act;
  actEnd=0;
 }
@@ -245,17 +246,26 @@ function activity(now,rest){
   return;
  }
  if(rest){
-  if(pet.dataset.act!=='relax')pet.dataset.act='relax';
+  if(pet.dataset.act!=='relax'){
+   pet.dataset.act='relax';
+   if(s.wearing.skin==='truffle')truffle.play('relax');
+  }
   return;
  }
  if(pet.dataset.act==='relax'){
   stopAct();nextAct=now+12000;
+  if(s.wearing.skin==='truffle'){
+   pet.dataset.act='wake';
+   truffle.play('wake');
+   actEnd=now+2300;
+  }
  }
  if(actEnd&&now>=actEnd)stopAct();
  if(!nextAct)nextAct=now+9000;
  if(now<nextAct)return;
  const act=actions[actIndex++%actions.length];
  pet.dataset.act=act;
+ if(s.wearing.skin==='truffle')truffle.play(act);
  actEnd=now+({wash:5500,stretch:5100,nap:11400})[act];
  nextAct=actEnd+14000+Math.random()*18000;
 }
@@ -617,6 +627,13 @@ function setScene(place){
 }
 function dress({skin,hat,suit,place}){
  document.body.classList.toggle('dressed',suit!=='classic');
+ if($('land').dataset.skin!==skin){
+  const enabled=skin==='truffle';
+  truffle.equip(enabled);
+  const act=$('pet').dataset.act;
+  if(act==='wake')stopAct();
+  else if(enabled&&act)truffle.play(act);
+ }
  $('land').dataset.skin=skin;
  for(const side of ['leftEye','rightEye'])$(side).setAttribute('href','#'+eyeId(skin,side==='rightEye'));
  const colors=coats[skin];
@@ -632,6 +649,7 @@ function icon(id){
   const dark=['onyx','siam','cosmos'].includes(id);
   const muzzle=['onyx','tabby'].includes(id)?fur:id==='siam'?'#795345':'#fff5df';
   const markings={
+   truffle:'<path d="M13 49Q34 61 46 32Q50 19 54 32Q66 61 87 49Q82 76 50 77Q18 76 13 49" fill="#fff5df" stroke="none"/><path d="M24 34L33 30M76 34L67 30" stroke="#efbe93" stroke-width="4"/>',
    lyolik:'<path d="M35 19L41 33L40 18M46 16L50 36L54 16M61 18L59 33L66 19M14 35L28 42L12 41M86 35L72 42L88 41M12 47L26 53L12 52M88 47L74 53L88 52" fill="#8c4526" stroke="none"/><path d="M14 55Q38 63 50 50Q62 63 86 55Q73 82 50 77Q23 76 14 55" fill="#fffaf1" stroke="none"/>',
    onyx:'<path d="M43 16Q34 21 40 32Q39 21 43 16M52 16Q44 18 49 34Q49 22 52 16M66 21Q57 19 56 33Z" fill="#fff0bd" stroke="none"/>',
    tiger:'<path d="M15 32L28 40L13 38M85 32L72 40L87 38M13 46L24 51L14 52M87 46L76 51L86 52" fill="#37232d" stroke="none"/>',
@@ -675,7 +693,8 @@ function showSection(key,keepPosition=false){
  for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',String(btn.dataset.key===key));
  $('shelf').replaceChildren();
  const gift=(s.giftUnlocked||(s.pairUnlocked&&key!=='suit'))&&giftSet[key];
- const items=gift?[gift,...catalog[key]]:catalog[key];
+ const items=gift?[gift,...catalog[key]]:[...catalog[key]];
+ if(testing&&key==='skin')items.unshift(truffleSkin);
  for(const item of items){
   const [id,cost]=item, b=document.createElement('button'),active=id===s.wearing[key];
   b.dataset.id=id;
@@ -728,6 +747,7 @@ $('purchase').onclick=()=>{
   if(balance()<cost)return;
   s.purchases[id]=cost;
  }
+ if(category==='skin'&&id==='truffle')previousSkin=previous;
  s.wearing[category]=id;
  if(!save()){
   s.wearing[category]=previous;
@@ -748,8 +768,19 @@ const demos={
  win:['Success','Радость','Victoria'],dead:['Death','Гибель','Muerte'],
  buy:['Purchase sound','Звук покупки','Sonido de compra'],ring:['End sound','Звук конца','Sonido final']
 };
+let previousSkin='ginger';
+$('tryTruffle').onclick=()=>{
+ if(!testing)return;
+ if(s.wearing.skin==='truffle')s.wearing.skin=previousSkin;
+ else{previousSkin=s.wearing.skin;s.wearing.skin='truffle'}
+ dress(s.wearing);
+ showTests();
+};
 function showTests(){
  if(!testing)return;
+ const selected=s.wearing.skin==='truffle';
+ $('tryTruffle').setAttribute('aria-pressed',String(selected));
+ $('tryTruffle').textContent=(selected?'✓ ':'')+itemName(truffleSkin)+' · '+t(selected?'switchBack':'trySkin');
  $('demos').replaceChildren();
  for(const [id,names] of Object.entries(demos)){
   const b=document.createElement('button');
@@ -778,6 +809,8 @@ function demo(id){
  if(id==='win'){s.end=Date.now();return win()}
  if(id==='run')return start();
  if(actions.includes(id)||id==='rest'){
+  // Restart eye and mouth keyframes even when testing two actions back to back.
+  if(s.wearing.skin==='truffle')$('pet').getBoundingClientRect();
   s.playful=true;
   s.mode='run';
   if(id==='rest'){

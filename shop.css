@@ -7,7 +7,7 @@ body{background:var(--paper)}
 #tail path:nth-child(3){stroke:var(--stripe)}
 #ear path:first-child,#bodycat [fill="#ffab49"]{fill:var(--coat)}
 #pet [fill="#d85d21"],#pet [fill="#da6924"],#pet [fill="#d96927"]{fill:var(--stripe)}
-#ear path:first-child,#bodycat>path:first-child,#tail path:first-child,#head [stroke="#753d28"],#head [stroke="#76412d"],#bodycat [stroke="#803e25"]{stroke:var(--outline)}
+#ear path:first-child,#bodycat>path:first-of-type,#tail path:first-child,#head [stroke="#753d28"],#head [stroke="#76412d"],#bodycat [stroke="#803e25"]{stroke:var(--outline)}
 header{gap:8px;width:min(91%,520px);color:var(--top);z-index:2}
 header .circle,#wallet{background:var(--float);box-shadow:0 2px 5px #203d4c10;color:var(--ink)}
 #exitShop,#shopTitle,#lighting,#sol,.night #luna,.shopping #settings,.shopping #stats,.shopping .brand,.shopping .controls{display:none}
@@ -476,3 +476,36 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 #demos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
 #demos button{background:var(--faint);color:var(--ink);border-radius:14px;padding:9px 4px;font-size:15px;font-weight:800;min-height:44px}
 #demos button:active{background:var(--selected)}
+
+/* Truffle lives only in the admin playground. */
+#tryTruffle{display:block;width:100%;margin-top:14px;min-height:46px;border:2px dashed var(--active);color:var(--active);background:var(--selected);border-radius:15px;font-size:16px;font-weight:900}
+#tryTruffle[aria-pressed=true]{border-style:solid}
+.trOnly,#trWash{display:none}
+#land[data-skin=truffle] .trOnly{display:inline}
+#land[data-skin=truffle] :is(#tail,#washingPaw,#ears,#frontLegs,#head>path,#bodycat>path,#bodycat>use){display:none}
+#land[data-skin=truffle] #headPose{transform-origin:0 0}
+#land[data-skin=truffle] #foot{stroke:#4b2b30;fill:#fff9ef}
+#land[data-skin=truffle] #face [fill="#743628"]{fill:#d37e75;stroke:#603335;stroke-width:2.5}
+#land[data-skin=truffle] #face [fill="#ff8065"]{opacity:.55}
+#land[data-skin=truffle] #closedeyes{stroke:#341e29;stroke-width:6}
+#land[data-skin=truffle] #trTail{transform-origin:281px 370px;animation:plumeSway 4s ease-in-out infinite alternate}
+@keyframes plumeSway{from{transform:rotate(-4deg)}to{transform:rotate(7deg)}}
+[data-mode=idle]:not(.shopping):not(.dressed) #land[data-skin=truffle] #trForelegs,
+[data-mode=dead] #land[data-skin=truffle] #trTail{display:none}
+#land[data-skin=truffle] #pet[data-act] :is(#head,#bodycat){animation:none;transform:none}
+#land[data-skin=truffle] #pet[data-act] #trTail{animation:none;transform-origin:0 0}
+#trShoulder{display:none}
+#land[data-skin=truffle] #pet[data-act=wash] #trShoulder{display:inline}
+#land[data-skin=truffle] #pet[data-act=wash] #trRight{display:none}
+#land[data-skin=truffle] #pet[data-act=wash] #trWash{display:inline}
+#land[data-skin=truffle] #pet[data-act=wash] #tongue{animation:none;transform-origin:210px 273px;opacity:1}
+#land[data-skin=truffle] #pet:is([data-act=nap],[data-act=relax],[data-act=wake]) #closedeyes path{transform:translate(0,411px) scaleY(-.64)}
+#land[data-skin=truffle] #pet:is([data-act=nap],[data-act=relax],[data-act=wake]) #closedeyes{stroke-width:8}
+@media(prefers-reduced-motion:reduce){#land[data-skin=truffle] #trTail{animation:none}}
+#land[data-skin=truffle] #pet[data-act=wake]{--span:11.4s}
+#land[data-skin=truffle] #pet[data-act=wake] :is(#openeyes,#closedeyes){animation-delay:-9.1s}
+[data-mode=dead] #land[data-skin=truffle] #headPose{transform:translate(222px,270px) scale(.86) translate(-210px,-250px)}
+@media(prefers-reduced-motion:no-preference){
+ [data-mode=dead].fall #land[data-skin=truffle] #headPose{animation:settleHead 2.15s both}
+}
+@keyframes settleHead{0%,54%{transform:translate(199px,230px) scale(.86) translate(-210px,-250px)}}

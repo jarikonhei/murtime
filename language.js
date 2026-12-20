@@ -1,6 +1,8 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ trySkin:['Try new skin','Примерить новый скин','Probar aspecto'],
+ switchBack:['Previous skin','Вернуть прежний скин','Volver al anterior'],
  adminButton:['Admin ▾','Админ ▾','Admin ▾'],
  admin:['Test mode','Режим админа','Modo de prueba'],
  sandboxNote:['All items are unlocked. Tests do not affect your progress. Reloading exits test mode.','Все предметы открыты. Тесты не влияют на прогресс. Перезагрузка завершит режим админа.','Todo está desbloqueado. Las pruebas no afectan a tu progreso. Recarga para salir.'],

@@ -122,6 +122,15 @@
  <circle cx="-4.8" cy="-8" r="4.4" fill="#fffefb"/><circle cx="6" cy="3" r="2.2" fill="#fff8db"/>
 </g>
 
+<g id="trEar">
+ <path d="M131 227C120 203 115 149 126 140C139 133 178 160 191 190" fill="#784539"/>
+ <path d="M138 211Q128 179 133 157Q153 164 174 192" fill="#f59a8e" stroke="#5d3333" stroke-width="3.7"/>
+ <path d="M136 213L131 189L143 197L143 185L155 199" fill="#ffe3c8" stroke="none"/>
+</g>
+<g id="trFoot">
+ <path d="M-19 0Q-17-13-3-13Q16-15 19 0Q21 12 8 12H-8Q-22 12-19 0Z" fill="#fffaf0"/>
+ <path d="M-8 10L-7 5M2 10V5" stroke="#c89983" stroke-width="2.5"/>
+</g>
 <g id="foot" stroke="#773f2a" stroke-width="4" fill="#fff4db"><path d="M-21 2C-20-21 16-24 20 0Q23 14 2 13Q-24 15-21 2Z"/><path d="M-9 11L-9 6M1 12V6" stroke="#bd8052" stroke-width="2.5"/></g>
 <path id="heart" d="M0 10C-30-9-9-22 0-12C11-22 28-8 0 10" fill="#f57464" stroke="#b34c41" stroke-width="2.6"/>
 <path id="glint" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13" fill="#fffbd6" stroke="#eeb344" stroke-width="1.7"/>
@@ -135,6 +144,23 @@
 <path d="M322 281Q318 280 309 281" stroke="#fff2d4" stroke-width="25"/>
 </g>
 <g id="bodycat">
+<g id="trBody" class="trOnly" stroke="#4b2b30" stroke-width="4.4">
+ <path id="trBack" fill="url(#fur)" d="M159 249C158 282 126 325 140 368C149 395 201 387 246 387C292 389 314 374 310 336C306 306 282 294 267 288C247 281 248 261 242 249Z"/>
+ <path id="trBib" fill="url(#chest)" stroke="none" d="M158 266Q140 302 145 317L152 312Q148 362 177 369L214 370Q249 345 253 315L260 320Q257 280 234 257Z"/>
+ <path id="trThigh" d="M290 369C267 390 229 383 239 345Q245 323 266 322" fill="#b87f63"/>
+ <g id="trHind"><path d="M237 369Q257 359 272 372Q277 387 260 389H225Q212 375 237 369Z" fill="#fff4df"/></g>
+ <path id="trShoulder" fill="#f7e3cb"/>
+ <g id="trForelegs">
+  <g id="trLeft">
+   <path d="M153 323Q149 350 158 380H187L191 338" fill="#fff5e2"/>
+   <use href="#trFoot" x="172" y="383"/>
+  </g>
+  <g id="trRight">
+   <path d="M244 321Q247 343 231 380H202L205 341" fill="#fff5e2"/>
+   <use href="#trFoot" x="216" y="383"/>
+  </g>
+ </g>
+</g>
 <path d="M164 282Q149 311 148 327C123 342 129 374 146 382Q202 395 273 382C303 370 287 331 272 326Q270 299 253 281Z" fill="url(#fur)" stroke="#733a26" stroke-width="5"/>
 <path d="M151 333C156 332 167 341 163 344Q160 347 143 338M138 349Q162 352 155 358Q150 361 137 356M269 333Q252 344 259 346L278 339M283 350Q260 351 265 358Q268 360 283 357" fill="#d85d21"/>
 <path d="M180 302Q161 347 187 380L234 381Q257 335 238 300" fill="url(#chest)"/>
@@ -153,10 +179,18 @@
 <g id="leftpaw"><use href="#foot" transform="translate(184 381)"/></g>
 <g id="rightpaw"><use href="#foot" transform="translate(236 381) scale(-1 1)"/></g>
 </g>
-<g id="collar"><path d="M160 297Q210 326 260 297L248 327Q224 342 210 344Q190 340 171 328Z" fill="#388977" stroke="#6a3a27" stroke-width="4"/>
-<circle cx="210" cy="338" r="10" fill="#ffcc42" stroke="#773e25" stroke-width="3.3"/><path d="M207 334L205 337" stroke="#fff6af" stroke-width="3"/><path d="M210 348V343" stroke="#733f27" stroke-width="3"/></g><use id="wornSuit"/>
+<g id="trGear"><g id="collar"><path d="M160 297Q210 326 260 297L248 327Q224 342 210 344Q190 340 171 328Z" fill="#388977" stroke="#6a3a27" stroke-width="4"/>
+<circle cx="210" cy="338" r="10" fill="#ffcc42" stroke="#773e25" stroke-width="3.3"/><path d="M207 334L205 337" stroke="#fff6af" stroke-width="3"/><path d="M210 348V343" stroke="#733f27" stroke-width="3"/></g><use id="wornSuit"/></g>
 </g>
+<g id="headPose">
 <g id="head">
+<g class="trOnly" stroke="#4b2b30" stroke-width="5">
+ <use href="#trEar"/><use href="#trEar" transform="translate(420 0) scale(-1 1)"/>
+ <path d="M132 216C150 180 188 176 201 177L194 169Q209 169 217 177L220 168Q230 172 232 180Q272 185 288 215Q303 235 302 251L311 247Q310 260 303 267L315 268Q305 284 292 287L299 291Q271 314 210 314Q150 314 121 291L128 287Q114 284 105 268L117 267Q110 260 109 247L118 251Q117 235 132 216Z" fill="url(#fur)"/>
+ <path fill="#fff5e2" stroke="none" d="M120 270C167 295 191 257 203 222Q210 199 217 222C229 257 253 295 300 270Q290 283 282 285L291 291Q263 312 210 312Q157 312 129 291L138 285Q130 283 120 270"/>
+ <path d="M149 221Q159 212 169 217M271 221Q261 212 251 217" stroke="#f4c496" stroke-width="7"/>
+ <path d="M144 270L99 264M142 279L104 289M276 270L321 264M278 279L316 289" stroke="#573339" stroke-width="3.2"/>
+</g>
 <g id="ears"><g id="earL"><use href="#ear"/><use class="onyxDetail" href="#pointedEar"/></g><g id="earR"><use href="#ear" transform="translate(420 0) scale(-1 1)"/><use class="onyxDetail" href="#pointedEar" transform="translate(420 0) scale(-1 1)"/></g></g>
 <path d="M136 214C151 188 181 178 210 179C247 178 273 191 284 214Q295 226 297 241C318 285 279 320 210 319C142 320 100 289 123 240Q126 224 136 214" fill="url(#fur)"/>
 <path d="M208 181Q219 179 215 192Q211 218 205 206Q200 194 202 181M182 185Q193 181 193 201Q195 216 186 207L176 187M238 185Q227 181 227 201Q225 216 234 207L244 187" fill="#da6924"/>
@@ -218,6 +252,20 @@
 <circle id="nose" cx="210" cy="262" r="23" fill="transparent"/>
 </g>
 <path d="M132 268L105 262M133 279L106 285M288 268L315 262M287 279L314 285" stroke="#76412d" stroke-width="3.2"/><use id="wornHat"/>
+</g>
+</g>
+<g class="trOnly" stroke="#4b2b30" stroke-width="4.3">
+ <g id="trWash">
+  <path id="trArm" fill="#fff5e2"/>
+  <g id="trWrist">
+   <path d="M-16 6C-24-3-18-21-7-20Q0-25 6-20C19-21 23-3 16 6" fill="#fff9ef"/>
+   <path d="M-7-20L-6-14M6-20L6-14" stroke="#cf9f8d" stroke-width="2.7"/>
+  </g>
+ </g>
+ <g id="trTail">
+  <path id="trPlume" fill="url(#fur)"/>
+  <path id="trTip" fill="#fff2d9" stroke="none" d="M0-16A16 16 0 0 1 0 16L-12 16L-5 9L-15 3L-6-3L-14-11L-10-16Z"/>
+ </g>
 </g>
 <g id="washingPaw">
  <path d="M255 354Q256 374 239 373Q216 367 217 324L243 321Q237 338 255 354Z" fill="url(#fur)" stroke="var(--outline)" stroke-width="4"/>
@@ -318,6 +366,7 @@
 </div>
 <div id="admin" hidden>
 <small data-text="sandboxNote"></small>
+<button id="tryTruffle"></button>
 <div id="demos"></div>
 <button class="primary" id="leaveAdmin" data-text="leaveAdmin"></button>
 </div>
@@ -373,5 +422,6 @@
 </div>
 <script src="language.js"></script>
 <script src="catalog.js"></script>
+<script src="truffle.js"></script>
 <script src="app.js"></script>
 </body></html>
