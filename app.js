@@ -184,17 +184,17 @@ $('redeem').onsubmit=async e=>{
  if(!save()){s=previous;return promoMessage(t('saveError'),true)}
  showBalance();
  $('promo').value='';
- promoMessage(coins?t('bonusCoins')+' · '+balance():t('bonusShield')+' · '+s.shields);
+ promoMessage(coins?t('bonusCoins')+' · '+balance():t('bonusShield')+' · '+progress().shields);
 };
 $('wearGift').onclick=()=>{
  if(!giftPreview||!(s[giftPreview]||s.giftUnlocked))return;
- const previous=s.wearing;
- s.wearing={...previous};
+ const previous=s;
+ s={...s,wearing:{...progress().wearing},wearingAt:Date.now()};
  for(const [key,item] of Object.entries(giftSet)){
   if(key==='suit'&&giftPreview==='pairUnlocked')continue;
   s.wearing[key]=item[0];
  }
- if(!save()){s.wearing=previous;promoMessage(t('saveError'),true);return}
+ if(!save()){s=previous;promoMessage(t('saveError'),true);return}
  closeSheet();update();greet();
 };
 const presets=Array.from($('choices').children);
@@ -207,6 +207,7 @@ function save(){
  if(testing){screen();return true}
  let ok=true;
  try{localStorage.setItem('mur',JSON.stringify(s.mode==='win'?{...s,mode:'idle',gained:0}:s))}catch(e){ok=false}
+ if(ok&&syncHistory)queueMicrotask(syncHistory);
  screen();return ok;
 }
 // Keep the local ledger intact for offline use and shop accounting.
@@ -214,12 +215,49 @@ let otherDevices=[],syncHistory=null,cloudAction=null,cloudStatus='syncing',acco
 function studyHistory(){
  return testing||!otherDevices.length?s.history:studyCloud.merge(s.history,otherDevices);
 }
+// Each device contributes only its own purchases, rewards and service charges.
+// The starter shield is shared. A negative contribution spends a remote shield.
+function exportDays(){
+ const {bonusCoins,spent,purchases,wearing,wearingAt=0,shields,deaths,resetAt=0,giftUnlocked,pairUnlocked}=s;
+ return {...studyCloud.encode(s.history),_progress:{bonusCoins,spent,purchases,wearing,wearingAt,shields,deaths,resetAt,giftUnlocked,pairUnlocked}};
+}
+function progress(){
+ if(testing)return s;
+ const rows=[s,...otherDevices.map(d=>d?._progress).filter(Boolean)];
+ const total={bonusCoins:0,spent:0,shields:1,deaths:0,purchases:{},wearing:defaults().wearing};
+ const number=n=>Number.isSafeInteger(n)?n:0;
+ total.resetAt=Math.max(...rows.map(r=>number(r.resetAt)));
+ let latest=-1;
+ for(const r of rows){
+  total.bonusCoins+=number(r.bonusCoins);
+  total.spent+=number(r.spent);
+  total.shields+=number(r.shields)-1;
+  if(number(r.resetAt)===total.resetAt)total.deaths+=number(r.deaths);
+  total.giftUnlocked ||= r.giftUnlocked===true;
+  total.pairUnlocked ||= r.pairUnlocked===true;
+  for(const [id,cost] of Object.entries(r.purchases||{})){
+   if(Number.isSafeInteger(cost)&&cost>=0)total.purchases[id]=Math.max(total.purchases[id]||0,cost);
+  }
+  const rank=number(r.wearingAt)||Number(Object.keys(catalog).some(k=>r.wearing?.[k]!==catalog[k][0][0]));
+  const tieKey=outfit=>Object.keys(catalog).map(k=>outfit[k]).join('/');
+  if(r.wearing&&(rank>latest||(rank===latest&&tieKey(r.wearing)>tieKey(total.wearing)))){latest=rank;total.wearing={...r.wearing}}
+ }
+ total.shields=Math.max(0,total.shields);
+ for(const [k,items] of Object.entries(catalog)){
+  const id=total.wearing[k];
+  const gift=giftSet[k]&&giftSet[k][0]===id&&(total.giftUnlocked||(total.pairUnlocked&&k!=='suit'));
+  if(!gift&&!items.some(([name,cost])=>name===id&&(!cost||Object.hasOwn(total.purchases,id))))total.wearing[k]=items[0][0];
+ }
+ return total;
+}
 function renderAccount(){
  $('account').hidden=!firebaseConfig||testing;
  const run=s.mode==='run';
  $('googleButton').disabled=run||!cloudAction;
  $('googleButton').textContent=t(accountEmail?'googleLogout':'googleLogin');
- $('accountStatus').textContent=[accountEmail,t(cloudStatus),run?t('finishFirst'):''].filter(Boolean).join(' · ');
+ $('syncNow').hidden=!accountEmail||testing||cloudStatus==='wrongProfile';
+ const info=cloudStatus==='synced'?[t('devices')+' '+(otherDevices.length+1),duration(minutesEarned()),t('sessions')+' '+Object.values(studyHistory()).reduce((n,row)=>n+row[1],0)]:[];
+ $('accountStatus').textContent=[accountEmail,t(cloudStatus),...info,run?t('finishFirst'):''].filter(Boolean).join(' · ');
  $('clearProgress').disabled=run||!!accountEmail;
  $('finishFirst').hidden=!run&&!accountEmail;
  $('finishFirst').textContent=t(run?'finishFirst':'logoutFirst');
@@ -230,16 +268,28 @@ async function connectAccount(){
   source(uid,explicit){
    if(testing)return null;
    if(s.cloudSource)return s.cloudSource.uid===uid?s.cloudSource.id:null;
-   if(!explicit)return null;
+   if(!explicit)return '';
    s.cloudSource={uid,id:crypto.randomUUID()};
    if(!save()){delete s.cloudSource;return null}
    return s.cloudSource.id;
   },
-  local:uid=>testing||s.cloudSource?.uid!==uid?null:s.history,
+  local:uid=>testing||s.cloudSource?.uid!==uid?null:exportDays(),
+  restore(days){
+   if(testing||!days)return;
+   let changed=false;
+   for(const [day,row] of Object.entries(studyCloud.merge({},[days]))){
+    if(row[1]>(s.history[day]?.[1]||0)){s.history[day]=row;changed=true}
+   }
+   if(changed){save();summary();showBalance()}
+  },
   listen(push){syncHistory=push;return ()=>{syncHistory=null}},
   replace(days){
    otherDevices=days;
-   summary();
+   if(testing)return;
+   summary();showBalance();showStatus();
+   if(shopping)showSection(category,true);
+   else dress(progress().wearing);
+   if(currentSheet==='reset'||currentSheet==='shields')renderService(currentSheet);
    if(currentSheet==='report')stats();
   },
   state(status,email=''){cloudStatus=status;accountEmail=email;renderAccount()}
@@ -249,6 +299,10 @@ async function connectAccount(){
   renderAccount();
  }catch{client.state('syncError')}
 }
+$('syncNow').onclick=()=>{if(!testing)cloudAction?.retry()};
+window.addEventListener('online',()=>{
+ if(!testing&&s.cloudSource&&accountEmail&&cloudStatus==='syncError')cloudAction?.retry();
+});
 $('googleButton').onclick=async()=>{
  if(testing||s.mode==='run'||!cloudAction)return;
  $('googleButton').disabled=true;
@@ -540,14 +594,14 @@ function showTime(sec){
 }
 let greetingTimer;
 function greet(){
- if(s.mode!=='idle'||s.wearing.skin!=='lyolik')return;
+ if(s.mode!=='idle'||progress().wearing.skin!=='lyolik')return;
  clearTimeout(greetingTimer);
  $('status').textContent=t('proud');
  greetingTimer=setTimeout(showStatus,4500);
 }
 function showStatus(){
  clearTimeout(greetingTimer);
- $('status').textContent=t(s.mode==='win'&&s.wearing.skin==='lyolik'?'proud':s.mode);
+ $('status').textContent=t(s.mode==='win'&&progress().wearing.skin==='lyolik'?'proud':s.mode);
  if(s.mode==='run'&&left()>0){
   const {index,count,rest}=phaseAt(left());
   if(count)$('status').textContent=t(rest?'rest':'run')+' · '+(index+1)+' / '+(rest?count:count+1);
@@ -569,7 +623,7 @@ function update(){
  $('kitten').setAttribute('tabindex',s.mode==='dead'?'-1':'0');
  renderAccount();
  showStatus();showBalance();
- if(!shopping)dress(s.wearing);
+ if(!shopping)dress(progress().wearing);
  $('go').querySelector('span').textContent=t(run?'end':s.mode==='idle'?'start':'restart');
  $('minus').disabled=s.minutes<=1||run;$('plus').disabled=s.minutes>=99||run;
  presets.forEach(b=>{
@@ -591,7 +645,10 @@ function start(){
 }
 function lose(){
  if(shopping)exitShop();
- s.mode='dead';s.interrupted=false;s.deaths++;closeSheet();save();
+ s.mode='dead';s.interrupted=false;
+ const p=progress();
+ if(p.resetAt>(s.resetAt||0)){s.deaths=0;s.resetAt=p.resetAt}
+ s.deaths++;closeSheet();save();
  document.body.classList.add('fall');update();
 }
 function win(){
@@ -604,7 +661,7 @@ function win(){
  if(currentSheet==='report')stats();
  if(s.sound&&left()>-5000)ring();
  save();update();
- if(!testing)syncHistory?.();
+
 }
 function tick(){
  if(s.mode!=='run'||document.hidden)return;
@@ -614,7 +671,7 @@ function tick(){
  }
  if(s.interrupted){
   stopAct();
-  if(!s.shields){lose();return}
+  if(!progress().shields){lose();return}
   if(shopping)exitShop();
   if(currentSheet!=='stop'||!$('stay').hidden)openSheet('stop');
   return;
@@ -649,7 +706,7 @@ $('go').onclick=()=>{if(s.mode==='run'){tick();if(s.mode==='run')openSheet('stop
 $('confirm').onclick=()=>{tick();if(s.mode==='run')lose()};
 $('useShield').onclick=()=>{
  tick();
- if(s.mode!=='run'||!s.shields)return;
+ if(s.mode!=='run'||!progress().shields)return;
  const previous=s;
  s={...s,shields:s.shields-1,mode:'idle',interrupted:false};
  if(!save()){s=previous;screen();$('paymentError').hidden=false;return}
@@ -658,10 +715,10 @@ $('useShield').onclick=()=>{
 const servicePrice=20;
 function renderService(id){
  const reset=id==='reset',button=$(reset?'resetPay':'shieldPay');
- $('stockCount').textContent=s.shields;
- $('resetCount').textContent=s.deaths;
+ $('stockCount').textContent=progress().shields;
+ $('resetCount').textContent=progress().deaths;
  const short=servicePrice-balance();
- button.disabled=(reset&&s.deaths===0)||short>0;
+ button.disabled=(reset&&progress().deaths===0)||short>0;
  button.innerHTML=t(reset?'resetAction':'buyOne')+' '+coinIcon+servicePrice;
  $('funds').textContent=t('walletLabel')+' · '+balance();
  if(short>0)$('funds').textContent+=' · '+t('need')+' '+short;
@@ -669,10 +726,10 @@ function renderService(id){
 function pay(id){
  if(currentSheet!==id||balance()<servicePrice)return;
  const reset=id==='reset';
- if(reset&&!s.deaths)return;
+ if(reset&&!progress().deaths)return;
  const previous=s;
  s={...s,spent:s.spent+servicePrice};
- if(reset)s.deaths=0;
+ if(reset){s.deaths=0;s.resetAt=Math.max(Date.now(),(progress().resetAt||0)+1)}
  else s.shields++;
  if(!save()){s=previous;$('paymentError').hidden=false;return}
  closeSheet();showBalance();
@@ -702,10 +759,10 @@ function openSheet(id){
  if(!$('funds').hidden)renderService(id);
  if(id==='stop'){
   $('stay').hidden=forced;
-  $('useShield').hidden=s.shields<1;
-  $('remaining').textContent='× '+s.shields;
-  $('warning').textContent=t(s.shields?'shieldWarning':'warning');
-  $('confirm').textContent=t(s.shields?'noShield':'confirm');
+  $('useShield').hidden=progress().shields<1;
+  $('remaining').textContent='× '+progress().shields;
+  $('warning').textContent=t(progress().shields?'shieldWarning':'warning');
+  $('confirm').textContent=t(progress().shields?'noShield':'confirm');
  }
  ['options','report','stop','reset','shields','wipe','plan','admin','streak'].forEach(item=>$(item).hidden=item!==id);
  $('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0;document.querySelector('main').setAttribute('inert','');$(forced?'useShield':'close').focus();
@@ -756,18 +813,21 @@ window.addEventListener('storage',e=>{
 });
 document.addEventListener('pointerdown',()=>{if(s.mode==='run')audioReady()});
 // Only completed study minutes count toward the next earned coin.
-const minutesEarned=()=>Object.values(s.history).reduce((sum,row)=>sum+row[0],0);
-const balance=()=>Math.floor(minutesEarned()/30)+s.bonusCoins-s.spent-Object.values(s.purchases).reduce((sum,n)=>sum+n,0);
+const minutesEarned=()=>Object.values(studyHistory()).reduce((sum,row)=>sum+row[0],0);
+const balance=()=>{
+ const p=progress();
+ return Math.max(0,Math.floor(minutesEarned()/30)+p.bonusCoins-p.spent-Object.values(p.purchases).reduce((sum,n)=>sum+n,0));
+};
 const coinIcon='<svg aria-hidden="true" class="money"><use href="#coin"/></svg>';
-const owned=item=>testing||item[1]===0 || Object.prototype.hasOwnProperty.call(s.purchases,item[0]);
+const owned=item=>testing||item[1]===0 || Object.prototype.hasOwnProperty.call(progress().purchases,item[0]);
 const itemName=item=>item[2+languages.indexOf(s.lang)];
 let greetOnExit=false,shopping=false,category='skin',selection=null,previewNight=null;
 function showBalance(){
  const amount=balance();
  $('balance').textContent=amount;
- $('deaths').textContent=s.deaths;
- $('stock').textContent=s.shields;
- $('shieldButton').setAttribute('aria-label',t('shields')+' · '+s.shields);
+ $('deaths').textContent=progress().deaths;
+ $('stock').textContent=progress().shields;
+ $('shieldButton').setAttribute('aria-label',t('shields')+' · '+progress().shields);
  $('wallet').setAttribute('aria-label',t('shop')+' · '+t('coin')+' '+amount);
  const rem=minutesEarned()%30;
  $('earned').style.width=100*rem/30+'%';
@@ -849,8 +909,8 @@ function choose(item){
  $('giftCaption').textContent=caption;
  $('giftCaption').hidden=!caption;
  $('earning').hidden=!!caption;
- dress({...s.wearing,[category]:item[0]});
- const active=item[0]===s.wearing[category], cost=item[1], short=cost-balance();
+ dress({...progress().wearing,[category]:item[0]});
+ const active=item[0]===progress().wearing[category], cost=item[1], short=cost-balance();
  for(const b of $('shelf').children)b.setAttribute('aria-pressed',String(b.dataset.id===item[0]));
  const action=$('purchase');
  action.disabled=active||(!owned(item)&&short>0);
@@ -865,10 +925,11 @@ function showSection(key,keepPosition=false){
  $('shelf').dataset.category=key;
  for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',String(btn.dataset.key===key));
  $('shelf').replaceChildren();
- const gift=(s.giftUnlocked||(s.pairUnlocked&&key!=='suit'))&&giftSet[key];
+ const profile=progress();
+ const gift=(profile.giftUnlocked||(profile.pairUnlocked&&key!=='suit'))&&giftSet[key];
  const items=gift?[gift,...catalog[key]]:catalog[key];
  for(const item of items){
-  const [id,cost]=item, b=document.createElement('button'),active=id===s.wearing[key];
+  const [id,cost]=item, b=document.createElement('button'),active=id===profile.wearing[key];
   b.dataset.id=id;
   if(item===gift)b.className='giftItem';
   const price=active?'<span class="check">✓</span>':item===gift?t('gift'):owned(item)?t('owned'):coinIcon+cost;
@@ -877,7 +938,7 @@ function showSection(key,keepPosition=false){
   b.onclick=()=>choose(item);
   $('shelf').appendChild(b);
  }
- choose(items.find(i=>i[0]===s.wearing[key]));
+ choose(items.find(i=>i[0]===profile.wearing[key])||items[0]);
  const shelf=$('shelf'),active=shelf.querySelector('[aria-pressed=true]');
  shelf.scrollTop=keepPosition?scroll:gift?0:Math.max(0,active.offsetTop+active.offsetHeight-shelf.clientHeight);
 
@@ -902,7 +963,7 @@ function exitShop(){
  document.body.classList.remove('shopping');
  $('store').hidden=true;
  $('wallet').disabled=false;
- dress(s.wearing);syncTime();showStatus();
+ dress(progress().wearing);syncTime();showStatus();
  if(greetOnExit)greet();
  greetOnExit=false;
  $('wallet').focus({preventScroll:true});
@@ -913,17 +974,16 @@ $('lighting').onclick=()=>{previewNight=!document.body.classList.contains('night
 $('purchase').onclick=()=>{
  if(!shopping||!selection)return;
  const [id,cost]=selection;
- if(s.wearing[category]===id)return;
- const previous=s.wearing[category],buying=!owned(selection);
+ if(progress().wearing[category]===id)return;
+ const previous=s,buying=!owned(selection);
  if(buying){
   if(balance()<cost)return;
-  s.purchases[id]=cost;
+  s={...s,purchases:{...s.purchases,[id]:cost}};
  }
- if(category==='skin'&&id==='truffle')previousSkin=previous;
- s.wearing[category]=id;
+ if(category==='skin'&&id==='truffle')previousSkin=progress().wearing.skin;
+ s={...s,wearing:{...progress().wearing,[category]:id},wearingAt:Date.now()};
  if(!save()){
-  s.wearing[category]=previous;
-  if(buying)delete s.purchases[id];
+  s=previous;
   $('purchase').textContent=t('error');return;
  }
  if(buying)effect('buy');
@@ -946,7 +1006,7 @@ $('tryTruffle').onclick=()=>{
  if(!testing)return;
  if(s.wearing.skin==='truffle')s.wearing.skin=previousSkin;
  else{previousSkin=s.wearing.skin;s.wearing.skin='truffle'}
- dress(s.wearing);
+ dress(progress().wearing);
  showTests();
 };
 function showTests(){

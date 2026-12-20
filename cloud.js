@@ -20,21 +20,22 @@ const studyCloud=(()=>{
   const base='https://www.gstatic.com/firebasejs/11.10.0/';
   const [core,authApi,dbApi]=await Promise.all(['app','auth','firestore'].map(name=>import(base+'firebase-'+name+'.js')));
   const app=core.initializeApp(config);
-  const auth=authApi.getAuth(app),db=dbApi.getFirestore(app);
+  // Avoid buffered streaming responses on WebKit and mobile networks.
+  const auth=authApi.getAuth(app),db=dbApi.initializeFirestore(app,{experimentalForceLongPolling:true});
   let stop,unsubscribe,generation=0;
-  function detach(){
+  function detach(clear){
    generation++;
    unsubscribe?.();unsubscribe=null;
    stop?.();stop=null;
-   client.replace([]);
+   if(clear)client.replace([]);
   }
   let explicit=false;
-  authApi.onAuthStateChanged(auth,async user=>{
-   detach();
+  async function attach(user,retry=false){
+   detach(!retry);
    if(!user){client.state('signedOut');return}
    const id=generation;
    const state=k=>{if(id===generation)client.state(k,user.email)};
-   const byUser=explicit;
+   const byUser=retry||explicit;
    explicit=false;
    state('syncing');
    // Refuse to upload into an open test database. Only probe a fixed dummy path.
@@ -52,36 +53,61 @@ const studyCloud=(()=>{
    }
    const source=client.source(user.uid,byUser);
    if(!source){
-    client.state('wrongProfile',user.email);
+    state(source===''?'confirmSync':'wrongProfile');
     return;
    }
    const devices=dbApi.collection(db,'users',user.uid,'devices');
    const doc=dbApi.doc(devices,source);
-   const fail=error=>state(error.code==='permission-denied'?'cloudBlocked':'syncError');
+   // Firestore can return maps in a different key order.
+   const fingerprint=data=>JSON.stringify(data,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
+    ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+   let ready=false,failed=false,lastSent='',confirmed='',others='';
+   const fail=error=>{
+    failed=true;
+    state(error.code==='permission-denied'?'cloudBlocked':'syncError');
+   };
    const push=()=>{
-    if(id!==generation)return;
-    const history=client.local(user.uid);
-    if(!history)return;
+    if(id!==generation||failed||!ready)return;
+    const days=client.local(user.uid);
+    if(!days)return;
+    const key=fingerprint(days);
+    if(key===lastSent)return;
+    lastSent=key;
     state('syncing');
-    dbApi.setDoc(doc,{days:encode(history)}).catch(fail);
+    dbApi.setDoc(doc,{days}).then(()=>{
+     if(id!==generation||failed||key!==lastSent)return;
+     confirmed=key;
+     state('synced');
+    },fail);
    };
    stop=client.listen(push);
-   push();
    unsubscribe=dbApi.onSnapshot(devices,{includeMetadataChanges:true},snapshot=>{
-    if(id!==generation)return;
-    if(!snapshot.metadata.fromCache){
-     client.replace(snapshot.docs.filter(d=>d.id!==source).map(d=>d.data().days));
-     state(snapshot.metadata.hasPendingWrites?'syncing':'synced');
-    }else state('syncing');
+    if(id!==generation||failed)return;
+    if(snapshot.metadata.fromCache||snapshot.metadata.hasPendingWrites){state('syncing');return}
+    const self=snapshot.docs.find(d=>d.id===source);
+    const remote=snapshot.docs.filter(d=>d.id!==source).map(d=>d.data().days);
+    const signature=JSON.stringify(remote);
+    if(signature!==others){others=signature;client.replace(remote)}
+    if(!ready){
+     const saved=self?.data().days;
+     client.restore(saved);
+     if(saved)lastSent=confirmed=fingerprint(saved);
+     ready=true;
+     push();
+    }
+    if(self&&confirmed&&confirmed===lastSent)state('synced');
    },fail);
-  });
-  return async ()=>{
+  }
+  authApi.onAuthStateChanged(auth,user=>attach(user));
+  const action=async ()=>{
    if(auth.currentUser)return authApi.signOut(auth);
    explicit=true;
    try{
     await authApi.signInWithPopup(auth,new authApi.GoogleAuthProvider());
    }catch(error){explicit=false;throw error}
   };
+  action.retry=()=>auth.currentUser&&attach(auth.currentUser,true);
+  return action;
  }
  return {connect,merge,encode};
 })();
