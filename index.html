@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b8e2ec">
+<title>Муртайм</title>
+<meta name="description" content="Таймер для учёбы с котиком Рыжиком и статистикой за неделю.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Муртайм">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="app.webmanifest" crossorigin="use-credentials">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="idle">
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="paw" viewBox="0 0 32 32"><g fill="currentColor" stroke="none"><ellipse cx="5.5" cy="13.6" rx="3.3" ry="4.7" transform="rotate(-24 5.5 13.6)"/><ellipse cx="12" cy="7.7" rx="3.4" ry="4.8" transform="rotate(-10 12 7.7)"/><ellipse cx="20.6" cy="7.7" rx="3.4" ry="4.8" transform="rotate(12 20.6 7.7)"/><ellipse cx="27" cy="13.6" rx="3.3" ry="4.7" transform="rotate(24 27 13.6)"/><path d="M6 24C6 20 10 18 12 15Q16 10 20 15C22 18 26 20 26 24C26 32 19 28 16 28S6 32 6 24"/></g></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" rx="1.6"/><rect x="10" y="4" width="4" height="17" rx="1.6"/><rect x="17" y="8" width="4" height="13" rx="1.6"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M9.5 3Q9.8 1.8 11 1.8H13Q14.3 1.8 14.5 3L15 4.6 17 5.8 18.7 5.4Q20 5 20.6 6.2L21.6 8Q22.2 9 21.4 10L20.2 11V13L21.4 14Q22.2 15 21.6 16L20.6 17.8Q20 19 18.7 18.6L17 18.2 15 19.4 14.5 21Q14.3 22.2 13 22.2H11Q9.8 22.2 9.5 21L9 19.4 7 18.2 5.3 18.6Q4 19 3.4 17.8L2.4 16Q1.8 15 2.6 14L3.8 13V11L2.6 10Q1.8 9 2.4 8L3.4 6.2Q4 5 5.3 5.4L7 5.8 9 4.6Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.8V12L15.6 14.2"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 5Q6 2 9 3.6L21 10.4Q23 12 21 13.6L9 20.4Q6 22 6 19Z" fill="currentColor" stroke="none"/></symbol>
+</defs></svg>
+<main>
+<div id="scene" aria-hidden="true">
+<svg id="land" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" stroke="none" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a6dcf0"/><stop offset=".68" stop-color="#d0ede8"/><stop offset="1" stop-color="#fff3c5"/></linearGradient>
+<linearGradient id="grass" x2="0" y2="1"><stop stop-color="#c6df82"/><stop offset="1" stop-color="#7cbb70"/></linearGradient>
+<linearGradient id="fur" x2=".25" y2="1"><stop stop-color="#ffbd58"/><stop offset=".65" stop-color="#ff9f3e"/><stop offset="1" stop-color="#f1802f"/></linearGradient>
+<linearGradient id="chest" x2=".2" y2="1"><stop stop-color="#ffdb9b"/><stop offset=".4" stop-color="#fff4d4"/><stop offset="1" stop-color="#fff8e3"/></linearGradient>
+<g id="cloud" fill="#fffdf0"><path d="M2 19Q-4 13 16 12C18 5 27 2 34 6C45-17 73-10 77 8C86 3 96 8 98 14Q127 16 110 20Q62 23 2 19"/></g>
+<g id="tree"><path d="M-5 0C-30-4-18-51-3-54C12-58 26-5 6 0" fill="#699e75"/><path d="M0 6L-1-27M0-14L8-22M0-7L-7-16" stroke="#4a8768" stroke-width="2.5"/></g>
+<g id="tuft" fill="#629e58"><path d="M0 0Q-12-14-3-9L2-3Q5-22 8-13L7-4Q20-13 11-2Q9 2 0 0"/></g>
+<g id="leaf" fill="currentColor"><path d="M0 0Q-21-17-5-40Q18-21 0 0"/></g>
+<g id="sprig"><path d="M1 0Q-1-27-14-54" stroke="currentColor" stroke-width="3"/><use href="#leaf" transform="translate(-9 -42) rotate(-17) scale(.67)"/><use href="#leaf" transform="translate(-6 -30) rotate(-60) scale(.75)"/><use href="#leaf" transform="translate(-5 -29) rotate(33) scale(.75)"/><use href="#leaf" transform="translate(-2 -9) rotate(-52) scale(.85)"/><use href="#leaf" transform="translate(-1 -13) rotate(51) scale(.9)"/></g>
+<g id="daisy"><g fill="#fffdee"><ellipse rx="5" ry="11"/><ellipse rx="5" ry="11" transform="rotate(60)"/><ellipse rx="5" ry="11" transform="rotate(-60)"/></g><circle r="4.6" fill="#ffbd3b"/></g>
+<g id="bush"><path d="M0 10C-4-14 4-24 19-19C18-41 48-45 57-24C65-31 78-28 79-16Q101-22 102 10Z" fill="currentColor"/></g>
+<pattern id="picnic" width="50" height="33" patternUnits="userSpaceOnUse" patternTransform="skewX(-12) rotate(-3)"><rect width="51" height="34" fill="#fff3d2"/><path d="M0 0H25V34H0ZM0 0" fill="#f38b65" opacity=".52"/><rect width="51" height="16.5" fill="#ee6951" opacity=".47"/></pattern>
+</defs>
+<svg width="100%" height="100%" viewBox="0 0 420 480" preserveAspectRatio="none">
+<rect width="420" height="308" fill="url(#sky)"/>
+<g transform="translate(104 129)"><circle r="55" fill="#fffbc7" opacity=".25"/><circle r="40" fill="#fffbd0" opacity=".55"/><circle r="31" fill="#fff3ab"/></g>
+<g id="clouds"><use href="#cloud" transform="translate(-25 148) scale(1.17)"/><use href="#cloud" transform="translate(295 112) scale(1.31)"/><use href="#cloud" transform="translate(226 85) scale(.53)" opacity=".82"/><use href="#cloud" transform="translate(108 188) scale(.64)"/></g>
+<path d="M160 112q5-5 10 2q2-8 10-7M189 130q5-5 9 1q3-7 9-6" stroke="#628f88" stroke-width="2.5"/>
+<path d="M0 225Q60 195 125 227Q168 223 211 231Q254 202 307 214C361 187 396 190 420 204V380H0Z" fill="#acd3b8"/>
+<path d="M0 234C83 255 197 282 294 239Q375 208 420 228V341H0Z" fill="#93c48d"/>
+<g transform="translate(325 228)"><use href="#tree" transform="translate(50 3) scale(.72)"/><use href="#tree" transform="translate(66 0) scale(.5)"/><path fill="#fff3c4" d="M0 1V-17L11-29L36-20V1"/><path fill="#b46548" d="M23-32H28V-24H23"/><path fill="#dd8153" d="M-5-16L8-30H29L40-16H18L8-26L0-16"/><rect x="6" y="-12" width="6" height="11" fill="#995c40"/><rect x="21" y="-11" width="7" height="7" fill="#649388"/></g>
+<path d="M0 222Q50 215 162 260L420 276V400H0Z" fill="#80b885"/>
+<use href="#tree" transform="translate(38 247) scale(1.05)"/><use href="#tree" transform="translate(65 250) scale(.7)"/>
+<path d="M0 286Q162 237 420 220V368H0Z" fill="#b3d67f"/>
+<path d="M340 227Q306 237 327 246Q393 269 285 284L307 271Q349 258 320 249Q297 238 340 227" fill="#f7e7ad"/>
+<path d="M0 261Q116 282 211 278T420 262V480H0Z" fill="url(#grass)"/>
+<use href="#bush" color="#6caa6b" transform="translate(363 275) scale(1.3 1.15)"/><use href="#bush" color="#55976a" transform="translate(-41 281) scale(1.4 1.15)"/>
+<use href="#bush" color="#88be62" transform="translate(17 286) scale(.83 .7)"/><use href="#bush" color="#92c760" transform="translate(317 286) scale(.8 .67)"/>
+<path d="M0 324Q94 273 247 307T420 290V357Q365 370 215 344T0 364" fill="#d4e988" opacity=".57"/>
+<g fill="#f9f5a1">
+<ellipse cx="96" cy="308" rx="36" ry="2.3"/><ellipse cx="55" cy="316" rx="12" ry="2"/><ellipse cx="345" cy="292" rx="32" ry="2"/><ellipse cx="370" cy="301" rx="9" ry="1.7"/><ellipse cx="307" cy="322" rx="20" ry="2.2"/></g>
+<use href="#tuft" transform="translate(32 307) scale(.66)"/><use href="#tuft" transform="translate(83 337) scale(.8)"/><use href="#tuft" transform="translate(353 331)"/><use href="#tuft" transform="translate(381 312) scale(.6)"/>
+<use href="#daisy" transform="translate(72 293) scale(.46)"/><use href="#daisy" transform="translate(53 296) scale(.32)"/><use href="#daisy" transform="translate(378 327) scale(.58)"/><use href="#daisy" transform="translate(390 335) scale(.34)"/>
+<path d="M-6 273Q13 224 1 185L-5 190V105Q25 150 72 161Q35 160 16 149Q30 219 21 240L46 267" fill="#986949"/>
+<path d="M-12 179Q7 161 13 145Q39 159 56 125Q96 129 88 97Q137 101 133 67Q166 78 181 47Q199 45 210 27Q238 30 251 18Q284 27 310 0H-12Z" fill="#80b95e" transform="translate(-65 -54)"/>
+<path d="M0 95Q28 101 26 61Q62 70 66 33Q110 39 132 0H0" fill="#acd572"/>
+<path d="M420 203Q404 199 408 172Q372 169 378 137Q345 142 342 115Q304 125 300 86Q278 92 267 65Q220 77 208 41Q188 41 169 0H430Z" fill="#83b961" transform="translate(65 -52)"/>
+<path d="M420 129Q396 129 396 101Q352 101 359 72Q322 81 318 42Q268 48 266 17Q226 22 216 0H420Z" fill="#aed471"/>
+<path d="M399 96q-10 13-15 11M27 107l-10 9" stroke="#578e50" stroke-width="4"/>
+<use href="#sprig" transform="translate(401 97) rotate(220) scale(.72)" color="#4e955b"/>
+<use href="#sprig" transform="translate(19 85) rotate(155) scale(.6)" color="#56995d"/>
+<use href="#leaf" transform="translate(48 117) rotate(195) scale(.43)" color="#88ba58"/>
+<use href="#leaf" transform="translate(357 147) rotate(222) scale(.42)" color="#82b65e"/>
+</svg>
+<svg width="100%" height="100%" viewBox="0 0 420 480" preserveAspectRatio="xMidYMax meet">
+<ellipse cx="211" cy="406" rx="204" ry="40" fill="#548343" opacity=".33"/>
+<path d="M65 353Q71 346 83 346L324 333Q336 332 342 341L425 427Q438 442 416 443L30 466Q1 468 10 449Z" fill="url(#picnic)" stroke="#df7953" stroke-width="3"/>
+<ellipse cx="212" cy="382" rx="125" ry="22" fill="#a45630" opacity=".24"/>
+<defs>
+<g id="ear">
+<path d="M137 227C130 207 129 161 138 150C146 142 179 165 192 188" fill="#ffac46" stroke="#763e29" stroke-width="4.7"/>
+<path d="M146 207Q141 186 146 166Q159 171 174 192" fill="#ff8a79" stroke="#bf5835" stroke-width="3"/>
+</g>
+<g id="eye">
+<ellipse rx="11.2" ry="14" fill="#472c27"/>
+<path d="M-8 5Q0 10 8 5Q0 19-8 5" fill="#865242"/>
+<circle cx="-3.8" cy="-5.6" r="4" fill="#fffdf5"/><circle cx="4" cy="2.5" r="1.9" fill="white"/>
+</g>
+<g id="foot" stroke="#773f2a" stroke-width="4" fill="#fff4db"><path d="M-21 2C-20-21 16-24 20 0Q23 14 2 13Q-24 15-21 2Z"/><path d="M-9 11L-9 6M1 12V6" stroke="#bd8052" stroke-width="2.5"/></g>
+<path id="heart" d="M0 10C-30-9-9-22 0-12C11-22 28-8 0 10" fill="#f57464" stroke="#b34c41" stroke-width="2.6"/>
+<path id="glint" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13" fill="#fffbd6" stroke="#eeb344" stroke-width="1.7"/>
+</defs>
+<g id="pet">
+<g id="tail">
+<path d="M252 361Q323 386 335 328Q348 272 309 281" stroke="#753e2a" stroke-width="34"/>
+<path d="M252 361Q323 386 335 328Q348 272 309 281" stroke="#ff9d37" stroke-width="26"/>
+<path d="M326 309L348 311M321 329L343 336M308 348L321 365M289 355L292 379" stroke="#da6525" stroke-width="8" stroke-linecap="butt"/>
+<path d="M322 281Q318 280 309 281" stroke="#fff2d4" stroke-width="25"/>
+</g>
+<g id="bodycat">
+<path d="M164 282Q149 311 148 327C123 342 129 374 146 382Q202 395 273 382C303 370 287 331 272 326Q270 299 253 281Z" fill="url(#fur)" stroke="#733a26" stroke-width="5"/>
+<path d="M151 333C156 332 167 341 163 344Q160 347 143 338M138 349Q162 352 155 358Q150 361 137 356M269 333Q252 344 259 346L278 339M283 350Q260 351 265 358Q268 360 283 357" fill="#d85d21"/>
+<path d="M180 302Q161 347 187 380L234 381Q257 335 238 300" fill="url(#chest)"/>
+<use href="#foot" transform="translate(154 375) scale(.92 .88)"/><use href="#foot" transform="translate(266 375) scale(.92 .88)"/>
+<path d="M166 328L169 378Q187 388 199 380L199 346M254 328L251 378Q233 388 221 380V346" stroke="#803e25" stroke-width="4" fill="#ffab49"/>
+<g id="leftpaw"><use href="#foot" transform="translate(184 381)"/></g>
+<g id="rightpaw"><use href="#foot" transform="translate(236 381) scale(-1 1)"/></g>
+<path d="M160 297Q210 326 260 297L248 327Q224 342 210 344Q190 340 171 328Z" fill="#388977" stroke="#6a3a27" stroke-width="4"/>
+<circle cx="210" cy="338" r="10" fill="#ffcc42" stroke="#773e25" stroke-width="3.3"/><path d="M207 334L205 337" stroke="#fff6af" stroke-width="3"/><path d="M210 348V343" stroke="#733f27" stroke-width="3"/>
+</g>
+<g id="head">
+<g id="ears"><g id="earL"><use href="#ear"/></g><g id="earR"><use href="#ear" transform="translate(420 0) scale(-1 1)"/></g></g>
+<path d="M136 214C151 188 181 178 210 179C247 178 273 191 284 214Q295 226 297 241C318 285 279 320 210 319C142 320 100 289 123 240Q126 224 136 214" fill="url(#fur)"/>
+<path d="M208 181Q219 179 215 192Q211 218 205 206Q200 194 202 181M182 185Q193 181 193 201Q195 216 186 207L176 187M238 185Q227 181 227 201Q225 216 234 207L244 187" fill="#da6924"/>
+<path d="M127 234Q158 239 147 247Q139 250 121 244M117 255Q142 256 138 263Q135 268 117 266M293 234Q262 239 273 247Q281 250 299 244M303 255Q278 256 282 263Q285 268 303 266" fill="#d96927"/>
+<path d="M128 289Q140 274 167 277C192 277 192 244 210 244C228 244 229 277 253 277Q277 273 292 288Q270 320 210 319Q148 318 128 289" fill="#fff4db"/>
+<path d="M136 214Q126 224 123 240C100 289 142 320 210 319C279 320 318 285 297 241Q295 226 284 214M173 185Q210 172 247 185" stroke="#753d28" stroke-width="4.8"/>
+<g id="face">
+<g fill="#ff8065" opacity=".85"><ellipse cx="150" cy="272" rx="13.7" ry="7.5"/><ellipse cx="270" cy="272" rx="13.7" ry="7.5"/></g>
+<path d="M145 274L148 270M153 274L155 271M265 274L268 270M273 274L275 271" stroke="#ffba88" stroke-width="2.4"/>
+<g id="openeyes"><g id="blink"><use href="#eye" x="171" y="251"/><use href="#eye" x="249" y="251"/></g></g>
+<g id="closedeyes" stroke="#522f27" stroke-width="5"><path d="M158 255Q171 237 184 255M236 255Q249 237 262 255"/></g>
+<g id="sadeyes" stroke="#522f27" stroke-width="4.6"><path d="M158 254Q172 265 184 249M236 249Q248 265 262 254M162 237L177 230M243 230L258 237"/><path id="tear" d="M157 258Q142 276 156 277Q169 276 157 258" stroke="#5199b4" stroke-width="2.6" fill="#bdefff"/></g>
+<path id="xeyes" d="M161 242L181 262M161 262L181 242M239 242L259 262M239 262L259 242" stroke="#58352d" stroke-width="5"/>
+<path id="tongue" d="M201 273Q209 301 220 273" fill="#fa847d" stroke="#653427" stroke-width="3.7"/>
+<path id="smile" d="M210 265V269C208 279 196 279 194 271M210 269C212 279 224 279 226 271" stroke="#603121" stroke-width="3.7"/>
+<path id="frown" d="M200 280Q210 271 220 280" stroke="#603121" stroke-width="3.7"/>
+<path d="M204 263Q201 258 210 258Q219 258 216 263Q210 271 204 263" fill="#743628"/><path d="M207 260H210" stroke="#ffa48e" stroke-width="2"/>
+</g>
+<path d="M132 268L105 262M133 279L106 285M288 268L315 262M287 279L314 285" stroke="#76412d" stroke-width="3.2"/>
+</g>
+</g>
+<g id="book" stroke="#643e30" stroke-width="3.7">
+<path d="M210 338Q168 309 119 321L132 392Q168 389 210 404Q247 391 288 392L301 321Q250 308 210 338" fill="#366a62"/>
+<path d="M210 339Q180 311 126 314L128 325Q175 323 210 347Q245 324 292 325L294 314Q240 311 210 339" fill="#fff6d9"/>
+<path d="M210 346Q173 318 118 322L129 390Q169 385 210 403Q251 385 291 390L302 322Q247 318 210 346" fill="#4a9481"/>
+<path d="M210 346V402M202 344V397M218 344V397" stroke="#265e50" stroke-width="2.7"/>
+<path d="M240 345Q259 337 282 337M239 352L265 346" stroke="#ffdd89" stroke-width="3"/>
+<path d="M253 319L250 343L257 339L263 342L266 317" fill="#ed855b" stroke-width="2"/>
+<use href="#paw" x="151" y="346" width="26" height="26" color="#ffe7a5" transform="rotate(8 164 359)"/>
+<use href="#foot" transform="translate(124 353) rotate(81) scale(.9)"/><use href="#foot" transform="translate(296 353) rotate(-81) scale(.9)"/>
+</g>
+<g id="butterfly">
+<g transform="translate(327 198) rotate(19)" stroke="#845232" stroke-width="2.5">
+<path d="M-2-6L-8-13M1-6L5-13"/>
+<g id="wings" fill="#ffcf50"><path d="M0 1C-22-28-31-5-18 2C-27 16-7 18 0 3Z"/><path d="M0 1C17-28 30-9 18 1C26 13 9 20 0 3Z"/><path d="M-16-4L-13-3M15-5L12-4" stroke="#fff3ab" stroke-width="4"/></g><path d="M0-5V7" stroke-width="5"/>
+</g></g>
+<g id="joy">
+<use href="#heart" x="147" y="115"/><use href="#heart" transform="translate(222 133) scale(.72)"/><use href="#heart" transform="translate(296 98) scale(.85) rotate(10)"/>
+<use href="#glint" x="93" y="227"/><use href="#glint" x="312" y="166"/>
+</g>
+<g id="spirit" fill="#fffcf1" stroke="#bcb4a1" stroke-width="2.6">
+<ellipse cx="181" cy="236" rx="20" ry="5" fill="none" stroke="#ecbd46" stroke-width="4"/>
+<path d="M154 261L155 244L168 251Q178 248 193 251L206 244L207 263C220 294 184 294 217 316C166 317 140 290 154 261Z"/>
+<path d="M164 267Q168 273 174 267M188 267Q194 273 198 267M177 279Q181 274 185 279" stroke="#88746d" fill="none"/></g>
+
+</svg>
+<svg width="100%" height="100%" viewBox="0 0 420 480" preserveAspectRatio="none">
+<g color="#47875b"><use href="#bush" transform="translate(-60 411) scale(1.2 1.5)"/><use href="#bush" transform="translate(364 424) scale(1.5 1.4)"/></g>
+<use href="#sprig" transform="translate(10 406) rotate(35) scale(1.17)" color="#458d5b"/><use href="#sprig" transform="translate(420 398) rotate(-28) scale(1.03)" color="#559553"/>
+<use href="#sprig" transform="translate(10 454) rotate(47) scale(1.22)" color="#72af58"/><use href="#sprig" transform="translate(389 463) rotate(-16) scale(1.27)" color="#68a952"/>
+<use href="#sprig" transform="translate(367 469) rotate(-44) scale(.95)" color="#8cb956"/>
+<use href="#sprig" transform="translate(67 474) rotate(42) scale(.92)" color="#86bd64"/>
+<use href="#daisy" transform="translate(36 376) rotate(-8) scale(1.25)"/><use href="#daisy" transform="translate(17 394) scale(.72)"/><use href="#daisy" transform="translate(373 393) rotate(-9) scale(1.07)"/><use href="#daisy" transform="translate(402 373) scale(.69)"/>
+<use href="#daisy" transform="translate(58 434) scale(1.13)"/><use href="#daisy" transform="translate(390 436) rotate(21) scale(1.28)"/>
+<g fill="#ffcc46"><circle cx="38" cy="416" r="6"/><circle cx="27" cy="411" r="4"/><circle cx="380" cy="417" r="5"/><circle cx="363" cy="425" r="4"/></g>
+</svg></svg>
+
+</div>
+<header><div class="brand"><svg><use href="#paw"/></svg>Муртайм</div>
+<button aria-label="Статистика" class="circle" id="stats"><svg><use href="#bars"/></svg></button>
+<button aria-label="Настройки" class="circle" id="settings"><svg><use href="#gear"/></svg></button></header>
+<section class="panel">
+<div class="controls">
+<div id="status" role="status">Время фокусировки</div>
+<div class="timeRow"><button class="step circle" id="minus" aria-label="Убавить минуту"><svg viewBox="0 0 24 24"><path d="M5 12H19"/></svg></button><div id="digits" role="timer">25:00</div><button class="step circle" id="plus" aria-label="Добавить минуту"><svg viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></svg></button></div>
+<div id="choices"><button>15 мин</button><button>25 мин</button><button>45 мин</button><button>60 мин</button></div>
+<div id="progress"><div class="track"><div id="fill"></div></div><span id="finish"></span></div>
+<button class="primary" id="go"><svg><use href="#play"/></svg><span>Начать фокусировку</span></button>
+<button id="today"><svg><use href="#clock"/></svg>Сегодня в фокусе <b id="total">0 мин</b></button>
+</div>
+</section>
+</main>
+<div id="overlay" hidden>
+<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="heading">
+<button class="circle" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+<h2 id="heading"></h2>
+<div id="options" hidden>
+<label><span>Звук таймера<small>Мелодия в конце занятия, пока приложение открыто</small></span><input type="checkbox" id="sound"></label>
+<label id="screenRow"><span>Не гасить экран<small>Пока идёт фокусировка</small></span><input type="checkbox" id="awake"></label>
+<label><span>Строгий режим<small>Переход в другое приложение, смена вкладки или блокировка экрана прервут занятие.</small></span><input type="checkbox" id="strict"></label>
+<p>Статистика хранится на этом устройстве. Чтобы занятия сохранялись вместе, запускай таймер каждый раз с одной и той же иконки.</p>
+</div>
+<div id="report" hidden>
+<div class="summary"><div><small>Сегодня</small><strong id="day"></strong></div><div><small>За 7 дней</small><strong id="week"></strong></div></div>
+<div id="chart"></div>
+<p id="count"></p>
+</div>
+<div id="stop" hidden><p>Рыжик погибнет и оживёт в начале следующего занятия. Это время не попадёт в статистику.</p>
+<button class="primary" id="stay">Продолжить занятие</button>
+<button id="confirm">Прервать фокусировку</button></div>
+</section>
+</div>
+<script src="app.js"></script>
+</body></html>
