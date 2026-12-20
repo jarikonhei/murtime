@@ -6,6 +6,7 @@ const words = {
  idle:['Focus time','Время фокусировки','Tiempo de estudio'],
  run:['Focusing','В фокусе','En concentración'],
  proud:['Лёлик is proud of you!','Лёлик гордится тобой!','¡Лёлик está orgulloso de ti!'],
+ pairFound:['Лёлик and the Орёл riverside are now in your shop!','Лёлик и фон «Орёл» уже в магазине!','¡Лёлик y la ribera de Орёл ya están en tu tienda!'],
  giftFound:['A gift for you! Лёлик, a T-shirt and the Орёл riverside are now in your shop.','Подарок для тебя! Лёлик, футболка и набережная Орла уже в магазине.','¡Un regalo para ti! Лёлик, una camiseta y la ribera de Орёл ya están en tu tienda.'],
  giftOwned:['Your gift is already in the shop.','Твой подарок уже в магазине.','Tu regalo ya está en la tienda.'],
  wearGift:['Use the whole set','Применить весь набор','Usar todo el conjunto'],

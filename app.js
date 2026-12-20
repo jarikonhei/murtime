@@ -35,7 +35,7 @@ async function screen(){
 }
 const defaults=()=>({
  mode:'idle', minutes:25, sound:true, awake:false, strict:false, history:{},
- deaths:0,shields:1,spent:0,bonusCoins:0,theme:'auto',giftUnlocked:false,
+ deaths:0,shields:1,spent:0,bonusCoins:0,theme:'auto',giftUnlocked:false,pairUnlocked:false,
  lang:'en', purchases:{}, wearing:{skin:'ginger',hat:'bare',suit:'classic',place:'meadow'}
 });
 let s=Object.assign(defaults(),load());
@@ -72,26 +72,29 @@ function promoMessage(message,error=false){
 }
 $('promo').oninput=()=>promoMessage('');
 // Keep the surprise phrase out of the published source. Rewards are local to this device.
-async function matchesGift(code){
+let giftPreview=null;
+async function giftForCode(code){
  if(!code||!window.crypto?.subtle)return false;
  const bytes=new TextEncoder().encode(code.normalize('NFC'));
  const digest=await crypto.subtle.digest('SHA-256',bytes);
  const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
- return hex==='7363ef06f908a829b957552b352fc4cdb6605289e628cb16b6b03b7baa666b21';
+ if(hex==='d5c176cd4970f1d93a1e1e0f6bd3d12d7f946b82ff66c717667b84b88074290a')return 'pairUnlocked';
+ return hex==='7363ef06f908a829b957552b352fc4cdb6605289e628cb16b6b03b7baa666b21'?'giftUnlocked':null;
 }
 $('redeem').onsubmit=async e=>{
  e.preventDefault();
  const code=$('promo').value.trim();
  const coins=code==='98Akl';
  if(!coins&&code!=='7575'){
-  const valid=await matchesGift(code);
+  const reward=await giftForCode(code);
   if(currentSheet!=='options'||$('promo').value.trim()!==code)return;
-  if(!valid)return promoMessage(t('invalidCode'),true);
-  const already=s.giftUnlocked;
-  s.giftUnlocked=true;
-  if(!already&&!save()){s.giftUnlocked=false;return promoMessage(t('saveError'),true)}
+  if(!reward)return promoMessage(t('invalidCode'),true);
+  const already=s.giftUnlocked||s[reward];
+  s[reward]=true;
+  if(!already&&!save()){s[reward]=false;return promoMessage(t('saveError'),true)}
   $('promo').value='';
-  promoMessage(t(already?'giftOwned':'giftFound'));
+  giftPreview=reward;
+  promoMessage(t(already?'giftOwned':reward==='pairUnlocked'?'pairFound':'giftFound'));
   $('promo').blur();
   $('wearGift').hidden=false;
   return;
@@ -104,10 +107,13 @@ $('redeem').onsubmit=async e=>{
  promoMessage(coins?t('bonusCoins')+' · '+balance():t('bonusShield')+' · '+s.shields);
 };
 $('wearGift').onclick=()=>{
- if(!s.giftUnlocked)return;
+ if(!giftPreview||!(s[giftPreview]||s.giftUnlocked))return;
  const previous=s.wearing;
  s.wearing={...previous};
- for(const [key,item] of Object.entries(giftSet))s.wearing[key]=item[0];
+ for(const [key,item] of Object.entries(giftSet)){
+  if(key==='suit'&&giftPreview==='pairUnlocked')continue;
+  s.wearing[key]=item[0];
+ }
  if(!save()){s.wearing=previous;promoMessage(t('saveError'),true);return}
  closeSheet();update();greet();
 };
@@ -451,7 +457,7 @@ function showSection(key,keepPosition=false){
  $('shelf').dataset.category=key;
  for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',String(btn.dataset.key===key));
  $('shelf').replaceChildren();
- const gift=s.giftUnlocked&&giftSet[key];
+ const gift=(s.giftUnlocked||(s.pairUnlocked&&key!=='suit'))&&giftSet[key];
  const items=gift?[gift,...catalog[key]]:catalog[key];
  for(const item of items){
   const [id,cost]=item, b=document.createElement('button'),active=id===s.wearing[key];
