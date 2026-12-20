@@ -22,6 +22,16 @@
 <symbol id="gear" viewBox="0 0 24 24"><path d="M9.5 3Q9.8 1.8 11 1.8H13Q14.3 1.8 14.5 3L15 4.6 17 5.8 18.7 5.4Q20 5 20.6 6.2L21.6 8Q22.2 9 21.4 10L20.2 11V13L21.4 14Q22.2 15 21.6 16L20.6 17.8Q20 19 18.7 18.6L17 18.2 15 19.4 14.5 21Q14.3 22.2 13 22.2H11Q9.8 22.2 9.5 21L9 19.4 7 18.2 5.3 18.6Q4 19 3.4 17.8L2.4 16Q1.8 15 2.6 14L3.8 13V11L2.6 10Q1.8 9 2.4 8L3.4 6.2Q4 5 5.3 5.4L7 5.8 9 4.6Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
 <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.8V12L15.6 14.2"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 5Q6 2 9 3.6L21 10.4Q23 12 21 13.6L9 20.4Q6 22 6 19Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="shield" viewBox="0 0 36 38">
+<path d="M18 2Q26 7 33 7C34 23 28 31 18 36C8 31 2 23 3 7Q10 7 18 2Z" fill="#70c6cb" stroke="#33586b" stroke-width="2.4"/>
+<path d="M18 6L29 10Q29 25 18 31Q7 25 7 10Z" fill="#397d99" stroke="#b1f6e5" stroke-width="1.7"/>
+<path d="M18 25C4 16 15 9 18 15C22 9 32 16 18 25" fill="#ffdd89" stroke="none"/>
+</symbol>
+<symbol id="ghost" viewBox="0 0 32 32">
+<ellipse cx="16" cy="4" rx="8" ry="2.4" stroke="#dfa035" fill="none"/>
+<path d="M5 17L5 8L11 12Q16 10 21 12L27 8L27 18Q30 27 22 29L19 26L15 29L11 26L7 29Q3 25 5 17Z" fill="none"/>
+<path d="M11 18V20M21 18V20M14 23Q16 21 18 23"/>
+</symbol>
 <symbol id="coin" viewBox="0 0 32 32">
 <circle cx="16" cy="17" r="14" fill="#e59c28" stroke="#a36025" stroke-width="1.5"/>
 <circle cx="16" cy="15" r="13.5" fill="#ffcf4c" stroke="#b67321" stroke-width="1.5"/>
@@ -89,6 +99,7 @@
 <path d="M137 227C130 207 129 161 138 150C146 142 179 165 192 188" fill="#ffac46" stroke="#763e29" stroke-width="4.7"/>
 <path d="M146 207Q141 186 146 166Q159 171 174 192" fill="#ff8a79" stroke="#bf5835" stroke-width="3"/>
 </g>
+<radialGradient id="siamMask"><stop stop-color="#593728"/><stop offset=".65" stop-color="#805543"/><stop offset="1" stop-color="#99593c" stop-opacity="0"/></radialGradient>
 <g id="eye">
 <ellipse rx="11.2" ry="14" fill="#472c27"/>
 <path d="M-8 5Q0 10 8 5Q0 19-8 5" fill="#865242"/>
@@ -123,6 +134,22 @@
 <path d="M127 234Q158 239 147 247Q139 250 121 244M117 255Q142 256 138 263Q135 268 117 266M293 234Q262 239 273 247Q281 250 299 244M303 255Q278 256 282 263Q285 268 303 266" fill="#d96927"/>
 <path d="M128 289Q140 274 167 277C192 277 192 244 210 244C228 244 229 277 253 277Q277 273 292 288Q270 320 210 319Q148 318 128 289" fill="#fff4db"/>
 <path d="M136 214Q126 224 123 240C100 289 142 320 210 319C279 320 318 285 297 241Q295 226 284 214M173 185Q210 172 247 185" stroke="#753d28" stroke-width="4.8"/>
+<g class="markings" id="tigerMarks" fill="#342229">
+ <path d="M166 191Q174 207 184 221Q164 210 157 195ZM254 191Q246 207 236 221Q256 210 263 195ZM135 220L161 237L130 228ZM285 220L259 237L290 228ZM120 277L146 274L125 285ZM300 277L274 274L295 285Z"/>
+ <path d="M152 235Q165 213 188 231Q170 228 152 235M268 235Q255 213 232 231Q250 228 268 235" fill="#fff4db"/>
+ <g fill="#663325"><circle cx="175" cy="286" r="2"/><circle cx="182" cy="292" r="2"/><circle cx="185" cy="284" r="2"/><circle cx="245" cy="286" r="2"/><circle cx="238" cy="292" r="2"/><circle cx="235" cy="284" r="2"/></g>
+</g>
+<g class="markings" id="calicoMarks">
+ <path fill="#e88b3d" d="M138 216Q149 196 178 186L202 182Q204 214 173 220Q150 224 152 245Q155 266 120 258Q124 233 138 216"/>
+ <path fill="#47404a" d="M223 182Q263 185 280 218Q294 236 294 249Q280 240 262 242Q244 241 246 218Q245 208 229 205Z"/>
+ <ellipse cx="266" cy="286" rx="14" ry="9" fill="#ed9447"/>
+</g>
+<ellipse id="maskMarks" class="markings" cx="210" cy="253" rx="86" ry="68" fill="url(#siamMask)"/>
+<g class="markings" id="starMarks">
+ <use href="#glint" transform="translate(209 217) scale(.8)"/><use href="#glint" transform="translate(148 235) scale(.55)"/><use href="#glint" transform="translate(271 223) scale(.55)"/>
+ <path d="M202 193A12 12 0 1 0 221 190A10 10 0 0 1 202 193" fill="#ffe792"/>
+ <g fill="#ffeda3"><circle cx="163" cy="215" r="3"/><circle cx="239" cy="207" r="2.6"/><circle cx="183" cy="203" r="2"/><circle cx="250" cy="217" r="1.7"/></g>
+</g>
 <g id="face">
 <g fill="#ff8065" opacity=".85"><ellipse cx="150" cy="272" rx="13.7" ry="7.5"/><ellipse cx="270" cy="272" rx="13.7" ry="7.5"/></g>
 <path d="M145 274L148 270M153 274L155 271M265 274L268 270M273 274L275 271" stroke="#ffba88" stroke-width="2.4"/>
@@ -179,6 +206,7 @@
 <div class="brand"><svg><use href="#paw"/></svg><span data-text="brand">Murtime</span></div>
 <button id="exitShop" class="circle" data-label="back"><svg viewBox="0 0 24 24"><path d="M14 5L7 12L14 19"/></svg></button>
 <strong id="shopTitle" data-text="shop"></strong>
+<button id="shieldButton" data-label="shields"><svg><use href="#shield"/></svg><span id="stock">1</span><span aria-hidden="true">+</span></button>
 <button id="lighting" class="circle"><svg viewBox="0 0 24 24"><path id="luna" d="M21 14A9.4 9.4 0 0 1 10 3A9.4 9.4 0 1 0 21 14Z"/><g id="sol"><circle cx="12" cy="12" r="4.5"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.4 6.4M17.6 17.6L19 19M5 19L6.4 17.6M17.6 6.4L19 5"/></g></svg></button>
 <button id="wallet"><svg class="bag"><use href="#bag"/></svg><svg class="money"><use href="#coin"/></svg><b id="balance">0</b></button>
 <button data-label="report" class="circle" id="stats"><svg><use href="#bars"/></svg></button>
@@ -190,7 +218,8 @@
 <div id="choices"><button>15 min</button><button>25 min</button><button>45 min</button><button>60 min</button></div>
 <div id="progress"><div class="track"><div id="fill"></div></div><span id="finish"></span></div>
 <button class="primary" id="go"><svg><use href="#play"/></svg><span>Start focus session</span></button>
-<button id="today"><svg><use href="#clock"/></svg><span data-text="focused"></span> <b id="total">0 min</b></button>
+<div class="footStats"><button id="today"><svg><use href="#clock"/></svg><span data-text="focused"></span> <b id="total">0 min</b></button>
+<button id="deathButton"><svg><use href="#ghost"/></svg><span data-text="deaths"></span><b id="deaths">0</b></button></div>
 </div>
 <section id="store" hidden>
 <div class="earning"><svg class="money"><use href="#coin"/></svg><span data-text="reward"></span><div class="meter"><i id="earned"></i></div><b id="portion"></b></div>
@@ -203,7 +232,7 @@
 <div id="overlay" hidden>
 <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="heading">
 <button class="circle" id="close" data-label="close"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
-<h2 id="heading"></h2>
+<h2 id="heading"></h2><p id="funds" hidden></p>
 <div id="options" hidden>
 <label><span data-text="language"></span><select id="language"><option value="en">English</option><option value="ru">Русский</option><option value="es">Español</option></select></label>
 <details id="installHelp"><summary data-text="install"></summary><p data-text="guide"></p></details>
@@ -218,9 +247,23 @@
 <div id="chart"></div>
 <p id="count"></p>
 </div>
-<div id="stop" hidden><p data-text="warning"></p>
+<div id="reset" hidden>
+<div class="itemInfo"><svg class="spiritIcon"><use href="#ghost"/></svg><span data-text="deaths"></span><strong id="resetCount"></strong></div>
+<p data-text="resetInfo"></p>
+<button class="primary" id="resetPay"></button>
+<button class="cancel" data-text="cancel"></button>
+</div>
+<div id="shields" hidden>
+<div class="itemInfo"><svg><use href="#shield"/></svg><span data-text="inventory"></span><strong id="stockCount"></strong></div>
+<p data-text="shieldInfo"></p>
+<button class="primary" id="shieldPay"></button>
+<button class="cancel" data-text="close"></button>
+</div>
+<div id="stop" hidden><p id="warning"></p>
 <button class="primary" id="stay" data-text="stay"></button>
+<button id="useShield"><svg><use href="#shield"/></svg><span data-text="useShield"></span><b id="remaining"></b></button>
 <button id="confirm" data-text="confirm"></button></div>
+<p id="paymentError" role="alert" data-text="saveError" hidden></p>
 </section>
 </div>
 <script src="language.js"></script>

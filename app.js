@@ -35,9 +35,12 @@ async function screen(){
 }
 const defaults=()=>({
  mode:'idle', minutes:25, sound:true, awake:false, strict:false, history:{},
+ deaths:0,shields:1,spent:0,
  lang:'en', purchases:{}, wearing:{skin:'ginger',hat:'bare',suit:'classic',place:'meadow'}
 });
 let s=Object.assign(defaults(),load());
+// A completed session is saved in history. Its celebration belongs to this view only.
+if(s.mode==='win'){s.mode='idle';s.gained=0}
 const opts=['sound','awake','strict'];
 const t=key=>words[key][languages.indexOf(s.lang)];
 let offline=false;
@@ -65,7 +68,7 @@ const key=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
 const duration=n=>n<60?n+' '+t('min'):Math.floor(n/60)+' '+t('hour')+(n%60?' '+n%60+' '+t('min'):'');
 function save(){
  let ok=true;
- try{localStorage.setItem('mur',JSON.stringify(s))}catch(e){ok=false}
+ try{localStorage.setItem('mur',JSON.stringify(s.mode==='win'?{...s,mode:'idle',gained:0}:s))}catch(e){ok=false}
  screen();return ok;
 }
 function summary(){
@@ -123,7 +126,7 @@ function start(){
 }
 function lose(){
  if(shopping)exitShop();
- closeSheet();s.mode='dead';s.interrupted=false;save();
+ s.mode='dead';s.interrupted=false;s.deaths++;closeSheet();save();
  document.body.classList.add('fall');update();
 }
 function win(){
@@ -132,14 +135,19 @@ function win(){
  const k=key(new Date(s.end));
  const row=s.history[k]||[0,0];
  s.history[k]=[row[0]+s.minutes,row[1]+1];s.mode='win';s.gained=balance()-before;
- if(currentSheet==='stop')closeSheet();
+ if(currentSheet==='stop'||currentSheet==='shields'||currentSheet==='reset')closeSheet();
  if(currentSheet==='report')stats();
  if(s.sound&&left()>-5000)ring();
  save();update();
 }
 function tick(){
  if(s.mode!=='run'||document.hidden)return;
- if(s.interrupted){lose();return}
+ if(s.interrupted){
+  if(!s.shields){lose();return}
+  if(shopping)exitShop();
+  if(currentSheet!=='stop'||!$('stay').hidden)openSheet('stop');
+  return;
+ }
  const ms=left();
  if(ms<=0){win();return}
  showTime(Math.ceil(ms/1000));
@@ -172,16 +180,65 @@ step('minus',-1);step('plus',1);
 presets.forEach(b=>b.onclick=()=>adjust(parseInt(b.textContent)));
 $('go').onclick=()=>{if(s.mode==='run'){tick();if(s.mode==='run')openSheet('stop')}else start()};
 $('confirm').onclick=()=>{tick();if(s.mode==='run')lose()};
+$('useShield').onclick=()=>{
+ tick();
+ if(s.mode!=='run'||!s.shields)return;
+ const previous=s;
+ s={...s,shields:s.shields-1,mode:'idle',interrupted:false};
+ if(!save()){s=previous;screen();$('paymentError').hidden=false;return}
+ closeSheet();update();
+};
+const servicePrice=20;
+function renderService(id){
+ const reset=id==='reset',button=$(reset?'resetPay':'shieldPay');
+ $('stockCount').textContent=s.shields;
+ $('resetCount').textContent=s.deaths;
+ const short=servicePrice-balance();
+ button.disabled=(reset&&s.deaths===0)||short>0;
+ button.innerHTML=t(reset?'resetAction':'buyOne')+' '+coinIcon+servicePrice;
+ $('funds').textContent=t('walletLabel')+' · '+balance();
+ if(short>0)$('funds').textContent+=' · '+t('need')+' '+short;
+}
+function pay(id){
+ if(currentSheet!==id||balance()<servicePrice)return;
+ const reset=id==='reset';
+ if(reset&&!s.deaths)return;
+ const previous=s;
+ s={...s,spent:s.spent+servicePrice};
+ if(reset)s.deaths=0;
+ else s.shields++;
+ if(!save()){s=previous;$('paymentError').hidden=false;return}
+ closeSheet();showBalance();
+ if(shopping)choose(selection);
+}
+$('shieldButton').onclick=()=>openSheet('shields');
+$('deathButton').onclick=()=>openSheet('reset');
+$('shieldPay').onclick=()=>pay('shields');
+$('resetPay').onclick=()=>pay('reset');
+document.querySelectorAll('.cancel').forEach(el=>el.onclick=closeSheet);
 function closeSheet(){
+ if(s.interrupted&&currentSheet==='stop')return;
  $('overlay').hidden=true;currentSheet='';
  document.querySelector('main').removeAttribute('inert');
 }
 function openSheet(id){
  currentSheet=id;
  if(id==='report')stats();
- $('heading').textContent=t(id);
- ['options','report','stop'].forEach(item=>$(item).hidden=item!==id);
- $('overlay').hidden=false;document.querySelector('main').setAttribute('inert','');$('close').focus();
+ const forced=id==='stop'&&s.interrupted;
+ $('paymentError').hidden=true;
+ $('close').hidden=forced;
+ $('heading').textContent=t(forced?'interrupted':id);
+ $('funds').hidden=id!=='shields'&&id!=='reset';
+ if(!$('funds').hidden)renderService(id);
+ if(id==='stop'){
+  $('stay').hidden=forced;
+  $('useShield').hidden=s.shields<1;
+  $('remaining').textContent='× '+s.shields;
+  $('warning').textContent=t(s.shields?'shieldWarning':'warning');
+  $('confirm').textContent=t(s.shields?'noShield':'confirm');
+ }
+ ['options','report','stop','reset','shields'].forEach(item=>$(item).hidden=item!==id);
+ $('overlay').hidden=false;document.querySelector('main').setAttribute('inert','');$(forced?'useShield':'close').focus();
 }
 $('stats').onclick=$('today').onclick=()=>openSheet('report');
 $('settings').onclick=()=>openSheet('options');
@@ -210,7 +267,7 @@ window.addEventListener('storage',e=>{
 document.addEventListener('pointerdown',()=>{if(s.mode==='run')audioReady()});
 // Completed minutes are the source of truth, including sessions from before the shop.
 const minutesEarned=()=>Object.values(s.history).reduce((sum,row)=>sum+row[0],0);
-const balance=()=>Math.floor(minutesEarned()/30)-Object.values(s.purchases).reduce((sum,n)=>sum+n,0);
+const balance=()=>Math.floor(minutesEarned()/30)-s.spent-Object.values(s.purchases).reduce((sum,n)=>sum+n,0);
 const coinIcon='<svg aria-hidden="true" class="money"><use href="#coin"/></svg>';
 const owned=item=>item[1]===0 || Object.prototype.hasOwnProperty.call(s.purchases,item[0]);
 const itemName=item=>item[2+languages.indexOf(s.lang)];
@@ -218,6 +275,9 @@ let shopping=false,category='skin',selection=null,previewNight=null;
 function showBalance(){
  const amount=balance();
  $('balance').textContent=amount;
+ $('deaths').textContent=s.deaths;
+ $('stock').textContent=s.shields;
+ $('shieldButton').setAttribute('aria-label',t('shields')+' · '+s.shields);
  $('wallet').setAttribute('aria-label',t('shop')+' · '+t('coin')+' '+amount);
  const rem=minutesEarned()%30;
  $('earned').style.width=100*rem/30+'%';
@@ -236,6 +296,7 @@ function syncTime(){
 }
 function dress({skin,hat,suit,place}){
  document.body.classList.toggle('dressed',suit!=='classic');
+ $('land').dataset.skin=skin;
  const colors=coats[skin];
  ['light','coat','shade','stripe','outline'].forEach((c,i)=>$('land').style.setProperty('--'+c,colors[i]));
  $('wornHat').setAttribute('href',hat==='bare'?'':'#'+hat);
@@ -249,13 +310,22 @@ function dress({skin,hat,suit,place}){
 function icon(id){
  if(category==='skin'){
   const [,fur,,stripe,outline]=coats[id];
+  const dark=['onyx','siam','cosmos'].includes(id);
+  const muzzle=['onyx','tabby'].includes(id)?fur:id==='siam'?'#795345':'#fff5df';
+  const markings={
+   tiger:'<path d="M15 32L28 40L13 38M85 32L72 40L87 38M13 46L24 51L14 52M87 46L76 51L86 52" fill="#37232d" stroke="none"/>',
+   calico:'<path d="M15 36Q24 20 44 18Q48 34 16 46M82 36Q73 18 57 18Q59 31 85 40" fill="#df7f31" stroke="none"/><path d="M82 36Q73 18 57 18Q59 31 85 40" fill="#44414b" stroke="none"/>',
+   cosmos:'<path d="M41 20A10 10 0 1 0 59 20Q49 30 41 20" fill="#ffe373" stroke="none"/>',
+   siam:'<ellipse cx="50" cy="48" rx="34" ry="23" fill="#805543" stroke="none"/>'
+  };
   return `<svg class="art" aria-hidden="true" viewBox="0 0 100 85"><g stroke="${outline}" stroke-width="4">
   <path d="M13 36Q9 -5 18 6L35 17Q51 12 65 17L82 6Q91 -5 87 36C107 95 -7 95 13 36Z" fill="${fur}"/>
   <path d="M18 27L18 14L28 22M82 27L82 14L72 22" fill="#f89b8a" stroke="none"/>
-  <path d="M36 19L39 27M50 17V28M64 19L61 27" stroke="${stripe}" stroke-width="5"/>
-  <ellipse cx="50" cy="60" rx="21" ry="12" fill="#fff5df" stroke="none"/>
-  <path d="M31 44V49M69 44V49" stroke-width="8" stroke="#422e2d"/>
-  <path d="M47 52L50 55L53 52ZM42 58Q47 63 50 56Q53 63 58 58" fill="none" stroke-width="3"/>
+  <path d="M36 19L39 27M50 17V28M64 19L61 27" stroke="${markings[id]&&id!=='tiger'?fur:stripe}" stroke-width="5"/>
+  ${markings[id]||''}
+  <ellipse cx="50" cy="60" rx="21" ry="12" fill="${muzzle}" stroke="none"/>
+  <path d="M31 44V49M69 44V49" stroke-width="8" stroke="${dark?id==='siam'?'#a0e3fe':'#ffda6a':'#422e2d'}"/>
+  <path d="M47 52L50 55L53 52ZM42 58Q47 63 50 56Q53 63 58 58" fill="none" stroke="${dark?'#ffbaac':outline}" stroke-width="3"/>
   </g></svg>`;
  }
  const box={hat:'127 88 166 106',suit:'110 284 200 102',place:'0 62 420 310'}[category];
@@ -273,7 +343,8 @@ function choose(item){
  else if(owned(item))action.textContent=t(gear?'equip':'use')+' · '+itemName(item);
  else action.innerHTML=(short>0?t('need'):t('buy'))+' '+coinIcon+(short>0?short:cost);
 }
-function showSection(key){
+function showSection(key,keepPosition=false){
+ const scroll=keepPosition?$('shelf').scrollTop:0;
  category=key;
  $('shelf').dataset.category=key;
  for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',String(btn.dataset.key===key));
@@ -288,6 +359,9 @@ function showSection(key){
   $('shelf').appendChild(b);
  }
  choose(catalog[key].find(i=>i[0]===s.wearing[key]));
+ const shelf=$('shelf'),active=shelf.querySelector('[aria-pressed=true]');
+ shelf.scrollTop=keepPosition?scroll:Math.max(0,active.offsetTop+active.offsetHeight-shelf.clientHeight);
+
 }
 function openShop(){
  shopping=true;
@@ -329,13 +403,13 @@ $('purchase').onclick=()=>{
   if(buying)delete s.purchases[id];
   $('purchase').textContent=t('error');return;
  }
- showBalance();showSection(category);
+ showBalance();showSection(category,true);
 };
 
 translate();
 syncTime();
 setInterval(syncTime,1000);
-if(s.interrupted)lose();else update();
+update();
 resume();
 
 if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {

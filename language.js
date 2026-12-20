@@ -49,3 +49,21 @@ const words = {
  dayView:['Preview daytime','Посмотреть днём','Ver de día'],nightView:['Preview nighttime','Посмотреть ночью','Ver de noche'],
  error:['Could not save purchase','Не удалось сохранить покупку','No se pudo guardar la compra']
 };
+
+Object.assign(words,{
+ deaths:['Deaths','Смерти','Muertes'],
+ reset:['Reset death count?','Обнулить счётчик?','¿Borrar las muertes?'],
+ resetInfo:['Only the death count will be cleared. Your study history and your kitten’s current state will stay the same.','Обнулится только счётчик смертей. История учёбы и текущее состояние котика сохранятся.','Solo se borrará el número de muertes. Tu historial y el estado del gatito se mantendrán.'],
+ resetAction:['Reset for','Обнулить за','Borrar por'],
+ cancel:['Cancel','Отмена','Cancelar'],
+ shields:['Kitten shields','Щиты котика','Escudos'],
+ shieldInfo:['Use one shield to end a session early and keep your kitten alive. No minutes or Murcoins are earned. The first shield is free.','Один щит позволяет прервать занятие и сохранить котику жизнь. Минуты и муркоины за это занятие не начисляются. Первый щит бесплатный.','Usa un escudo para terminar antes sin perder a tu gatito. No ganarás minutos ni Murcoins. El primero es gratis.'],
+ inventory:['In stock','В запасе','Disponibles'],
+ buyOne:['Buy one for','Купить один за','Comprar uno por'],
+ walletLabel:['Balance','Баланс','Saldo'],
+ useShield:['End with a shield','Завершить со щитом','Usar un escudo'],
+ noShield:['End without a shield','Прервать без щита','Terminar sin escudo'],
+ shieldWarning:['One shield keeps your kitten alive. Without it, your kitten dies until the next session. Either way, no minutes or Murcoins are earned.','Щит спасёт котика. Без щита он погибнет до следующего занятия. В обоих случаях минуты и муркоины не начисляются.','Un escudo salva a tu gatito. Sin él, morirá hasta la próxima sesión. En ambos casos no ganarás minutos ni Murcoins.'],
+ interrupted:['Session interrupted','Занятие прервано','Sesión interrumpida'],
+ saveError:['Could not save. Try again.','Не удалось сохранить. Попробуй ещё раз.','No se pudo guardar. Inténtalo de nuevo.']
+});

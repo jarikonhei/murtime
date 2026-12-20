@@ -100,3 +100,75 @@ body.night{--ink:#eef2ff;--muted:#bcc6dc;--faint:#2a3553;--line:#3b4968;--paper:
 
 .dressed #book{display:none}
 .dressed[data-mode=idle] #pet{transform:none}
+
+/* Session history and one-use shields */
+.footStats,.footStats button,#useShield,.itemInfo{display:flex;align-items:center;justify-content:center}
+.footStats{width:100%;gap:clamp(9px,3vw,18px);min-height:38px}
+.footStats #today,#deathButton{height:100%;font-size:clamp(13px,3.55vw,16px);gap:5px;color:var(--muted);white-space:nowrap}
+.footStats:before{content:'';width:1px;height:17px;background:var(--line);order:1}
+#deathButton{order:2}
+#deathButton b{color:var(--ink);font-weight:900}
+#deathButton svg{height:21px;width:21px}
+#shieldButton{display:none;gap:3px;border-radius:25px;height:44px;padding:0 10px;background:var(--float);font-weight:900}
+#shieldButton svg,#useShield svg,.itemInfo svg{height:26px;width:26px;stroke:none}
+#shieldButton span:last-child{color:var(--active);font-size:20px}
+.shopping #shieldButton{display:flex}
+#useShield,.cancel{width:100%;min-height:48px;margin:14px auto 0;color:var(--active);font-weight:850;border-radius:16px}
+#useShield{gap:8px;background:var(--selected);font-size:clamp(14px,4vw,17px);min-height:52px}
+#remaining{font-weight:900}
+#paymentError{color:#bc4e39}
+.night #paymentError{color:#ffa397}
+#funds{margin:-10px 0 16px}
+.itemInfo{background:var(--faint);gap:12px;padding:12px 17px;border-radius:18px}
+.itemInfo strong{margin-left:auto}
+.itemInfo svg{width:39px;height:39px}
+.itemInfo .spiritIcon{stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#reset p,#shields p{margin:16px 0 21px;font-size:16px}
+#stop #confirm{margin:4px auto 0}
+#shelf{position:relative;overflow-y:auto;overscroll-behavior-y:contain;grid-template-rows:none;grid-auto-rows:calc(45% - 5px);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#shelf button{touch-action:pan-y}
+@media(max-width:375px),(max-height:580px) and (orientation:landscape){
+ .shopping header{gap:5px}
+ #shopTitle{font-size:18px}
+ #shieldButton{height:39px;padding:0 7px;gap:2px}
+ #shieldButton svg{width:21px;height:21px}
+ .shopping #wallet{min-width:48px;padding:0 7px}
+ .footStats{gap:8px}
+}
+@media(max-width:355px),(max-height:580px) and (orientation:landscape){
+ .footStats #today,#deathButton{font-size:12px;gap:4px}
+ #shieldButton span:last-child{display:none}
+ .shopping header .circle{width:34px;height:34px}
+ #shelf{grid-auto-rows:82px}
+ #shelf button{padding:4px 2px;gap:1px}
+}
+@media(max-height:710px){#shelf{grid-auto-rows:max(81px,calc(45% - 4px))}}
+
+/* Coat details follow the animated head, feet and tail. */
+.markings{display:none}
+[data-skin=tiger] #tigerMarks,[data-skin=calico] #calicoMarks,[data-skin=siam] #maskMarks,[data-skin=cosmos] #starMarks{display:block}
+#land:is([data-skin=onyx],[data-skin=tabby]) #head [fill="#fff4db"],
+#land:is([data-skin=onyx],[data-skin=tabby]) #bodycat [fill="url(#chest)"]{fill:var(--coat)}
+#land:is([data-skin=onyx],[data-skin=tabby],[data-skin=siam]) #foot{fill:var(--foot,var(--coat));stroke:var(--outline)}
+#land:is([data-skin=onyx],[data-skin=tabby],[data-skin=siam]) #foot path+path{stroke:var(--outline)}
+#land:is([data-skin=onyx],[data-skin=tabby],[data-skin=siam]) #tail path:last-child{stroke:var(--foot,var(--coat))}
+#land:is([data-skin=siam],[data-skin=onyx],[data-skin=calico],[data-skin=cosmos]) #head :is([fill="#da6924"],[fill="#d96927"]),
+#land:is([data-skin=siam],[data-skin=onyx],[data-skin=calico]) #bodycat [fill="#d85d21"],
+#land:is([data-skin=siam],[data-skin=onyx]) #tail path:nth-child(3){display:none}
+#land[data-skin=onyx] #ear path+path{fill:#643f51;stroke:#36202d}
+#land[data-skin=onyx] #face g[fill="#ff8065"]{opacity:.2}
+#land[data-skin=onyx] #face [stroke="#ffba88"]{stroke:#8d5a61}
+#land[data-skin=onyx] #head [stroke="#76412d"]{stroke:#847f87}
+#land:is([data-skin=onyx],[data-skin=siam],[data-skin=cosmos]) #eye ellipse{fill:#14131e;stroke:var(--iris,#ffcd56);stroke-width:4px}
+#land:is([data-skin=onyx],[data-skin=siam],[data-skin=cosmos]) :is(#closedeyes,#sadeyes,#xeyes){stroke:var(--iris,#ffdf93)}
+#land:is([data-skin=onyx],[data-skin=siam]) #face :is(#smile,#frown){stroke:#fdccbd}
+#land:is([data-skin=onyx],[data-skin=siam]) #face [fill="#743628"]{fill:#f39494}
+#land[data-skin=siam]{--foot:#674535;--iris:#a4e4ff}
+#land[data-skin=siam] #ear path:first-child{fill:#674535}
+#land[data-skin=siam] #tail path:nth-child(2){stroke:#805848}
+#land[data-skin=tiger] #tail path:last-child{stroke:var(--stripe)}
+#land[data-skin=tiger] #tail path:nth-child(3){stroke-width:11px}
+#land[data-skin=calico] #tail path:nth-child(2){stroke:#46404d}
+#land[data-skin=calico] #ear path:first-child{fill:#ea9044}
+#land[data-skin=calico] #earR{filter:grayscale(1) brightness(.53)}
+#land[data-skin=cosmos]{--iris:#b7e8ff}

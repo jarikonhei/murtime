@@ -6,7 +6,13 @@ const catalog={
   ['mist',5,'Silver','Дымок','Plata'],
   ['mocha',5,'Mocha','Мокко','Moca'],
   ['lilac',5,'Lilac','Сирень','Lila'],
-  ['rose',5,'Peach','Персик','Melocotón']
+  ['rose',5,'Peach','Персик','Melocotón'],
+  ['onyx',10,'Black','Чёрный','Negro'],
+  ['tabby',10,'Grey tabby','Полосатик','Atigrado'],
+  ['tiger',20,'Tiger','Тигр','Tigre'],
+  ['calico',10,'Calico','Трёхцветка','Tricolor'],
+  ['siam',10,'Siamese','Сиамский','Siamés'],
+  ['cosmos',10,'Stardust','Звёздный','Estelar']
  ],
  hat:[
   ['bare',0,'No hat','Без шляпки','Sin gorro'],
@@ -14,7 +20,10 @@ const catalog={
   ['beret',4,'Beret','Берет','Boina'],
   ['beanie',6,'Pom-pom','Помпон','Pompón'],
   ['mage',8,'Wizard','Чародей','Mago'],
-  ['crown',10,'Crown','Корона','Corona']
+  ['crown',10,'Crown','Корона','Corona'],
+  ['explorer',7,'Explorer','Шляпа туриста','Explorador'],
+  ['pirate',9,'Pirate','Пират','Pirata'],
+  ['chef',5,'Chef','Повар','Chef']
  ],
  suit:[
   ['classic',0,'Bell','Бубенчик','Cascabel'],
@@ -22,7 +31,10 @@ const catalog={
   ['sailor',5,'Sailor','Моряк','Marinero'],
   ['honey',6,'Bumblebee','Шмель','Abejita'],
   ['frog',8,'Froggy','Лягушонок','Ranita'],
-  ['royal',10,'Royal cape','Мантия','Capa real']
+  ['royal',10,'Royal cape','Мантия','Capa real'],
+  ['ranger',7,'Ranger','Следопыт','Explorador'],
+  ['captain',9,'Captain','Капитан','Capitán'],
+  ['apron',5,'Apron','Фартук','Delantal']
  ],
  place:[
   ['meadow',0,'Meadow','Поляна','Pradera'],
@@ -30,7 +42,10 @@ const catalog={
   ['alps',11,'Alps','Альпы','Alpes'],
   ['dunes',12,'Dunes','Дюны','Dunas'],
   ['city',13,'Rooftops','Крыши','Azoteas'],
-  ['sakura',15,'Sakura','Сакура','Sakura']
+  ['sakura',15,'Sakura','Сакура','Sakura'],
+  ['beacon',12,'Lighthouse','Маяк','Faro'],
+  ['grove',14,'Fairy woods','Чаща','Bosque'],
+  ['arctic',15,'Polar lake','Заполярье','Lago polar']
  ]
 };
 // Highlight, coat, shade, stripes, outline
@@ -40,7 +55,13 @@ const coats={
  mist:['#cad6e6','#9cafc9','#7087a1','#566885','#394258'],
  mocha:['#f0c394','#ce976c','#ae704d','#884d35','#5d392b'],
  lilac:['#e6d3ff','#c1a6ef','#ad83d2','#8965bc','#554074'],
- rose:['#ffdccb','#ffaaa8','#ed8a85','#d55f71','#803d51']
+ rose:['#ffdccb','#ffaaa8','#ed8a85','#d55f71','#803d51'],
+  onyx:['#282930','#15161c','#101116','#15161c','#08090c'],
+  tabby:['#bcbcbe','#a4a4a7','#818184','#515155','#37373b'],
+  tiger:['#ffbf5a','#ff912a','#ed7219','#332329','#412829'],
+  calico:['#fffcf3','#fff5e6','#f7dcc4','#dd7937','#553939'],
+  siam:['#fff0cf','#f3d7ae','#c49573','#694738','#543730'],
+  cosmos:['#6269ba','#484580','#362955','#292047','#241b40']
 };
 const svgArt=(id,content,stroke='#633f36')=>
  '<g id="'+id+'" stroke="'+stroke+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'+content+'</g>';
@@ -188,4 +209,88 @@ const scenery=[
  ${repeat(33,i=>`<ellipse rx="5" ry="3" transform="translate(${i*97%420} ${176+i*37%240}) rotate(${i*19})" fill="#ffd3e5"/>`)}`,
  '<use href="#fireflies"/><path d="M50 180V211M388 175V205" stroke="#584657" stroke-width="3"/><g fill="#ffa972" stroke="#ffe5ab" stroke-width="3"><rect x="37" y="211" width="26" height="35" rx="11"/><rect x="375" y="205" width="26" height="35" rx="11"/></g>','pink')
 ];
+
+// Matching sets can also be mixed with the original wardrobe.
+capArt.push(
+svgArt('explorer',`
+ <path d="M158 165Q158 120 176 116Q210 125 244 116Q262 120 262 165" fill="#c49955"/>
+ <path d="M175 124Q204 149 245 124Q213 162 175 124" fill="#926239" stroke="none"/>
+ <path d="M160 149Q210 157 260 149L265 168H155Z" fill="#71432b"/>
+ <path d="M264 149Q263 121 283 111Q288 138 257 154" fill="#6aae91"/>
+ <path d="M133 152Q160 172 210 162Q260 172 287 152Q285 191 225 182Q210 178 195 182Q135 191 133 152" fill="#e7b768"/>
+ <rect x="199" y="151" width="22" height="15" fill="#ffc660" rx="3" stroke-width="3"/><path d="M206 158H215" stroke-width="4"/>`,'#663e23'),
+svgArt('pirate',`
+ <path d="M149 168L142 144Q161 151 172 126Q210 80 248 126Q259 151 278 144L271 168" fill="#36384d"/>
+ <path d="M152 181Q210 167 268 181L273 162Q210 147 147 162Z" fill="#e55350"/>
+ <path d="M146 147L152 161M274 147L268 161M153 176Q210 162 267 176" stroke="#ffce64" stroke-width="5"/>
+ <use href="#paw" color="#ffefcd" x="192" y="114" width="36" height="36"/>`,'#382c39'),
+svgArt('chef',`
+ <path d="M167 159C118 147 147 94 180 115C186 87 235 87 241 115C280 94 300 147 253 159L250 174H170Z" fill="#fffdf1"/>
+ <path d="M187 145L181 131M210 145V125M233 145L239 131" stroke="#c8c6c9"/>
+ <path d="M165 152Q210 146 255 152L252 181Q210 176 168 181Z" fill="#fff9e6"/>
+ <path d="M170 171Q210 165 250 171" stroke="#de564c" stroke-width="6"/>`,'#684948')
+);
+outfitArt.push(
+svgArt('ranger',shirt('#99aa65','#ffe2ac')+`
+ <path d="M164 310L175 360M256 310L245 360" stroke="#674631" stroke-width="10"/>
+ <path d="M165 304L210 348L255 304" fill="#f5b43f"/>
+ <path d="M192 325L210 343L228 325" fill="#cb6c32"/>
+ <circle cx="210" cy="349" r="13" fill="#ffe3a1"/><path d="M215 341L213 352L205 356L207 346Z" fill="#b84838" stroke-width="2"/>
+ <path d="M177 349H191M229 349H243" stroke="#faf0bc"/>`,'#594534'),
+svgArt('captain',shirt('#2f4669','#f5c25e')+`
+ <path d="M143 309L178 311L166 328L137 321Z M277 309L242 311L254 328L283 321Z" fill="#ffcb52"/>
+ <path d="M187 306L210 365L233 306" fill="#ef6260"/>
+ <path d="M157 338L188 349M263 338L232 349" stroke="#ffdb84" stroke-width="6"/>
+ <g transform="translate(210 336) scale(.84)">${starPath}</g>`,'#412e34'),
+svgArt('apron',shirt('#e56860','#fff3d9')+`
+ <path d="M174 305V361Q210 369 246 361V305H233V327H187V305Z" fill="#fff5da"/>
+ <path d="M190 343H230V358H190Z" fill="#e5a777" stroke-width="3"/>
+ <use href="#heart" transform="translate(210 347) scale(.62)"/>`,'#793f36')
+);
+
+const ripples=repeat(17,i=>`<path d="M${(i*179)%413} ${245+i*17%76}h${10+i%4*7}" stroke="#cdffff" stroke-width="3" opacity=".65"/>`);
+const shroom=`<g id="mushroom">
+ <path d="M-14 0L-9-54H9L14 0" fill="#ffe9c6" stroke="#b17854" stroke-width="3"/>
+ <path d="M-44-41C-32-106 32-106 44-41Q0-25-44-41" fill="#db5c52" stroke="#994937" stroke-width="3"/>
+ <g fill="#fff1d7"><circle cx="-18" cy="-61" r="8"/><circle cx="17" cy="-54" r="7"/><circle cy="-74" r="6"/></g></g>`;
+const coast=`<path d="M0 347Q61 274 138 322Q198 354 284 312Q343 287 420 333V480H0Z" fill="#91bb87"/>
+ <use href="#bush" x="-37" y="339" color="#39816a"/><use href="#bush" x="364" y="339" color="#68a376"/>
+ ${repeat(12,i=>`<use href="#daisy" transform="translate(${(i*97)%420} ${331+i*13%74}) scale(.68)"/>`)}`;
+scenery.push(
+ landscape('beacon',`
+ <rect y="230" width="420" height="197" fill="#56b9c7"/>${ripples}
+ <path d="M264 262L294 226L345 219L420 208V277L374 265Z" fill="#6f8686"/>
+ <path d="M312 226L323 156H351L362 226Z" fill="#fff0d9" stroke="#825456" stroke-width="3"/>
+ <path d="M319 177H355L358 195H316Z" fill="#dd5548"/>
+ <rect x="323" y="135" width="28" height="23" rx="2" fill="#ffda72" stroke="#49415b" stroke-width="4"/>
+ <path d="M315 135L337 116L359 135ZM313 158H361M337 116V102" fill="#e64f44" stroke="#474354" stroke-width="4"/>
+ <path d="M0 257L55 233L129 247L172 276L0 293" fill="#78a5a6"/>
+ <path d="M56 184Q67 181 71 193Q74 181 86 181M84 205Q96 201 100 212Q103 201 113 199" fill="none" stroke="#537385" stroke-width="3"/>
+ ${coast}`,
+ '<path d="M324 140L0 126V216L324 151" fill="#ffeda2" opacity=".25"/><circle cx="336" cy="146" r="21" fill="#ffce6b" opacity=".26"/><rect x="325" y="139" width="23" height="17" fill="#fff9b2"/>'),
+ landscape('grove',`
+ ${repeat(8,i=>`<use href="#pine" transform="translate(${i*65-14} 292) scale(1.5 ${1+i%3*.4})"/>`)}
+ <path d="M0 254Q210 217 420 273V480H0Z" fill="#9cc976"/>
+ <path d="M-25 331Q31 268 9 94L47 54L61 177Q114 137 132 73Q128 149 61 196Q53 290 93 310Z" fill="#795348"/>
+ <path d="M399 23Q350 224 393 260L353 321L440 326V27Z" fill="#80524a"/>
+ ${repeat(9,i=>`<circle cx="${i*53}" cy="${[77,26,-7,2,5,-12,21,32,92][i]}" r="74" fill="${i%2?'#559963':'#69ab64'}"/>`)}
+ ${coast}${shroom}
+ <use href="#mushroom" transform="translate(60 337) scale(1.23)"/><use href="#mushroom" transform="translate(98 346) scale(.62)"/>
+ <use href="#mushroom" transform="translate(366 313) scale(.92)"/><use href="#mushroom" transform="translate(395 333) scale(.47)"/>`,
+ '<use href="#fireflies"/><use href="#fireflies" transform="translate(-18 -96)"/><g fill="#ffea8a" opacity=".19"><circle cx="57" cy="256" r="42"/><circle cx="363" cy="247" r="30"/></g>'),
+ landscape('arctic',`
+ <path d="M0 216Q79 235 98 217L148 173L184 206L206 193L294 230L385 168L420 195V251H0" fill="#98bbda"/>
+ <rect y="233" width="420" height="207" fill="#69b5d4"/>${ripples}
+ <path d="M0 285Q82 304 117 314Q182 335 271 310L420 276V480H0" fill="#e0f3fe"/>
+ <path d="M302 280Q311 206 389 224Q421 235 430 280Z" fill="#e7faff" stroke="#a0c7dc" stroke-width="4"/>
+ <path d="M312 256H418M329 238H395M352 238V256M383 238V256M370 256V279M395 256V279" stroke="#91bed8" stroke-width="3"/>
+ <path d="M304 281Q299 241 337 249Q351 253 354 281" fill="#ecfaff" stroke="#99c1d9" stroke-width="4"/>
+ <path d="M311 280Q319 244 339 280Z" fill="#628eaf"/>
+ <use href="#pine" transform="translate(27 346) scale(1.44)"/><use href="#pine" transform="translate(80 328) scale(.81)"/>
+ <path d="M0 333Q40 309 124 343T420 322V480H0" fill="#f2fcff"/>`,
+ `<linearGradient id="veil" x2="0" y2="1"><stop stop-color="#8bf6f3" stop-opacity="0"/><stop offset=".62" stop-color="#72f2bd" stop-opacity=".75"/><stop offset="1" stop-color="#c1a1ff" stop-opacity=".27"/></linearGradient>
+ <path d="M0 115Q85 53 184 91T420 32V111Q276 185 180 145T0 169Z" fill="url(#veil)"/>
+ <path d="M0 58Q87 94 160 44T420 76V141Q239 66 132 128T0 154Z" fill="url(#veil)" opacity=".66"/>
+ <path d="M311 280Q319 244 339 280Z" fill="#ffe895"/><circle cx="325" cy="269" r="20" fill="#ffca62" opacity=".16"/>`)
+);
 document.getElementById('accessories').innerHTML=skyArt+capArt.join('')+outfitArt.join('')+scenery.join('');
