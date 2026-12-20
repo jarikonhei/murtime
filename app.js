@@ -867,7 +867,30 @@ function syncTime(){
  if(lastDay!==key(d)){summary();if(currentSheet==='report')stats()}
 }
 // Animate real SVG nodes on the stage. Shop thumbnails reference the static originals.
+// This preview is session-only and never becomes an equipped or purchasable item.
+let orchardPreview=false;
+function orchardLayers(stage){
+ const clouds=$('clouds').cloneNode(true);
+ clouds.removeAttribute('id');
+ clouds.classList.add('orchardClouds');
+ stage.append(clouds);
+ const night=document.createElementNS(stage.namespaceURI,'g');
+ night.classList.add('afterDark');
+ night.innerHTML=flyingLights;
+ stage.append(night);
+ for(const [i,x] of [42,118,268,56,188,90,311,136,20].entries()){
+  const origin=document.createElementNS(stage.namespaceURI,'g');
+  origin.setAttribute('transform',`translate(${x} ${42+i*29%95}) scale(${.6+i%4*.18})`);
+  const petal=document.createElementNS(stage.namespaceURI,'path');
+  petal.setAttribute('d','M-4 1Q-1-5 4-2Q4 3-4 1');
+  petal.classList.add('applePetal');
+  petal.style.animationDelay=-i*2.71+'s';
+  petal.style.animationDuration=9+i%4+'s';
+  origin.append(petal);stage.append(origin);
+ }
+}
 function setScene(place){
+ if(testing&&orchardPreview&&!shopping)place='orchard';
  const stage=$('newScene');
  if(stage.dataset.place===place)return;
  const meadow=place==='meadow';
@@ -875,6 +898,8 @@ function setScene(place){
  $('flowers').style.display=meadow?'':'none';
  stage.dataset.place=place;
  stage.replaceChildren();
+ document.body.classList.toggle('orchard',place==='orchard');
+ if(place==='orchard')return orchardLayers(stage);
  if(meadow)return;
  const scene=$(place).cloneNode(true);
  scene.removeAttribute('id');
@@ -1030,8 +1055,15 @@ $('tryTruffle').onclick=()=>{
  dress(progress().wearing);
  showTests();
 };
+$('tryOrchard').onclick=()=>{
+ if(!testing)return;
+ orchardPreview=!orchardPreview;
+ closeSheet();dress(s.wearing);
+};
 function showTests(){
  if(!testing)return;
+ $('tryOrchard').setAttribute('aria-pressed',String(orchardPreview));
+ $('tryOrchard').textContent=(orchardPreview?'✓ ':'') +t(orchardPreview?'restoreScene':'orchard');
  const selected=s.wearing.skin==='truffle';
  $('tryTruffle').setAttribute('aria-pressed',String(selected));
  $('tryTruffle').textContent=(selected?'✓ ':'')+itemName(truffleSkin)+' · '+t(selected?'switchBack':'trySkin');

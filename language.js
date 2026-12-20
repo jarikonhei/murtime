@@ -1,6 +1,8 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ orchard:['Meadow · Remake','Поляна · Ремейк','Pradera · Nueva versión'],
+ restoreScene:['Restore previous background','Вернуть прежний фон','Restaurar fondo anterior'],
  planner:['Planner','Планировщик','Agenda'],
  taskLists:['Task lists','Списки задач','Listas de tareas'],
  taskList:['List','Список','Lista'],

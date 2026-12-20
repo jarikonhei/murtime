@@ -424,8 +424,8 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 #demos button{background:var(--faint);color:var(--ink);border-radius:14px;padding:9px 4px;font-size:15px;font-weight:800;min-height:44px}
 #demos button:active{background:var(--selected)}
 
-#tryTruffle{display:block;width:100%;margin-top:14px;min-height:46px;border:2px dashed var(--active);color:var(--active);background:var(--selected);border-radius:15px;font-size:16px;font-weight:900}
-#tryTruffle[aria-pressed=true]{border-style:solid}
+:is(#tryTruffle,#tryOrchard){display:block;width:100%;margin-top:14px;min-height:46px;border:2px dashed var(--active);color:var(--active);background:var(--selected);border-radius:15px;font-size:16px;font-weight:900}
+:is(#tryTruffle,#tryOrchard)[aria-pressed=true]{border-style:solid}
 /* Shared body, with coat-specific fur, paws, tail and markings. */
 #land{--paws:#fff4db;--leg:var(--coat);--tip:#fff2d9;--bands:var(--stripe)}
 #trFarThigh,#trThigh{fill:var(--coat)}
@@ -548,3 +548,36 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 @container (max-width:315px){#deathButton span{position:absolute;clip-path:inset(50%);width:1px;height:1px}}
 #account{padding:16px;background:var(--faint);border-radius:18px;margin-bottom:16px;overflow-wrap:anywhere}
 #account .primary{margin:12px 0 3px;height:46px}
+
+/* Admin preview. Both halves of the artwork use the same landscape coordinates. */
+.orchard #scene::before{
+ content:'';position:absolute;inset:0;
+ background:url('./orchard.webp') left center / 200% 100% no-repeat;
+}
+.orchard.night #scene::before{background-position:right center}
+.orchard .orchardClouds{opacity:.28;filter:blur(6px);animation:float 24s ease-in-out infinite alternate}
+.orchard.night .orchardClouds{opacity:.09}
+.orchard #rug{filter:drop-shadow(0 5px 7px #2339164d)}
+.orchard .applePetal{fill:#fff5ed;stroke:#ffc7b6;stroke-width:.55;opacity:0}
+.orchard.night .applePetal{fill:#a8c8f6;stroke:#83a6df}
+@media(prefers-reduced-motion:no-preference){
+ .applePetal{animation:appleFall linear infinite}
+}
+@keyframes appleFall{
+ 0%{transform:translate(0,0) rotate(0);opacity:0}
+ 16%{transform:translate(28px,34px) rotate(95deg);opacity:.88}
+ 39%{transform:translate(7px,91px) rotate(194deg) scaleY(.42)}
+ 70%{transform:translate(62px,166px) rotate(290deg);opacity:.78}
+ 100%{transform:translate(39px,258px) rotate(510deg) scaleY(.6);opacity:0}
+}
+@media(max-width:599px) and (orientation:portrait){
+ .orchard #adminButton{box-shadow:0 2px 8px #11231c55}
+}
+.orchard.night #rug{opacity:1;filter:drop-shadow(0 5px 8px #041a37) saturate(.78) brightness(.72)}
+@supports (width:1cqh){
+ .orchard #scene{container-type:size}
+ .orchard #scene::before{
+  width:max(100%,78cqh);height:max(100%,78cqw);
+  inset:auto auto 50% 86%;transform:translate(-86%,50%);
+ }
+}
