@@ -33,28 +33,36 @@ main{position:relative;overflow:hidden;max-width:none}
  @keyframes tabPop{50%{transform:translateY(-3px) scale(1.08)}}
 }
 
-/* Streak, deaths and coins. */
+/* Streak, deaths, coins and friends. */
 header{container-type:inline-size}
-header :is(#streakButton,#deathButton,#wallet){
+header :is(#streakButton,#deathButton,#wallet,#friendsButton){
  background:var(--float);height:41px;border-radius:17px;min-width:0;
  gap:4px;padding:0 10px;font-weight:900;font-size:16px;
  box-shadow:0 3px 0 #2549391c;color:var(--ink);white-space:nowrap;
 }
-header :is(#streakButton,#deathButton,#wallet) b{font-weight:1000}
+header :is(#streakButton,#deathButton,#wallet,#friendsButton) b{font-weight:1000}
+header .brand{flex:1;min-width:0;container:logo / inline-size}
+header .brand span{font-size:min(1em,17cqw)}
+@container logo (max-width:89px){header .brand span{display:none}}
+#friendsButton svg{width:22px;height:22px;stroke:none;fill:#7959ae}
+.night #friendsButton svg{fill:#c8b1ff}
 #deathButton svg{width:22px;height:22px}
 #streakButton svg{height:24px;width:21px}
 .shopping header :is(#streakButton,#deathButton){display:none}
 @container(max-width:400px){
- header .brand{font-size:21px;gap:4px}
- header :is(#streakButton,#deathButton,#wallet){height:38px;padding:0 8px;gap:3px;font-size:15px}
+ header .brand{font-size:20px;gap:4px}
+ header :is(#streakButton,#deathButton,#wallet,#friendsButton){height:38px;padding:0 6px;gap:3px;font-size:15px}
 }
 @container(max-width:336px){
  header .brand{font-size:18px}
- header :is(#streakButton,#deathButton,#wallet){height:36px;padding:0 6px;gap:2px;font-size:14px}
+ header :is(#streakButton,#deathButton,#wallet,#friendsButton){height:36px;padding:0 6px;gap:2px;font-size:14px}
  header #shopTitle{font-size:17px}
 }
-@container(max-width:282px){
- header .brand span,header #shopTitle{display:none}
+@container(max-width:370px){
+ header #adminButton{padding-inline:6px;font-size:13px}
+}
+@container(max-width:344px){
+ .shopping header #shopTitle{display:none}
  header #exitShop{margin-right:auto}
 }
 
@@ -140,7 +148,7 @@ body[data-page=planner] #navigation:before{
  @media(min-width:760px){#pLists{max-height:calc(100dvh - var(--dock) - 50px)}}
  #drawerClip{--drawerTop:calc(var(--safe-top) + clamp(12px,4vh,45px));--handle:44px}
  #taskToggle{height:70px}
- header :is(#streakButton,#deathButton,#wallet){background:var(--faint);box-shadow:0 3px var(--line)}
+ header :is(#streakButton,#deathButton,#wallet,#friendsButton){background:var(--faint);box-shadow:0 3px var(--line)}
  #homeTasks{max-height:min(560px,100dvh - var(--drawerTop) - var(--safe-bottom) - 36px)}
  .tabPage .sheet{padding-inline:clamp(16px,2vw,32px)}
  body[data-page=planner] #planner{padding-bottom:16px}

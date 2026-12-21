@@ -1060,7 +1060,7 @@ function onboarding(){
   intro.showModal();$('introTitle').focus({preventScroll:true});
  }
 }
-$('openFriends').onclick=()=>openSheet('friends');
+$('friendsButton').onclick=$('openFriends').onclick=()=>navigate('friends');
 $('friendsBack').onclick=()=>openSheet('profile');
 $('peerBack').onclick=()=>openSheet('friends');
 $('friendLogin').onclick=()=>{openSheet('profile');if(!accountEmail)$('googleButton').click()};

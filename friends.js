@@ -38,7 +38,9 @@ function createFriends(t,ui){
   $('friendCode').placeholder=t('friendCode');
   $('friendTools').hidden=!session||!!error;
   $('friendLogin').hidden=!!session;
-  $('friendCount').textContent=accepted().length||'';
+  const count=accepted().length;
+  $('friendsTotal').textContent=count;
+  $('friendCount').textContent=count||'';
   notice(error);
   if(ui.view()==='friendProfile'&&!accepted().some(l=>peer(l)===selected))ui.show('friends');
   $('friendList').replaceChildren();
