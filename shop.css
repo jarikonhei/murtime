@@ -599,3 +599,4 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
  18%,74%{transform:translateY(-5px) rotate(-5deg)}
  45%,88%{transform:translateY(-2px) rotate(3deg)}
 }
+#shelf small s,#purchase s{opacity:.74;font-size:.9em} #shelf small s+b{color:var(--active);font-weight:1000}

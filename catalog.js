@@ -4,14 +4,14 @@ const catalog={
   ['ginger',0,'Ginger','Рыжик','Canela'],
   ['snow',10,'Snowball','Снежок','Nieve'],
   ['mist',10,'Silver','Дымок','Plata'],
-  ['mocha',10,'Mocha','Мокко','Moca'],
-  ['lilac',10,'Lilac','Сирень','Lila'],
-  ['rose',10,'Peach','Персик','Melocotón'],
-  ['onyx',10,'Black','Чёрный','Negro'],
-  ['tabby',10,'Grey tabby','Полосатик','Atigrado'],
-  ['truffle',15,'Truffle','Трюфель','Trufa'],
+  ['mocha',20,'Mocha','Мокко','Moca'],
+  ['lilac',20,'Lilac','Сирень','Lila'],
+  ['rose',20,'Peach','Персик','Melocotón'],
+  ['onyx',25,'Black','Чёрный','Negro'],
+  ['tabby',20,'Grey tabby','Полосатик','Atigrado'],
+  ['truffle',25,'Truffle','Трюфель','Trufa'],
   ['tiger',20,'Tiger','Тигр','Tigre'],
-  ['calico',10,'Calico','Трёхцветка','Tricolor'],
+  ['calico',25,'Calico','Трёхцветка','Tricolor'],
   ['siam',30,'Siamese','Сиамский','Siamés'],
   ['cosmos',30,'Stardust','Звёздный','Estelar']
  ],
@@ -19,15 +19,15 @@ const catalog={
   ['bare',0,'No hat','Без шляпки','Sin gorro'],
   ['sprout',3,'Sprout','Росток','Brote'],
   ['beret',4,'Beret','Берет','Boina'],
-  ['beanie',6,'Pom-pom','Помпон','Pompón'],
-  ['mage',8,'Wizard','Чародей','Mago'],
-  ['crown',10,'Crown','Корона','Corona'],
-  ['explorer',7,'Explorer','Шляпа туриста','Explorador'],
-  ['pirate',9,'Pirate','Пират','Pirata'],
-  ['chef',5,'Chef','Повар','Chef'],
-  ['straw',6,'Sun hat','Соломка','Pamela'],
-  ['graduate',8,'Graduate','Выпускник','Birrete'],
-  ['rabbit',10,'Bunny','Зайка','Conejito']
+  ['beanie',10,'Pom-pom','Помпон','Pompón'],
+  ['mage',15,'Wizard','Чародей','Mago'],
+  ['crown',15,'Crown','Корона','Corona'],
+  ['explorer',12,'Explorer','Шляпа туриста','Explorador'],
+  ['pirate',12,'Pirate','Пират','Pirata'],
+  ['chef',10,'Chef','Повар','Chef'],
+  ['straw',10,'Sun hat','Соломка','Pamela'],
+  ['graduate',12,'Graduate','Выпускник','Birrete'],
+  ['rabbit',15,'Bunny','Зайка','Conejito']
  ],
  suit:[
   ['classic',0,'Bell','Бубенчик','Cascabel'],
@@ -42,16 +42,22 @@ const catalog={
  ],
  place:[
   ['meadow',0,'Meadow','Поляна','Pradera'],
-  ['island',10,'Lagoon','Лагуна','Laguna'],
+  ['island',8,'Lagoon','Лагуна','Laguna'],
   ['alps',11,'Alps','Альпы','Alpes'],
   ['dunes',12,'Dunes','Дюны','Dunas'],
   ['city',13,'Rooftops','Крыши','Azoteas'],
   ['sakura',15,'Sakura','Сакура','Sakura'],
   ['beacon',12,'Lighthouse','Маяк','Faro'],
   ['grove',14,'Fairy woods','Чаща','Bosque'],
-  ['cabin',15,'Christmas cabin','Рождественский домик','Cabaña navideña'],
+  ['cabin',5,'Christmas cabin','Рождественский домик','Cabaña navideña'],
   ['arctic',15,'Polar lake','Заполярье','Lago polar']
  ]
+};
+const regularPrice={cabin:15};
+// Vertical offset and width relative to the center of the forehead.
+const hatFit={
+ sprout:[4,1],beret:[8,1],beanie:[9,.97],mage:[10,.92],crown:[9,1],
+ explorer:[12,.9],pirate:[15,.93],chef:[11,.94],straw:[9,.91],graduate:[15,.95],rabbit:[13,.95]
 };
 const giftSet={
  skin:['lyolik',0,'Лёлик','Лёлик','Лёлик'],

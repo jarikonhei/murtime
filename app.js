@@ -975,6 +975,8 @@ function dress({skin,hat,suit,place}){
  for(const side of ['leftEye','rightEye'])$(side).setAttribute('href','#'+eyeId(skin,side==='rightEye'));
  const colors=coats[skin];
  ['light','coat','shade','stripe','outline'].forEach((c,i)=>$('land').style.setProperty('--'+c,colors[i]));
+ const [drop,width]=hatFit[hat]||[0,1];
+ $('wornHat').setAttribute('transform',`translate(210 ${drop}) scale(${width} 1) translate(-210 0)`);
  $('wornHat').setAttribute('href',hat==='bare'?'':'#'+hat);
  $('wornSuit').setAttribute('href',suit==='classic'?'':'#'+suit);
  $('collar').style.display=suit==='classic'?'':'none';
@@ -1007,6 +1009,10 @@ function icon(id){
  const box={hat:'127 88 166 106',suit:'110 284 200 102',place:'0 62 420 310'}[category];
  return `<svg class="art" aria-hidden="true" viewBox="${box}" preserveAspectRatio="xMidYMid meet"><use href="#${id}"/>${id==='city'?'<use href="#stringLights"/>':''}</svg>`;
 }
+function priceMarkup([id,cost]){
+ const old=regularPrice[id];
+ return coinIcon+(old>cost?'<s>'+old+'</s> <b>'+cost+'</b>':cost);
+}
 function choose(item){
  selection=item;
  const caption=item[0]==='lyolik'?t('proud'):item[0]==='loveTee'?shirtPrint:'';
@@ -1021,7 +1027,7 @@ function choose(item){
  const gear=category==='hat'||category==='suit';
  if(active)action.textContent=t(gear?'equipped':'active');
  else if(owned(item))action.textContent=t(gear?'equip':'use')+' · '+itemName(item);
- else action.innerHTML=(short>0?t('need'):t('buy'))+' '+coinIcon+(short>0?short:cost);
+ else action.innerHTML=short>0?t('need')+' '+coinIcon+short:t('buy')+' '+priceMarkup(item);
 }
 function showSection(key,keepPosition=false){
  const scroll=keepPosition?$('shelf').scrollTop:0;
@@ -1036,7 +1042,7 @@ function showSection(key,keepPosition=false){
   const [id,cost]=item, b=document.createElement('button'),active=id===profile.wearing[key];
   b.dataset.id=id;
   if(item===gift)b.className='giftItem';
-  const price=active?'<span class="check">✓</span>':item===gift?t('gift'):owned(item)?t('owned'):coinIcon+cost;
+  const price=active?'<span class="check">✓</span>':item===gift?t('gift'):owned(item)?t('owned'):priceMarkup(item);
   b.innerHTML=icon(id)+'<span>'+itemName(item)+'</span><small>'+price+'</small>';
   b.setAttribute('aria-label',itemName(item)+' · '+(active?t('active'):item===gift?t('gift'):owned(item)?t('owned'):cost+' '+t('coin')));
   b.onclick=()=>choose(item);
