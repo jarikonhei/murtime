@@ -735,16 +735,24 @@ function renderPhase(ms){
   showStatus();
  }
  showTime(Math.ceil(remaining/1000));
- $('fill').style.width=Math.max(0,100-remaining/(length*600))+'%';
+ setElapsed(Math.max(0,100-remaining/(length*600)));
  const end=new Date(s.end);
  const label=t('until')+' '+two(end.getHours())+':'+two(end.getMinutes())+' · '+studyMinutes()+' '+t('min');
  if($('finish').textContent!==label)$('finish').textContent=label;
+}
+function setElapsed(percent,arc=percent){
+ $('fill').style.width=percent+'%';
+ $('elapsedArc').style.strokeDashoffset=100-arc;
 }
 function showTime(sec){
  const mins=Math.floor(sec/60);
  const prefix=s.watch?String(Math.floor(mins/60)).padStart(2,'0')+':'+two(mins%60):String(mins).padStart(2,'0');
  const str=prefix+':'+two(sec%60);
- if($('digits').textContent!==str)$('digits').textContent=str;
+ if($('digits').textContent!==str){
+  $('digits').textContent=str;
+  $('roomTime').textContent=str;
+  $('houseTimer').setAttribute('aria-label',t('expandTimer')+' · '+str);
+ }
 }
 let greetingTimer;
 function greet(){
@@ -794,7 +802,7 @@ function update(){
  if(run){timer=setInterval(tick,250);tick()}
 }
 function start(){
- closeSheet();
+ closeSheet();setRoomControls(false);
  document.body.classList.remove('fall');
  effect('start');
  s.extensions={};s.awayUntil=0;s.startedAt=Date.now();s.end=s.watch?null:s.startedAt+schedule(s).total*minute;s.mode='run';s.interrupted=false;
@@ -856,7 +864,7 @@ function tick(){
   const elapsed=Math.max(0,Date.now()-s.startedAt);
   showTime(Math.floor(elapsed/1000));
   const rem=Math.floor((watchTotal()+elapsed)/minute)%120;
-  $('fill').style.width=rem/1.2+'%';
+  setElapsed(rem/1.2,(elapsed%(120*minute))/(1.2*minute));
   const label=t('watchReward')+' · '+rem+'/120 '+t('min');
   if($('finish').textContent!==label)$('finish').textContent=label;
   if(lastDay!==key(new Date()))summary();
@@ -1002,7 +1010,12 @@ function renderProfile(){
 function syncProfile(){
  if(!memberMode()||cloudStatus!=='synced')return;
  const profile=progress();
- friends.shareHome({...profile.wearing,...catHouse.layout(profile.room)});
+ // Omit empty optional slots so rooms with the original four slots remain compatible.
+ const home=catHouse.layout(profile.room);
+ for(const k of Object.keys(home)){
+  if(!home[k]&&!['corner','sill','wall','floor'].includes(k))delete home[k];
+ }
+ friends.shareHome({...profile.wearing,...home});
  if(!s.member)return;
  const {name,bio,kind,color}=s.member;
  const history=studyHistory();
@@ -1206,6 +1219,7 @@ function showBalance(){
 }
 function syncTime(){
  const d=new Date(), h=d.getHours();
+ room.clock(d);
  const scheduled=s.theme==='auto'?(h<6||h>=18):s.theme==='dark';
  const night=previewNight===null?scheduled:previewNight;
  if(document.body.classList.contains('night')!==night||!document.body.dataset.lighting){
@@ -1239,7 +1253,23 @@ function setScene(place){
  }
 }
 let inside=false,visitor=null;
-const room=catHouse.create({edit:openShop,t,sound:playGuitar,change:syncAudio});
+let editingRoom=false;
+const room=catHouse.create({edit:selectSpot,t,sound:playGuitar,change:syncAudio});
+function setRoomControls(expanded){
+ document.body.classList.toggle('roomExpanded',expanded);
+ $('houseTimer').setAttribute('aria-expanded',String(expanded));
+}
+$('houseTimer').onclick=()=>setRoomControls(!document.body.classList.contains('roomExpanded'));
+$('decorate').onclick=()=>{if(!visitor)openShop(true)};
+$('housePan').addEventListener('click',()=>{if(inside&&!shopping)setRoomControls(false)});
+function selectSpot(slot){
+ $('roomFilter').value=slot;
+ showSection('interior');
+ room.focus(slot);
+}
+function decorSlot(item,profile){
+ return $('roomFilter').value||catHouse.findSlot(catHouse.layout(profile.room),item[0])||item[5];
+}
 function playGuitar(){
  if(!s.sound||recovery().left)return;
  audioReady();
@@ -1261,7 +1291,7 @@ function playGuitar(){
 }
 function enterRoom(guest=null){
  planner.close();closeSheet();speech.dismiss();
- inside=true;visitor=guest;
+ inside=true;visitor=guest;setRoomControls(false);
  $('houseLabel').textContent=guest?guest.name:t('enterHouse');
  dress(progress().wearing);
  $('leaveHouse').focus({preventScroll:true});
@@ -1291,9 +1321,18 @@ function dress(outfit){
  let {skin,hat,suit,place}=outfit;
  if(inRoom||preview){
   if(place==='cabin')place='arctic';
-  const layout=visitor?visitor.home:catHouse.layout(progress().room);
-  if(preview&&selection)layout[selection[5]]=selection[0];
-  room.show(layout,preview?'preview':visitor?'guest':'owner');
+  const profile=progress();
+  const layout=visitor?visitor.home:catHouse.layout(profile.room);
+  const slot=preview&&selection?decorSlot(selection,profile):$('roomFilter').value;
+  if(preview&&selection){
+   const old=catHouse.findSlot(layout,selection[0]);
+   if(old)layout[old]='';
+   layout[slot]=selection[0];
+  }
+  if(preview){
+   $('spotCaption').textContent=slot?[t(slot),selection?itemName(selection):''].filter(Boolean).join(' · '):t(editingRoom?'chooseSpot':'previewDecor');
+  }
+  room.show(layout,preview?(editingRoom?'edit':'preview'):visitor?'guest':'owner',preview?slot:'');
  }else room.hide();
  document.body.classList.toggle('dressed',suit!=='classic');
  $('land').dataset.skin=skin;
@@ -1340,27 +1379,39 @@ function priceMarkup([id,cost]){
 }
 function choose(item){
  selection=item;
- const caption=item[0]==='lyolik'?t('proud'):item[0]==='loveTee'?shirtPrint:'';
+ const caption=item?.[0]==='lyolik'?t('proud'):item?.[0]==='loveTee'?shirtPrint:'';
  $('giftCaption').textContent=caption;
  $('giftCaption').hidden=!caption;
  const decor=category==='interior';
  $('earning').hidden=!!caption||decor;
- $('roomFilter').hidden=!decor;
- dress({...progress().wearing,[category]:item[0]});
+ $('decorTools').hidden=!decor;
+ $('editDecor').setAttribute('aria-pressed',String(editingRoom));
+ dress(decor?progress().wearing:{...progress().wearing,[category]:item[0]});
+ if(!item){
+  $('purchase').disabled=true;$('purchase').textContent=t('pickDecor');
+  return;
+ }
  const active=placed(progress(),item), cost=item[1], short=cost-balance();
  for(const b of $('shelf').children)b.setAttribute('aria-pressed',String(b.dataset.id===item[0]));
  const action=$('purchase');
  action.disabled=active&&!decor||(!owned(item)&&short>0);
  const gear=category==='hat'||category==='suit';
  if(active)action.textContent=t(decor?'storeItem':gear?'equipped':'active');
- else if(decor&&owned(item))action.textContent=t('placeItem')+' · '+itemName(item);
+ else if(decor&&owned(item)){
+  const move=catHouse.findSlot(catHouse.layout(progress().room),item[0]);
+  action.textContent=t(move?'moveItem':'placeItem')+' · '+itemName(item);
+ }
  else if(owned(item))action.textContent=t(gear?'equip':'use')+' · '+itemName(item);
  else action.innerHTML=short>0?t('need')+' '+coinIcon+short:t('buy')+' '+priceMarkup(item);
 }
 function placed(profile,item){
- return item[0]===(category==='interior'?profile.room[item[5]]?.id:profile.wearing[category]);
+ return item[0]===(category==='interior'?profile.room[decorSlot(item,profile)]?.id:profile.wearing[category]);
 }
-$('roomFilter').onchange=()=>showSection('interior');
+$('roomFilter').onchange=()=>selectSpot($('roomFilter').value);
+$('editDecor').onclick=()=>{
+ editingRoom=!editingRoom;
+ choose(selection);
+};
 function showSection(key,keepPosition=false){
  const scroll=keepPosition?$('shelf').scrollTop:0;
  category=key;
@@ -1370,7 +1421,7 @@ function showSection(key,keepPosition=false){
  const profile=progress();
  const gift=(profile.giftUnlocked||(profile.pairUnlocked&&key!=='suit'))&&giftSet[key];
  const slot=$('roomFilter').value;
- const items=key==='interior'?catHouse.items.filter(i=>!slot||i[5]===slot):catalog[key].filter(item=>![belgorod,belgorod2].includes(item)||profile.belgorodUnlocked||owned(belgorod)||owned(belgorod2));
+ const items=key==='interior'?catHouse.items.filter(i=>!slot||catHouse.allowed(slot,i[0])):catalog[key].filter(item=>![belgorod,belgorod2].includes(item)||profile.belgorodUnlocked||owned(belgorod)||owned(belgorod2));
  if(gift)items.unshift(gift);
  for(const item of items){
   const [id,cost]=item, b=document.createElement('button'),active=placed(profile,item);
@@ -1379,17 +1430,22 @@ function showSection(key,keepPosition=false){
   const price=active?'<span class="check">✓</span>':item===gift?t('gift'):owned(item)?t('owned'):priceMarkup(item);
   b.innerHTML=(key==='interior'?catHouse.thumb(item):icon(id))+'<span>'+itemName(item)+'</span><small>'+price+'</small>';
   b.setAttribute('aria-label',itemName(item)+' · '+(active?t('active'):item===gift?t('gift'):owned(item)?t('owned'):cost+' '+t('coin')));
-  b.onclick=()=>choose(item);
+  b.onclick=()=>{
+   choose(item);
+   if(key==='interior')room.focus(decorSlot(item,progress()));
+  };
   $('shelf').appendChild(b);
  }
- choose((keepPosition&&items.includes(selection)?selection:null)||items.find(i=>placed(profile,i))||items[0]);
+ const selected=keepPosition&&items.includes(selection)?selection:null;
+ choose(selected||(key==='interior'?(slot?items.find(i=>placed(profile,i)):null):items.find(i=>placed(profile,i))||items[0]));
  const shelf=$('shelf'),active=shelf.querySelector('[aria-pressed=true]');
- shelf.scrollTop=keepPosition?scroll:gift?0:Math.max(0,active.offsetTop+active.offsetHeight-shelf.clientHeight);
+ shelf.scrollTop=keepPosition?scroll:gift||!active?0:Math.max(0,active.offsetTop+active.offsetHeight-shelf.clientHeight);
 
 }
-function openShop(slot=''){
- $('roomFilter').value=slot;
- if(slot)category='interior';
+function openShop(edit=false){
+ $('roomFilter').value='';
+ editingRoom=edit;
+ if(edit)category='interior';
  speech.dismiss();
  stopAct();
  shopping=true;
@@ -1407,12 +1463,14 @@ function openShop(slot=''){
  $('exitShop').focus({preventScroll:true});
 }
 function exitShop(){
+ const spot=inside&&category==='interior'?$('roomFilter').value:'';
  shopping=false;previewNight=null;
  document.body.classList.remove('shopping');
  syncNavigation();
  $('store').hidden=true;
  $('wallet').disabled=false;
  dress(progress().wearing);syncTime();showStatus();
+ if(spot)room.focus(spot);
  if(greetOnExit)greet();
  greetOnExit=false;
  $(inside?'leaveHouse':'wallet').focus({preventScroll:true});
@@ -1432,8 +1490,8 @@ $('purchase').onclick=()=>{
  }
  if(category==='skin'&&id==='truffle')previousSkin=progress().wearing.skin;
  if(decor){
-  const slot=selection[5],at=Math.max(Date.now(),(profile.room[slot]?.at||0)+1);
-  s={...s,room:{...s.room,[slot]:{id:placed(profile,selection)?'':id,at}}};
+  const changes=catHouse.move(profile.room,decorSlot(selection,profile),id);
+  s={...s,room:{...s.room,...changes}};
  }else s={...s,wearing:{...profile.wearing,[category]:id},wearingAt:Date.now()};
  if(!save()){
   s=previous;
@@ -1442,8 +1500,8 @@ $('purchase').onclick=()=>{
  if(buying)effect('buy');
  if(category==='skin')greetOnExit=id==='lyolik';
  showBalance();
- if(decor&&inside)exitShop();
- else showSection(category,true);
+ if(decor&&placed(profile,selection))selection=null;
+ showSection(category,true);
 };
 
 const demos={

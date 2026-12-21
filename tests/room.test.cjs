@@ -5,21 +5,22 @@ const {runInThisContext}=require('node:vm');
 const source=readFileSync(require.resolve('../room.js'),'utf8');
 const house=runInThisContext("const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');\n"+source+'\ncatHouse;');
 
-test('Each piece has a preview, translations and one valid position',()=>{
+test('Each piece has a preview, translations and only compatible positions',()=>{
  const ids=new Set();
  for(const item of house.items){
-  const [id,cost,en,ru,es,slot]=item;
+  const [id,cost,en,ru,es,...slots]=item;
   assert.ok(!ids.has(id)&&en&&ru&&es&&cost>0);
   ids.add(id);
   assert.match(house.thumb(item),/^<svg .*<\/svg>$/s);
-  assert.deepEqual(Object.keys(house.spaces).filter(k=>house.allowed(k,id)),[slot]);
+  assert.ok(slots.length);
+  assert.deepEqual(Object.keys(house.spaces).filter(k=>house.allowed(k,id)).sort(),slots.sort());
  }
 });
 
 test('Different devices can decorate separate spots and remove a piece',()=>{
  const a={sill:{id:'guitar',at:1},wall:{id:'starsArt',at:1}};
  const b={corner:{id:'hearth',at:2},wall:{id:'',at:3}};
- const expected={sill:'guitar',wall:'',corner:'hearth',floor:''};
+ const expected={...house.layout({}),sill:'guitar',wall:'',corner:'hearth',floor:''};
  for(const rows of [[a,b],[b,a],[b,a,b,undefined]])assert.deepEqual(house.layout(house.merge(rows)),expected);
 });
 
@@ -27,4 +28,24 @@ test('Invalid or misplaced items cannot displace a real purchase',()=>{
  const a={sill:{id:'guitar',at:1}};
  const b={sill:{id:'hearth',at:3},wall:{id:'unknown',at:1},floor:{id:'mouseToy',at:-1}};
  assert.deepEqual(house.merge([a,b]),a);
+});
+
+test('Moving, replacing and storing objects preserves older device edits without duplicates',()=>{
+ const original={seat:{id:'bearToy',at:2},armchair:{id:'starPillow',at:3},corner:{id:'hearth',at:5}};
+ const changes=house.move(original,'armchair','bearToy');
+ const moved=house.merge([changes,original]);
+ assert.equal(moved.seat.id,'');
+ assert.equal(moved.armchair.id,'bearToy');
+ assert.equal(moved.corner.id,'hearth');
+ assert.deepEqual(house.merge([original,changes]),moved);
+ const removed=house.merge([moved,house.move(moved,'armchair','bearToy'),original]);
+ assert.equal(house.findSlot(house.layout(removed),'bearToy'),undefined);
+ assert.throws(()=>house.move(original,'wall','hearth'));
+});
+test('Concurrent moves resolve to one position even if timestamps match',()=>{
+ const a={desk:{id:'cocoa',at:4}},b={teaTable:{id:'cocoa',at:4}};
+ const result=house.merge([a,b]);
+ assert.deepEqual(house.merge([b,a]),result);
+ assert.equal(Object.values(house.layout(result)).filter(id=>id==='cocoa').length,1);
+ assert.equal(house.merge([a,{teaTable:{id:'cocoa',at:5}}]).desk.id,'');
 });

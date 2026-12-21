@@ -57,12 +57,21 @@ service cloud.firestore {
         return id is string && id.matches('^[A-Za-z0-9]{1,32}$');
       }
       function validHome(d) {
-        return d.keys().hasOnly(['skin','hat','suit','place','corner','sill','wall','floor'])
+        return d.keys().hasOnly(['skin','hat','suit','place','corner','sill','wall','floor',
+          'deskArt','desk','seat','shelf','armchair','teaTable','garland','wallpaper'])
           && item(d.skin) && item(d.hat) && item(d.suit) && item(d.place)
           && d.corner in ['', 'hearth', 'library']
           && d.sill in ['', 'guitar', 'figTree']
           && d.wall in ['', 'hills', 'starsArt']
-          && d.floor in ['', 'yarnBall', 'mouseToy'];
+          && d.floor in ['', 'yarnBall', 'mouseToy']
+          && d.get('deskArt','') in ['', 'hills', 'starsArt']
+          && d.get('desk','') in ['', 'cocoa', 'journals', 'daisyPot', 'candleJar']
+          && d.get('teaTable','') in ['', 'cocoa', 'journals', 'daisyPot', 'candleJar']
+          && d.get('shelf','') in ['', 'cocoa', 'journals', 'daisyPot', 'candleJar', 'bearToy']
+          && d.get('seat','') in ['', 'yarnBall', 'mouseToy', 'bearToy', 'journals', 'starPillow']
+          && d.get('armchair','') in ['', 'yarnBall', 'mouseToy', 'bearToy', 'starPillow']
+          && d.get('garland','') in ['', 'amberLights', 'roseLights', 'mintLights', 'rainbowLights']
+          && d.get('wallpaper','') in ['', 'fernPaper', 'berryPaper', 'moonPaper'];
       }
       allow get: if signed() && (uid == request.auth.uid || linked(uid,request.auth.uid) || linked(request.auth.uid,uid));
       allow create, update: if signed() && uid == request.auth.uid && validHome(request.resource.data);
