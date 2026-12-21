@@ -8,7 +8,7 @@ body{background:var(--paper)}
 #ear path:first-child,#head [stroke="#753d28"],#head [stroke="#76412d"]{stroke:var(--outline)}
 header{gap:8px;width:min(91%,520px);color:var(--top);z-index:2}
 header .circle,#wallet{background:var(--float);box-shadow:0 2px 5px #203d4c10;color:var(--ink)}
-#exitShop,#shopTitle,#lighting,#sol,.night #luna,.shopping #settings,.shopping #stats,.shopping .brand,.shopping .controls{display:none}
+#exitShop,#shopTitle,#lighting,#sol,.night #luna,.shopping .brand,.shopping .controls{display:none}
 .night #sol{display:block}
 #shopTitle{font-weight:1000;letter-spacing:-.6px;font-size:22px;margin-right:auto}
 #shopTitle,.brand{text-shadow:0 1px 5px #ffffed70}
@@ -99,13 +99,7 @@ body.night{--ink:#eef2ff;--muted:#bcc6dc;--faint:#2a3553;--line:#3b4968;--paper:
 .dressed[data-mode=idle] #pet{transform:none}
 
 /* Session history and one-use shields */
-.footStats,.footStats button,#useShield,.itemInfo{display:flex;align-items:center;justify-content:center}
-.footStats{width:100%;gap:clamp(9px,3vw,18px);min-height:38px}
-.footStats #today,#deathButton{height:100%;font-size:clamp(13px,3.55vw,16px);gap:5px;color:var(--muted);white-space:nowrap}
-.footStats:before{content:'';width:1px;height:17px;background:var(--line);order:1}
-#deathButton{order:2}
-#deathButton b{color:var(--ink);font-weight:900}
-#deathButton svg{height:21px;width:21px}
+#useShield,.itemInfo{display:flex;align-items:center;justify-content:center}
 #shieldButton{display:none;gap:3px;border-radius:25px;height:44px;padding:0 10px;background:var(--float);font-weight:900}
 #shieldButton svg,#useShield svg,.itemInfo svg{height:26px;width:26px;stroke:none}
 #shieldButton span:last-child{color:var(--active);font-size:20px}
@@ -130,10 +124,8 @@ body.night{--ink:#eef2ff;--muted:#bcc6dc;--faint:#2a3553;--line:#3b4968;--paper:
  #shieldButton{height:39px;padding:0 7px;gap:2px}
  #shieldButton svg{width:21px;height:21px}
  .shopping #wallet{min-width:48px;padding:0 7px}
- .footStats{gap:8px}
 }
 @media(max-width:355px),(max-height:580px) and (orientation:landscape){
- .footStats #today,#deathButton{font-size:12px;gap:4px}
  #shieldButton span:last-child{display:none}
  .shopping header .circle{width:34px;height:34px}
  #shelf{grid-auto-rows:82px}
@@ -309,7 +301,8 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 
 /* Side by side on tablets, desktop and landscape phones */
 @media (min-width:600px),(orientation:landscape),(pointer:fine) and (min-width:540px){
- main{display:grid;max-width:none;padding:0;grid-template-columns:minmax(0,1fr) clamp(310px,43%,670px);grid-template-rows:auto minmax(0,1fr);background:var(--paper)}
+ body{--rail:clamp(310px,43vw,670px)}
+ main{display:grid;max-width:none;padding:0;grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto minmax(0,1fr);background:var(--paper)}
  .night main{background:var(--paper)}
  #scene{grid-row:1/3;grid-column:1;margin:0;min-width:0}
  header,.shopping header{position:static;transform:none;grid-column:2;grid-row:1;justify-self:center;width:min(91%,510px);max-width:none;padding:calc(var(--safe-top) + clamp(12px,4vh,45px)) env(safe-area-inset-right) 10px 0;gap:7px}
@@ -321,7 +314,6 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
  #digits{font-size:min(8vw,14vh,109px)}
  #status{font-size:clamp(16px,1.55vw,22px)}
  #choices button{font-size:clamp(13px,1.3vw,18px)}
- .footStats #today,#deathButton{font-size:clamp(12px,1.2vw,16px)}
  #store{width:min(91%,510px);min-height:266px;max-height:960px;flex-shrink:0}
  #shelf{grid-auto-rows:clamp(83px,33% - 8px,156px)}
  #shelf button{font-size:clamp(13px,1.3vw,16px)}
@@ -331,7 +323,7 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
  .sheet{padding:28px clamp(24px,4vw,39px);border-radius:26px;max-height:92dvh;width:min(92%,510px)}
 }
 @media (min-width:600px) and (orientation:portrait){
- main{grid-template-columns:minmax(0,1fr) max(316px,45%)}
+ body{--rail:max(316px,45vw)}
  #land{width:134%;left:-17%}
  #land>svg:last-child{transform:translateY(-9%)}
  #digits{font-size:10vw}
@@ -345,13 +337,12 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
  #wallet .bag,#shieldButton span:last-child{display:none}
  #shieldButton svg{width:20px}
  #digits{font-size:min(10vw,14vh)}
- .footStats{gap:7px}
  #tabs button{padding:0 2px}
  #go,#purchase{font-size:16px}
  .controls{width:93%}
 }
 @media (orientation:landscape) and (max-height:580px){
- main{grid-template-columns:minmax(0,1fr) max(290px,49%)}
+ body{--rail:max(290px,49vw)}
  header,.shopping header{padding-top:6px;padding-bottom:3px}
  #store{padding:3px 0 8px;gap:5px;min-height:223px}
  #shelf{grid-auto-rows:max(78px,45% - 4px)}
@@ -359,7 +350,6 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
  .controls{min-height:224px}
  #status{margin-top:0;font-size:15px}
  #go{height:42px}
- .footStats{min-height:29px}
  .timeRow{margin:0}
  #choices{margin:0}
  #choices button{height:32px}
@@ -529,9 +519,6 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 }
 
 /* Daily study streak */
-.footStats{container-type:inline-size;gap:clamp(6px,2vw,12px)}
-.footStats:before{display:none}
-#streakButton{order:1;gap:4px;padding:0 7px;height:34px;border-radius:14px;color:var(--muted);font-size:15px;font-weight:900;background:var(--faint)}
 #streakButton svg{width:19px;height:23px}
 #streakButton.lit{background:#ffebce;color:#944516}
 .night #streakButton.lit{background:#59362a;color:#ffda98}
@@ -544,7 +531,6 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 #lastSeven div:last-child b{outline:2px solid #f29743;outline-offset:1px}
 #dailyStatus{font-weight:900;color:var(--ink);font-size:17px;margin-bottom:8px}
 #viewStats{margin:22px 0 5px}
-@container (max-width:315px){#deathButton span{position:absolute;clip-path:inset(50%);width:1px;height:1px}}
 #account{padding:16px;background:var(--faint);border-radius:18px;margin-bottom:16px;overflow-wrap:anywhere}
 #account .primary{margin:12px 0 3px;height:46px}
 

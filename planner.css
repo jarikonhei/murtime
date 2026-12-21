@@ -1,17 +1,4 @@
-/* Keep the timer above a separate, scrollable daily checklist. */
-.shopping :is(#plannerButton,#homeTasks){display:none}
-header{container-type:inline-size}
-@container(max-width:410px){
- header .brand{font-size:19px;gap:3px}
- header .circle{width:37px;height:37px;flex:none}
- header #wallet{min-width:0;padding:0 7px;height:37px}
- header #wallet .bag{display:none}
-}
-@container(max-width:330px){
- header .brand span{display:none}
- header .brand svg{width:27px;height:27px}
-}
-#homeTasks{width:min(86vw,425px);margin:0 auto;border-top:1px solid var(--line);flex:none;min-height:0;display:flex;flex-direction:column}
+/* Quick task list, shared with the planner. */
 #homeTaskBar{display:flex;align-items:center;gap:6px;height:41px;flex:none}
 #homeTaskBar button{width:36px;height:36px;color:var(--active);border-radius:12px;flex:none}
 #homeTaskBar svg{width:21px}
@@ -20,22 +7,6 @@ header{container-type:inline-size}
 #homeAdd{margin-left:auto;background:var(--selected)}
 #homeRows{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .pHint{height:30px;font-size:14px;color:var(--muted);padding-left:9px}
-@media(max-width:599px) and (orientation:portrait){
- body:not(.shopping) .panel{height:calc(var(--area) + clamp(76px,11vh,104px));display:flex;flex-direction:column;overflow:auto}
- .controls{flex:none;height:calc(var(--area) - 50px);min-height:245px}
- #homeTasks{flex:1;padding-bottom:5px;min-height:92px}
- .controls .timeRow{margin-top:-4px}
-}
-@media(min-width:600px),(orientation:landscape),(pointer:fine) and (min-width:540px){
- body:not(.shopping) .panel{justify-content:safe center}
- .panel .controls{height:clamp(300px,55dvh,480px);margin:0 auto}
- #homeTasks{width:min(88%,460px);height:clamp(110px,27dvh,330px);padding-top:6px}
- #homeTaskBar{height:46px}
-}
-@media(orientation:landscape) and (max-height:580px){
- .panel .controls{height:calc(100dvh - 152px);min-height:232px}
- #homeTasks{height:103px;padding-top:0}
-}
 #planner,#pEditor{color:var(--ink);background:var(--paper);border:none;overscroll-behavior:contain;--card:#fff;--late:#ae492b;--gold:#bd6d00}
 .night :is(#planner,#pEditor){--card:#212e49;--late:#ffaf98;--gold:#ffce73}
 #planner{inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:var(--safe-top) env(safe-area-inset-right) var(--safe-bottom) env(safe-area-inset-left)}
@@ -142,65 +113,6 @@ header{container-type:inline-size}
  #pLists .pTab:nth-child(-n+3) svg{display:none}
  .pTab:nth-child(-n+3){padding:8px;font-size:13px}
 }
-@media(max-height:710px) and (orientation:portrait){
- .controls{height:calc(var(--area) - 32px)}
- .controls #status{margin-top:1px}
- .controls #digits{font-size:min(16vw,9dvh)}
- .controls .footStats{min-height:32px}
-}
-@media(max-height:580px) and (orientation:portrait){
- body:not(.shopping) .panel{height:343px}
- .controls{height:245px}
-}
-
-/* On phones the list header doubles as a handle. The rows scroll independently. */
-#taskToggle{display:none}
-@media(max-width:599px) and (orientation:portrait),(orientation:landscape) and (pointer:coarse) and (max-height:530px) and (max-width:1000px){
- body:not(.shopping) main:not(.tasksOpen) #homeRows{display:none}
- body:not(.shopping) #taskToggle{display:flex;margin-left:auto}
- body:not(.shopping) #homeAdd{margin-left:0}
- #taskToggle[aria-expanded=true] svg{transform:rotate(180deg)}
- #homeList{min-width:0}
- #homeCount{flex:none}
- #homeTaskBar{height:46px;gap:4px}
- #homeRows{min-height:0;overflow-y:auto}
- body[data-mode=run] #progress{min-height:0;font-size:13px}
- body[data-mode=run] .track{height:6px;margin:0 0 4px}
-}
-@media(max-width:599px) and (orientation:portrait){
- /* Reserve the same space for the scene in every timer state. */
- body:not(.shopping) main{
-  position:relative;overflow:hidden;
-  --space:calc(100dvh - var(--safe-top) - var(--safe-bottom));
-  --compact:clamp(277px,calc(var(--space)*.415),380px);
-  --expanded:max(335px,calc(var(--space)*.59));
-  padding-bottom:calc(var(--safe-bottom) + var(--compact));
- }
- body:not(.shopping) .panel{
-  position:absolute;bottom:var(--safe-bottom);width:100%;overflow:hidden;
-  height:var(--expanded);transform:translateY(calc(var(--expanded) - var(--compact)));
-  box-shadow:0 -6px 22px #162f2914;
- }
- body:not(.shopping) main.tasksOpen .panel{transform:translateY(0)}
- body:not(.shopping) .panel .controls{height:calc(var(--compact) - 51px);min-height:0;margin:0 auto}
- body:not(.shopping) #homeTasks{min-height:0}
- body:not(.shopping) .controls #digits{font-size:clamp(46px,7.6dvh,68px)}
- body:not(.shopping) #go{height:clamp(45px,6.4dvh,55px)}
- body:not(.shopping) main::after{content:"";position:absolute;inset:auto 0 0;height:var(--safe-bottom);background:var(--paper);z-index:2}
-}
-@media(max-width:599px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
- body:not(.shopping) .panel{transition:transform .46s cubic-bezier(.2,.78,.22,1)}
- body:not(.shopping) main:not(.tasksOpen) #homeRows{display:block;visibility:hidden;transition:visibility 0s .46s}
- #taskToggle svg{transition:transform .3s}
-}
-@media(orientation:landscape) and (pointer:coarse) and (max-height:530px) and (max-width:1000px){
- body:not(.shopping) main:not(.tasksOpen) #homeTasks{height:49px}
- body:not(.shopping) main.tasksOpen #homeTasks{flex:1;min-height:92px}
- body:not(.shopping) main:not(.tasksOpen) .panel .controls{height:calc(100dvh - 110px)}
- body[data-mode=run] #homeTaskBar{height:38px}
- body[data-mode=run] #homeRows .pRow{min-height:40px}
-}
-
 .controls .timeRow{justify-content:center;gap:clamp(12px,4vw,24px)}
 #editTime{position:relative;line-height:1}
 #editTime svg{position:absolute;left:calc(100% + 10px);width:19px;color:var(--active)}

@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="shop.css">
 <link rel="stylesheet" href="planner.css">
+<link rel="stylesheet" href="navigation.css">
 </head>
 <body data-mode="idle">
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -316,10 +317,24 @@
 <strong id="shopTitle" data-text="shop"></strong>
 <button id="shieldButton" data-label="shields"><svg><use href="#shield"/></svg><span id="stock">1</span><span aria-hidden="true">+</span></button>
 <button id="lighting" class="circle"><svg viewBox="0 0 24 24"><path id="luna" d="M21 14A9.4 9.4 0 0 1 10 3A9.4 9.4 0 1 0 21 14Z"/><g id="sol"><circle cx="12" cy="12" r="4.5"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.4 6.4M17.6 17.6L19 19M5 19L6.4 17.6M17.6 6.4L19 5"/></g></svg></button>
-<button id="wallet"><svg class="bag"><use href="#bag"/></svg><svg class="money"><use href="#coin"/></svg><b id="balance">0</b></button>
-<button class="circle" id="plannerButton" data-icon="tasks" data-label="planner"></button>
-<button data-label="report" class="circle" id="stats"><svg><use href="#bars"/></svg></button>
-<button data-label="options" class="circle" id="settings"><svg><use href="#gear"/></svg></button></header>
+<button id="streakButton" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#flame"/></svg><b id="streakValue">0</b></button>
+<button id="deathButton" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#ghost"/></svg><b id="deaths">0</b></button>
+<button id="wallet"><svg class="money"><use href="#coin"/></svg><b id="balance">0</b></button>
+</header>
+<div id="drawerClip">
+ <div id="taskDrawer">
+  <button id="taskToggle" data-label="toggleTasks" aria-controls="homeTasks" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+<section id="homeTasks" inert data-label="planner">
+ <div id="homeTaskBar">
+  <button id="homeOpen" data-icon="tasks" data-label="planner"></button>
+  <select id="homeList" data-label="taskLists"></select>
+  <span id="homeCount"></span>
+  <button data-label="addTask" data-icon="plus" id="homeAdd"></button>
+ </div>
+ <div id="homeRows"></div>
+</section>
+ </div>
+</div>
 <section class="panel">
 <div class="controls">
 <div id="status" role="status"></div>
@@ -332,20 +347,7 @@
 <div class="focusActions"><button class="primary" id="go"><svg><use href="#play"/></svg><span>Start focus session</span></button>
 <button id="planButton" data-label="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H6M12 7H21M3 17H12M18 17H21"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
 <button id="skipRest" data-text="skipRest" hidden></button></div>
-<div class="footStats"><button id="today"><svg><use href="#clock"/></svg><span data-text="today"></span> <b id="total">0 min</b></button>
-<button id="streakButton" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#flame"/></svg><b id="streakValue">0</b></button>
-<button id="deathButton"><svg><use href="#ghost"/></svg><span data-text="deaths"></span><b id="deaths">0</b></button></div>
 </div>
-<section id="homeTasks" data-label="planner">
- <div id="homeTaskBar">
-  <button id="homeOpen" data-icon="tasks" data-label="planner"></button>
-  <select id="homeList" data-label="taskLists"></select>
-  <span id="homeCount"></span>
-  <button id="taskToggle" data-label="toggleTasks" aria-controls="homeRows" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button>
-  <button data-label="addTask" data-icon="plus" id="homeAdd"></button>
- </div>
- <div id="homeRows"></div>
-</section>
 <section id="store" hidden>
 <div id="giftCaption" role="status" hidden></div>
 <div id="earning" class="earning"><svg class="money"><use href="#coin"/></svg><span data-text="reward"></span><div class="meter"><i id="earned"></i></div><b id="portion"></b></div>
@@ -355,6 +357,33 @@
 </section>
 </section>
 </main>
+<nav id="navigation" data-label="navigation">
+ <button data-page="home" data-label="home" aria-current="page">
+  <svg viewBox="0 0 32 32" aria-hidden="true" stroke="#95502e">
+   <path d="M5 13v13q0 3 3 3h16q3 0 3-3V13L16 5Z" fill="#ffce76"/>
+   <path d="M12.5 29v-7a3.5 3.5 0 0 1 7 0v7Z" fill="#bd7249"/>
+   <path d="M2.5 13.5 14 3.8q2-1.7 4 0l11.5 9.7c2.4 2.3-.7 6-3.3 4L16 9 5.8 17.5c-2.6 2-5.7-1.7-3.3-4Z" fill="#ff845c"/>
+  </svg>
+ </button>
+ <button id="plannerButton" data-page="planner" data-label="planner" data-icon="tasks"></button>
+ <button id="stats" data-page="report" data-label="report"><svg aria-hidden="true"><use href="#bars"/></svg></button>
+ <button id="shopButton" data-page="shop" data-label="shop">
+  <svg viewBox="0 0 32 32" stroke="#9b4d3c" aria-hidden="true">
+   <rect x="5" y="10" width="22" height="19" rx="3" fill="#ffe3a8"/>
+   <path d="M9 29v-8a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v8Z" fill="#bb7550"/>
+   <rect x="19" y="19" width="5" height="5" rx="1" fill="#89d9e7" stroke-width="1.6"/>
+   <path d="M2 11 5 5q.5-1.5 2-1.5h18q1.5 0 2 1.5l3 6v1a3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0Z" fill="#ff7666"/>
+   <path d="M11 4h5v8a3.5 3.5 0 0 1-7 0ZM21 4h4l2 1 3 6v1a3.5 3.5 0 0 1-7 0Z" fill="#fff6e5" stroke-width="1.6"/>
+  </svg>
+ </button>
+ <button id="profileButton" data-page="profile" data-label="profile">
+  <svg viewBox="0 0 32 32" stroke="#645090" aria-hidden="true">
+   <path d="M4 26c0-6 5-9 12-9s12 3 12 9q0 3-4 3H8q-4 0-4-3Z" fill="#ae92f1"/>
+   <circle cx="16" cy="10" r="7.4" fill="#c5afff"/>
+  </svg>
+ </button>
+ <button id="settings" data-page="options" data-label="options"><svg aria-hidden="true"><use href="#gear"/></svg></button>
+</nav>
 <dialog id="planner" aria-labelledby="plannerTitle">
  <div class="pWrap">
   <div class="pTop">
@@ -469,6 +498,15 @@
 <button id="tryTruffle"></button>
 <div id="demos"></div>
 <button class="primary" id="leaveAdmin" data-text="leaveAdmin"></button>
+</div>
+<div id="profile" hidden>
+ <div id="profileHero">
+  <div id="avatar"></div><strong id="skinName"></strong>
+ </div>
+ <div class="summary">
+  <div><small data-text="today"></small><strong id="total"></strong></div>
+  <div><small data-text="studyTime"></small><strong id="allTime"></strong></div>
+ </div>
 </div>
 <div id="options" hidden>
 <section id="account" hidden>

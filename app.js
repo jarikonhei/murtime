@@ -145,6 +145,7 @@ function translate(){
  document.querySelector('meta[name="apple-mobile-web-app-title"]').content=t('brand');
  document.querySelectorAll('[data-text]').forEach(el=>el.textContent=t(el.dataset.text));
  document.querySelectorAll('[data-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.label)));
+ for(const button of $('navigation').children)button.title=t(button.dataset.label);
  $('language').value=s.lang;
  $('theme').value=s.theme;
  promoMessage('');
@@ -428,6 +429,8 @@ function summary(){
  planner.refresh();
  const history=studyHistory();
  $('total').textContent=duration((history[lastDay]||[0])[0]);
+ $('allTime').textContent=duration(minutesEarned());
+ if(currentSheet==='profile')renderProfile();
  updateStreak(history);
 }
 // Local calendar boundaries keep day keys stable through clock changes.
@@ -892,16 +895,47 @@ $('deathButton').onclick=()=>openSheet('reset');
 $('shieldPay').onclick=()=>pay('shields');
 $('resetPay').onclick=()=>pay('reset');
 document.querySelectorAll('.cancel').forEach(el=>el.onclick=closeSheet);
+const tabPages=['options','report','profile'];
+function syncNavigation(){
+ const isTab=tabPages.includes(currentSheet);
+ const page=isTab?currentSheet:$('planner').open?'planner':shopping?'shop':'home';
+ document.body.dataset.page=page;
+ document.querySelector('main').inert=!!currentSheet||$('planner').open;
+ $('navigation').inert=!!currentSheet&&!isTab;
+ $('overlay').classList.toggle('tabPage',isTab);
+ document.querySelector('.sheet').setAttribute('aria-modal',String(!isTab));
+ for(const button of $('navigation').children){
+  if(button.dataset.page===page)button.setAttribute('aria-current','page');
+  else button.removeAttribute('aria-current');
+ }
+}
+function navigate(page){
+ if($('navigation').inert||$('pEditor').open)return;
+ if(currentSheet)closeSheet();
+ planner.close();
+ if(shopping&&page!=='shop')exitShop();
+ if(page==='planner')planner.show();
+ else if(page==='shop'){if(!shopping)openShop()}
+ else if(tabPages.includes(page))openSheet(page);
+ else syncNavigation();
+}
+for(const button of $('navigation').children)button.onclick=()=>navigate(button.dataset.page);
+function renderProfile(){
+ const skin=progress().wearing.skin;
+ $('avatar').innerHTML=icon(skin,'skin');
+ $('skinName').textContent=itemName([...catalog.skin,giftSet.skin].find(item=>item[0]===skin)||catalog.skin[0]);
+}
 function closeSheet(){
  if(s.interrupted&&currentSheet==='stop')return;
  $('overlay').hidden=true;currentSheet='';
- document.querySelector('main').removeAttribute('inert');
+ syncNavigation();
 }
 function openSheet(id){
  speech.dismiss();
  if(id==='stop')planner.close();
  currentSheet=id;
- if(id==='options'){renderAccount();$('redeem').reset();promoMessage('')}
+ if(id==='options'){$('options').prepend($('account'));renderAccount();$('redeem').reset();promoMessage('')}
+ if(id==='profile'){$('profile').append($('account'));renderAccount();renderProfile()}
  if(id==='report'){selectedDate=null;stats()}
  if(id==='streak')updateStreak();
  const forced=id==='stop'&&s.interrupted;
@@ -918,11 +952,9 @@ function openSheet(id){
   $('warning').textContent=t(recovery().left?'recoveryWarning':canShield?'shieldWarning':'warning');
   $('confirm').textContent=t(canShield?'noShield':'confirm');
  }
- ['options','report','stop','reset','shields','wipe','plan','keypad','admin','streak'].forEach(item=>$(item).hidden=item!==id);
- $('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0;document.querySelector('main').setAttribute('inert','');$(forced?'useShield':'close').focus();
+ [...tabPages,'stop','reset','shields','wipe','plan','keypad','admin','streak'].forEach(item=>$(item).hidden=item!==id);
+ $('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0;syncNavigation();$(forced?'useShield':'close').focus();
 }
-$('stats').onclick=()=>openSheet('report');
-$('today').onclick=()=>{period='week';openSheet('report')};
 $('clearProgress').onclick=()=>{if(s.mode!=='run')openSheet('wipe')};
 $('wipeConfirm').onclick=()=>{
  if(currentSheet!=='wipe'||s.mode==='run'||accountEmail)return;
@@ -937,11 +969,12 @@ $('wipeConfirm').onclick=()=>{
  closeSheet();update();
  $('go').focus();
 };
-$('settings').onclick=()=>openSheet('options');
 $('overlay').onclick=e=>{if(e.target===$('overlay'))closeSheet()};
 $('close').onclick=$('stay').onclick=closeSheet;
 window.back=()=>{if(currentSheet){closeSheet();return true}if(planner.back())return true;if(shopping){exitShop();return true}return false};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('pEditor').open)window.back();
+});
 function showVolume(){
  $('ambience').disabled=!s.sound;
  $('volumeValue').textContent=s.ambience+'%';
@@ -993,6 +1026,7 @@ function showBalance(){
  const amount=balance();
  $('balance').textContent=amount;
  $('deaths').textContent=progress().deaths;
+ $('deathButton').setAttribute('aria-label',t('deaths')+' · '+progress().deaths);
  $('stock').textContent=progress().shields;
  $('shieldButton').setAttribute('aria-label',t('shields')+' · '+progress().shields);
  $('wallet').setAttribute('aria-label',t('shop')+' · '+t('coin')+' '+amount);
@@ -1047,8 +1081,8 @@ function dress({skin,hat,suit,place}){
  $('collar').style.display=suit==='classic'?'':'none';
  setScene(place);syncAudio();
 }
-function icon(id){
- if(category==='skin'){
+function icon(id,type=category){
+ if(type==='skin'){
   const [,fur,,stripe,outline]=coats[id];
   const dark=['onyx','siam','cosmos'].includes(id);
   const muzzle=['onyx','tabby'].includes(id)?fur:id==='siam'?'#795345':'#fff5df';
@@ -1071,7 +1105,7 @@ function icon(id){
   <path d="M47 52L50 55L53 52ZM42 58Q47 63 50 56Q53 63 58 58" fill="none" stroke="${dark?'#ffbaac':outline}" stroke-width="3"/>
   </g></svg>`;
  }
- const box={hat:'127 88 166 106',suit:'110 284 200 102',place:'0 62 420 310'}[category];
+ const box={hat:'127 88 166 106',suit:'110 284 200 102',place:'0 62 420 310'}[type];
  return `<svg class="art" aria-hidden="true" viewBox="${box}" preserveAspectRatio="xMidYMid meet"><use href="#${id}"/>${id==='city'?'<use href="#stringLights"/>':''}</svg>`;
 }
 function priceMarkup([id,cost]){
@@ -1124,6 +1158,7 @@ function openShop(){
  stopAct();
  shopping=true;
  document.body.classList.add('shopping');
+ syncNavigation();
  $('wallet').disabled=true;
  $('store').hidden=false;
  $('tabs').replaceChildren();
@@ -1138,6 +1173,7 @@ function openShop(){
 function exitShop(){
  shopping=false;previewNight=null;
  document.body.classList.remove('shopping');
+ syncNavigation();
  $('store').hidden=true;
  $('wallet').disabled=false;
  dress(progress().wearing);syncTime();showStatus();
@@ -1145,7 +1181,7 @@ function exitShop(){
  greetOnExit=false;
  $('wallet').focus({preventScroll:true});
 }
-$('wallet').onclick=openShop;
+$('wallet').onclick=()=>navigate('shop');
 $('exitShop').onclick=exitShop;
 $('lighting').onclick=()=>{previewNight=!document.body.classList.contains('night');syncTime()};
 $('purchase').onclick=()=>{
@@ -1262,6 +1298,7 @@ $('gtReminder').onclick=()=>{
  $('gtPanel').scrollIntoView({block:'center'});
 };
 const planner=createPlanner({
+ onPageChange:syncNavigation,
  googleWrite:row=>taskSync.write(row),
  t,onComplete:()=>effect('task'),
  read:()=>({home:s.homeList,sources:[s.planner,taskSync.read(),
@@ -1333,6 +1370,7 @@ function createSpeech(){
  return {sync,say,dismiss};
 }
 const speech=createSpeech();
+syncNavigation();
 translate();
 syncTime();
 setInterval(syncTime,1000);

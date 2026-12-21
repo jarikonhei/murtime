@@ -1,6 +1,9 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ navigation:['Navigation','Навигация','Navegación'],
+ home:['Home','Главная','Inicio'],
+ profile:['Profile','Профиль','Perfil'],
  deadlines:['Deadlines','Дедлайны','Fechas límite'],
  deadline:['Deadline','Дедлайн','Fecha límite'],
  dlAll:['All deadlines','Все сроки','Todas las fechas'],

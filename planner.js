@@ -1,4 +1,4 @@
-function createPlanner({t,read,write,googleWrite,selectHome,onComplete}){
+function createPlanner({t,read,write,googleWrite,selectHome,onComplete,onPageChange}){
  const $=id=>document.getElementById(id);
  const model=plannerModel,{id,day,date,shift}=model;
  const today=()=>day(new Date());
@@ -38,33 +38,34 @@ function createPlanner({t,read,write,googleWrite,selectHome,onComplete}){
   format(value,{day:'numeric',month:'short',...(value.slice(0,4)!==today().slice(0,4)?{year:'numeric'}:{})});
  const monthStart=d=>d.slice(0,7)+'-01';
  let month,current,lists,tasks,home,view='today',selected='',byDate=true,editing,subs;
- // This is a temporary view preference. Starting or finishing a session resets it.
- const phone=matchMedia('(max-width:599px) and (orientation:portrait), (orientation:landscape) and (pointer:coarse) and (max-height:530px) and (max-width:1000px)');
  const main=document.querySelector('main');
+ const drawer=$('taskDrawer'),toggle=$('taskToggle');
  const running=()=>document.body.dataset.mode==='run';
  let gesture=null,lastRun=false;
  function reveal(open){
   main.classList.toggle('tasksOpen',open);
-  $('taskToggle').setAttribute('aria-expanded',String(open));
-  if(!open)$('homeRows').scrollTop=0;
+  toggle.setAttribute('aria-expanded',String(open));
+  $('homeTasks').inert=!open;
  }
- function toggle(){reveal(!main.classList.contains('tasksOpen'))}
- $('taskToggle').onclick=toggle;
- main.addEventListener('touchstart',e=>{
-  gesture=null;
-  if(!phone.matches||e.touches.length!==1||document.body.classList.contains('shopping'))return;
-  if(e.target.closest('#homeRows')&&$('homeRows').scrollTop>0)return;
-  gesture=e.touches[0];
+ toggle.onclick=()=>reveal($('homeTasks').inert);
+ main.addEventListener('pointerdown',e=>{
+  if(!drawer.contains(e.target))reveal(false);
+ });
+ // Accept a swipe on the handle or list without stealing vertical list scroll.
+ drawer.addEventListener('touchstart',e=>{
+  gesture=e.touches.length===1?e.touches[0]:null;
  },{passive:true});
- main.addEventListener('touchcancel',()=>{gesture=null});
- main.addEventListener('touchend',e=>{
+ drawer.addEventListener('touchcancel',()=>{gesture=null});
+ drawer.addEventListener('touchend',e=>{
   const start=gesture;
   gesture=null;
   if(!start||e.touches.length)return;
-  const end=e.changedTouches[0];
-  const dy=end.clientY-start.clientY;
-  if(Math.abs(dy)>42&&Math.abs(dy)>1.4*Math.abs(end.clientX-start.clientX))reveal(dy<0);
- },{passive:true});
+  const end=e.changedTouches[0],dx=end.clientX-start.clientX;
+  if(Math.abs(dx)>32&&Math.abs(dx)>1.4*Math.abs(end.clientY-start.clientY)){
+   if(e.cancelable)e.preventDefault();
+   reveal(dx<0);
+  }
+ },{passive:false});
  function refresh(){
   if(lastRun!==running()){lastRun=running();reveal(false)}
   const data=read();
@@ -274,10 +275,19 @@ function createPlanner({t,read,write,googleWrite,selectHome,onComplete}){
  $('pDate').onchange=e=>pick(e.target.value);
  $('pSearch').oninput=renderRows;
  $('pSort').onclick=()=>{byDate=!byDate;render()};
- function show(k){panel.showModal();panel.scrollTop=0;switchView(k)}
+ function show(k=view){
+  reveal(false);
+  panel.show();
+  onPageChange();
+  panel.scrollTop=0;
+  switchView(k);
+ }
+ function closePanel(){
+  panel.close();
+  onPageChange();
+ }
  function openHome(){show(home)}
- $('plannerButton').onclick=()=>show(view);
- $('pBack').onclick=()=>panel.close();
+ $('pBack').onclick=closePanel;
  $('homeOpen').onclick=openHome;
  $('homeList').onchange=e=>{selectHome(e.target.value);$('homeRows').scrollTop=0;refresh()};
  function add(k,due){
@@ -385,13 +395,13 @@ function createPlanner({t,read,write,googleWrite,selectHome,onComplete}){
  };
  function back(){
   if(editor.open){editor.close();return true}
-  if(panel.open){panel.close();return true}
-  if(phone.matches&&!document.body.classList.contains('shopping')&&main.classList.contains('tasksOpen')){reveal(false);return true}
+  if(panel.open){closePanel();return true}
+  if(main.classList.contains('tasksOpen')){reveal(false);toggle.focus();return true}
   return false;
  }
  function todayTitles(){
   const date=today();
   return tasks.filter(task=>task.due===date&&!task.completed).map(task=>task.title);
  }
- return {refresh,back,todayTitles,close(){editor.close();panel.close()}};
+ return {refresh,back,show,todayTitles,close(){editor.close();reveal(false);if(panel.open)closePanel()}};
 }
