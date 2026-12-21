@@ -64,9 +64,10 @@ function createAmbience(){
    tracks.delete(name);retry.set(name,Date.now()+20000);
   }
  }
- return function mix(ctx,place,night,volume){
+ return function mix(ctx,place,night,volume,fire){
   if(!ctx)return;
   const layers=volume>0?soundscape(place,night):{};
+  if(volume>0&&fire)layers.fire=.85;
   for(const [name,track] of tracks){
    if(layers[name])continue;
    tracks.delete(name);track.abort.abort();

@@ -2,7 +2,39 @@ function createFriends(t,ui){
  const $=id=>document.getElementById(id);
  let session=null,title='',links=[],last='',error='',titleStops=[];
  const statuses=new Map(),profiles=new Map();
- let selected='',sent='';
+ let selected='',sent='',sentHome='';
+ function shareHome(data){
+  if(!session)return;
+  const fingerprint=JSON.stringify(data);
+  if(sentHome===fingerprint)return;
+  sentHome=fingerprint;
+  const owner=session,{api,db,uid}=owner;
+  api.setDoc(api.doc(db,'homes',uid),data).catch(()=>{
+   if(session===owner&&sentHome===fingerprint)sentHome='';
+  });
+ }
+ $('visitHouse').onclick=async()=>{
+  const owner=session,uid=selected;
+  if(!owner||!accepted().some(l=>peer(l)===uid))return;
+  const {api,db}=owner;
+  const active=()=>session===owner&&selected===uid&&ui.view()==='friendProfile'&&accepted().some(l=>peer(l)===uid);
+  $('visitError').hidden=true;
+  $('visitHouse').disabled=true;
+  try{
+   const home=(await api.getDocFromServer(api.doc(db,'homes',uid))).data();
+   if(!active())return;
+   if(home)ui.visit({uid,home,name:$('peerHero').querySelector('strong').textContent});
+   else{
+    $('visitError').textContent=t('noHouse');
+    $('visitError').hidden=false;
+   }
+  }catch{
+   if(active()){
+    $('visitError').textContent=t('houseError');
+    $('visitError').hidden=false;
+   }
+  }finally{$('visitHouse').disabled=false}
+ };
  function share(data){
   if(!session)return;
   const fingerprint=JSON.stringify(data);
@@ -38,6 +70,7 @@ function createFriends(t,ui){
   $('friendCode').placeholder=t('friendCode');
   $('friendTools').hidden=!session||!!error;
   $('friendLogin').hidden=!!session;
+  ui.checkVisit(accepted().map(peer));
   const count=accepted().length;
   $('friendsTotal').textContent=count;
   $('friendCount').textContent=count||'';
@@ -74,7 +107,7 @@ function createFriends(t,ui){
     name.textContent=data?.name||fallback;
     label.textContent=activity(uid);
     text.append(name,label);open.append(pic,text);
-    open.onclick=()=>{selected=uid;detail(uid,fallback);ui.show('friendProfile')};
+    open.onclick=()=>{selected=uid;$('visitError').hidden=true;detail(uid,fallback);ui.show('friendProfile')};
     if(selected===uid&&ui.view()==='friendProfile')detail(uid,fallback);
     row.append(open);
    }else add('b',fallback);
@@ -129,7 +162,7 @@ function createFriends(t,ui){
  }
  function bind(next){
   if(session){links=[];publish();session.stop()}
-  sent='';$('profileError').hidden=true;
+  sentHome='';sent='';$('profileError').hidden=true;
   session=next;links=[];last='';error='';clearPeers();render();
   if(!session)return;
   const {uid,db,api}=session;
@@ -154,5 +187,5 @@ function createFriends(t,ui){
  }
  document.addEventListener('visibilitychange',()=>publish());
  setInterval(()=>{if(session&&links.length){publish(title,true);render()}},90000);
- return {bind,publish,render,share};
+ return {bind,publish,render,share,shareHome};
 }

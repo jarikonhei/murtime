@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="shop.css">
 <link rel="stylesheet" href="planner.css">
 <link rel="stylesheet" href="navigation.css">
+<link rel="stylesheet" href="room.css">
 </head>
 <body data-mode="idle">
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -67,7 +68,8 @@
 <pattern id="picnic" width="50" height="33" patternUnits="userSpaceOnUse" patternTransform="skewX(-12) rotate(-3)"><rect width="51" height="34" fill="#fff3d2"/><path d="M0 0H25V34H0ZM0 0" fill="#f38b65" opacity=".52"/><rect width="51" height="16.5" fill="#ee6951" opacity=".47"/></pattern>
 <g id="accessories"></g>
 </defs>
-<svg width="100%" height="100%" viewBox="0 0 420 480" preserveAspectRatio="none">
+<g id="houseBack"></g>
+<svg id="vista" width="100%" height="100%" viewBox="0 0 420 480" preserveAspectRatio="none">
 <g id="baseLayer"><g id="meadow"><rect width="420" height="308" fill="url(#sky)"/>
 <g class="sun" transform="translate(104 129)"><circle r="55" fill="#fffbc7" opacity=".25"/><circle r="40" fill="#fffbd0" opacity=".55"/><circle r="31" fill="#fff3ab"/></g><use href="#moonSky"/>
 <g id="clouds"><use href="#cloud" transform="translate(-25 148) scale(1.17)"/><use href="#cloud" transform="translate(295 112) scale(1.31)"/><use href="#cloud" transform="translate(226 85) scale(.53)" opacity=".82"/><use href="#cloud" transform="translate(108 188) scale(.64)"/></g>
@@ -99,7 +101,8 @@
 <use href="#leaf" transform="translate(357 147) rotate(222) scale(.42)" color="#82b65e"/></g><g class="afterDark"><rect width="420" height="480" fill="url(#nightShade)"/><rect x="346" y="217" width="7" height="7" fill="#ffdf83"/><g id="meadowFlies"></g></g></g>
 </g><g id="newScene"></g>
 </svg>
-<svg width="100%" height="100%" viewBox="0 0 420 480" preserveAspectRatio="xMidYMax meet">
+<g id="houseFront"></g><g id="furniture"></g>
+<svg id="catStage" width="100%" height="100%" viewBox="0 0 420 480" preserveAspectRatio="xMidYMax meet">
 <g id="rug"><ellipse cx="211" cy="406" rx="204" ry="40" fill="#548343" opacity=".33"/>
 <path d="M65 353Q71 346 83 346L324 333Q336 332 342 341L425 427Q438 442 416 443L30 466Q1 468 10 449Z" fill="url(#picnic)" stroke="#df7953" stroke-width="3"/>
 <ellipse cx="212" cy="382" rx="125" ry="22" fill="#a45630" opacity=".24"/></g>
@@ -344,6 +347,14 @@
  </div>
 </div>
 <section class="panel">
+<button id="enterHouse" data-label="enterHouse"><svg viewBox="0 0 36 36" aria-hidden="true" stroke="#94442d" stroke-width="2.1">
+ <path d="M6 16v13q0 3 3 3h18q3 0 3-3V16L18 6Z" fill="#ffcf83"/>
+ <path d="M6 13V4q0-1 2 0l5 4m10 0 5-4q2-1 2 0v9" fill="#f88e60"/>
+ <path d="M2 16 15 5q3-2 6 0l13 11q1 5-4 4L18 10 6 20q-5 1-4-4Z" fill="#f88154"/>
+ <g fill="#99502d" stroke="none"><circle cx="12.5" cy="22" r="1.9"/><circle cx="16" cy="19" r="1.9"/><circle cx="20" cy="19" r="1.9"/><circle cx="23.5" cy="22" r="1.9"/><path d="M14 25q4-7 8 0t-4 3q-7 2-4-3"/></g></svg></button>
+<div id="houseBar"><strong id="houseLabel"></strong>
+ <button id="leaveHouse"><svg viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg><span data-text="leaveHouse"></span></button>
+</div>
 <div class="controls">
 <div id="status" role="status"></div>
 <div class="timeRow">
@@ -359,6 +370,13 @@
 <section id="store" hidden>
 <div id="giftCaption" role="status" hidden></div>
 <div id="earning" class="earning"><svg class="money"><use href="#coin"/></svg><span data-text="reward"></span><div class="meter"><i id="earned"></i></div><b id="portion"></b></div>
+<select id="roomFilter" hidden data-label="interior">
+ <option value="" data-text="allDecor"></option>
+ <option value="wall" data-text="wall"></option>
+ <option value="corner" data-text="corner"></option>
+ <option value="sill" data-text="sill"></option>
+ <option value="floor" data-text="floor"></option>
+</select>
 <nav id="tabs"></nav>
 <div id="shelf"></div>
 <button id="purchase" class="primary"></button>
@@ -543,6 +561,8 @@
   <div><small data-text="studyTime"></small><strong id="peerTime"></strong></div>
  </div>
  <p data-text="lastStudy"></p><strong id="peerDate"></strong>
+ <button class="primary" id="visitHouse" data-text="visitHouse"></button>
+ <p id="visitError" role="status" hidden></p>
 </div>
 <div id="options" hidden>
 <section id="account" hidden>
@@ -658,6 +678,7 @@
 </dialog>
 <script src="language.js"></script>
 <script src="catalog.js"></script>
+<script src="room.js"></script>
 <script src="truffle.js"></script>
 <script src="firebase-config.js"></script>
 <script src="friends.js"></script>

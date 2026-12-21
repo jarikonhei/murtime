@@ -52,6 +52,22 @@ service cloud.firestore {
       allow create, update: if signed() && uid == request.auth.uid && validProfile(request.resource.data);
       allow delete: if signed() && uid == request.auth.uid;
     }
+    match /homes/{uid} {
+      function item(id) {
+        return id is string && id.matches('^[A-Za-z0-9]{1,32}$');
+      }
+      function validHome(d) {
+        return d.keys().hasOnly(['skin','hat','suit','place','corner','sill','wall','floor'])
+          && item(d.skin) && item(d.hat) && item(d.suit) && item(d.place)
+          && d.corner in ['', 'hearth', 'library']
+          && d.sill in ['', 'guitar', 'figTree']
+          && d.wall in ['', 'hills', 'starsArt']
+          && d.floor in ['', 'yarnBall', 'mouseToy'];
+      }
+      allow get: if signed() && (uid == request.auth.uid || linked(uid,request.auth.uid) || linked(request.auth.uid,uid));
+      allow create, update: if signed() && uid == request.auth.uid && validHome(request.resource.data);
+      allow delete: if signed() && uid == request.auth.uid;
+    }
     match /activity/{uid} {
       allow get: if signed() && (uid == request.auth.uid || linked(uid,request.auth.uid) || linked(request.auth.uid,uid));
       allow delete: if signed() && uid == request.auth.uid;

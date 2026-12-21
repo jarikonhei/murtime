@@ -1,6 +1,19 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ enterHouse:["Cat’s house","Дом котика","Casa del gato"],
+ leaveHouse:["Exit","Выйти","Salir"],
+ visitHouse:["Visit house","Зайти в гости","Visitar su casa"],
+ houseError:["Couldn’t open this house. Try again later.","Не удалось открыть домик. Попробуй позже.","No se pudo abrir la casa. Inténtalo más tarde."],
+ noHouse:["Your friend hasn’t shared a house yet.","Домик друга ещё не синхронизирован.","Tu amigo aún no ha compartido su casa."],
+ interior:["Decor","Интерьер","Decoración"],
+ allDecor:["All decor","Весь интерьер","Toda la decoración"],
+ corner:["By the wall","У стены","Junto a la pared"],
+ sill:["By the window","У окна","Junto a la ventana"],
+ wall:["On the wall","На стене","En la pared"],
+ floor:["By the rug","На полу у ковра","Junto a la alfombra"],
+ placeItem:["Place","Поставить","Colocar"],
+ storeItem:["Put away","Убрать","Guardar"],
  welcome:['Welcome to Murtime','Добро пожаловать в Муртайм','Te damos la bienvenida a Murtime'],
  welcomeNote:['Sign in with Google to save progress across devices and study with friends.','Войди через Google, чтобы сохранять прогресс на разных устройствах и учиться с друзьями.','Accede con Google para sincronizar tu progreso y estudiar con amigos.'],
  joinGoogle:['Sign in or sign up with Google','Войти или зарегистрироваться через Google','Accede o regístrate con Google'],
@@ -34,7 +47,7 @@ const words = {
  workOn:['Work on this task','Работать над задачей','Trabajar en esta tarea'],
  friends:['Friends','Друзья','Amigos'],
  nickname:['Your nickname for this friend','Твой ник для этого друга','Tu apodo para este amigo'],
- sharing:['Your selected task title is visible to accepted friends while Murtime is open. Tap your code to copy it.','Пока Муртайм открыт, друзья видят название выбранной задачи. Нажми на свой код, чтобы скопировать его.','Tus amigos ven el título de tu tarea activa mientras Murtime esté abierto. Toca tu código para copiarlo.'],
+ sharing:['Friends can visit your cat’s house and see your selected task while Murtime is open. Tap your code to copy it.','Друзья могут заходить в твой домик. Пока Муртайм открыт, они также видят название выбранной задачи. Нажми на свой код, чтобы скопировать его.','Tus amigos pueden visitar tu casa y ver el título de tu tarea activa mientras Murtime esté abierto. Toca tu código para copiarlo.'],
  friendCode:['Friend code','Код друга','Código de amigo'],
  sendInvite:['Invite','Пригласить','Invitar'],
  copied:['Copied','Код скопирован','Copiado'],
