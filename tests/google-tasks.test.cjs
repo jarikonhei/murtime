@@ -108,3 +108,23 @@ test('foreground timer refreshes the snapshot, and disconnect discards a late re
  assert.equal(Object.keys(client.read()).length,0);
  assert.equal(data.size,0);
 });
+test('sends or clears only the deadline when a scheduled task stays on the same date',async()=>{
+ const writes=[];
+ const api=mock((path,q,req)=>{
+  if(req.method==='GET'){
+   if(path.endsWith('lists'))return page([list]);
+   if(path.endsWith('tasks'))return page([task]);
+   return Response.json(task);
+  }
+  const fields=JSON.parse(req.body);
+  writes.push(fields);
+  return Response.json({...task,...fields});
+ });
+ const [group,row]=Object.values(await api.read());
+ const stamped=await api.write({...row,deadline:'2026-03-12'},row,group);
+ await api.write({...stamped,deadline:''},stamped,group);
+ await api.write({kind:'task',title:'New',deadline:'2026-03-12'},null,group);
+ assert.deepEqual(writes[0],{deadline:{date:{year:2026,month:3,day:12}}});
+ assert.deepEqual(writes[1],{deadline:{}});
+ assert.deepEqual(writes[2].deadline,writes[0].deadline);
+});

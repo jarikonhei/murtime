@@ -67,7 +67,7 @@ const googleTasks=(()=>{
    const fields=plannerModel.toGoogle(row);
    let result;
    if(!old){
-    result=await request(path,'POST',{title:fields.title,notes:fields.notes,...(fields.due?{due:fields.due}:{})});
+    result=await request(path,'POST',{title:fields.title,notes:fields.notes,...(row.deadline?{deadline:fields.deadline}:{}),...(fields.due?{due:fields.due}:{})});
    }else{
     if(!old.google||listId!==old.google.listId)throw error('taskChanged');
     const target=path+'/'+encode(old.google.id);
@@ -82,6 +82,7 @@ const googleTasks=(()=>{
     for(const key of ['title','notes','due','status']){
      if(fields[key]!==prior[key])patch[key]=fields[key];
     }
+    if((row.deadline||'')!==(old.deadline||''))patch.deadline=fields.deadline;
     if(!Object.keys(patch).length)return old;
     result=await request(target,'PATCH',patch,now.etag);
    }

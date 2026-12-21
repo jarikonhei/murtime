@@ -1,6 +1,15 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ deadlines:['Deadlines','Дедлайны','Fechas límite'],
+ deadline:['Deadline','Дедлайн','Fecha límite'],
+ dlAll:['All deadlines','Все сроки','Todas las fechas'],
+ dlLate:['Overdue','Просрочено','Vencidas'],
+ dlClear:['Clear deadline','Убрать дедлайн','Quitar fecha límite'],
+ dlPrev:['Previous month','Предыдущий месяц','Mes anterior'],
+ dlNext:['Next month','Следующий месяц','Mes siguiente'],
+ dlEmpty:['No deadlines yet','Нет дедлайнов','Sin fechas límite'],
+ plannedDate:['Planned date','Дата занятия','Fecha prevista'],
  gtLogin:['Sign in to Google above to connect your lists.','Чтобы подключить списки, войди в Google выше.','Accede a Google arriba para conectar tus listas.'],
  gtExplain:['Sync Google lists both ways while Murtime is open. Local lists stay separate. Google may ask you to reconnect.','Пока Муртайм открыт, изменения в списках Google передаются в обе стороны. Личные списки остаются отдельно. Иногда Google просит подтвердить доступ заново.','Con Murtime abierto, tus listas de Google se sincronizan en ambos sentidos. Las listas locales quedan aparte. Google puede pedir que vuelvas a conectar.'],
  gtConnect:['Connect Google Tasks','Подключить Google Tasks','Conectar Google Tasks'],

@@ -42,3 +42,20 @@ test('Google Tasks adapter keeps date-only due dates, local time, parent and rem
  assert.equal(mapped.time,task.time);
  assert.deepEqual(model.toGoogle({kind:'list',title:'Study'}),{title:'Study'});
 });
+
+test('deadlines are independent of scheduled dates and place overdue tasks last',()=>{
+ const rows=['2026-04-01','2026-03-01','2026-03-04','','2026-03-02','2026-03-05'].map(deadline=>({...task,deadline}));
+ assert.deepEqual(model.deadlines(rows,'2026-03-04').map(x=>x.deadline),
+  ['2026-03-04','2026-03-05','2026-04-01','2026-03-02','2026-03-01']);
+ const [done,next]=model.complete({...task,deadline:'2024-02-02'},new Map());
+ assert.equal(next.deadline,'2024-03-02');
+ assert.equal(done.deadline,'2024-02-02');
+});
+test('Google deadline round-trips as a calendar date without shifting the scheduled date',()=>{
+ const row={...task,deadline:'2026-01-03'};
+ const body=model.toGoogle(row);
+ assert.deepEqual(body.deadline,{date:{year:2026,month:1,day:3}});
+ assert.equal(model.fromGoogle(body,task,'list').deadline,row.deadline);
+ assert.equal(model.fromGoogle({...body,deadline:{}},row,'list').deadline,'');
+ assert.equal(body.due,'2024-01-31T00:00:00.000Z');
+});

@@ -239,3 +239,24 @@ header{container-type:inline-size}
 .pRow:has(.pStar[hidden]){grid-template-columns:40px minmax(0,1fr)}
 #gtReminder{width:100%;background:var(--faint);color:var(--active);padding:10px;border-radius:14px;font-size:14px;margin-bottom:10px}
 .night #gtPanel #gtStatus.invalid{color:#ffbdac}
+
+/* Deadlines are calendar dates independent of scheduled study sessions. */
+#dlCalendar{padding:4px 10px 8px;background:var(--faint);border-radius:22px;margin-bottom:14px}
+#dlMonth{font-size:17px;text-transform:capitalize;font-weight:900}
+#dlGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+#dlGrid small{font-size:12px;color:var(--muted);margin:0 0 3px;text-transform:capitalize}
+#dlGrid button{position:relative;border-radius:13px;font-size:15px;font-weight:800;height:clamp(34px,4.7dvh,44px);padding-bottom:4px}
+#dlGrid [aria-current=date]{box-shadow:inset 0 0 0 1.5px var(--active)}
+#dlGrid .dlMark{background:var(--selected);color:var(--active)}
+#dlGrid .dlPast{color:var(--late)}
+#dlGrid :is(.dlPast,.dlMark):after{content:"";position:absolute;bottom:4px;background:currentColor;width:5px;height:5px;border-radius:50%}
+#dlGrid button[aria-pressed=true]{background:var(--green);color:white;box-shadow:none}
+#dlFooter{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding:7px 5px 0;font-size:14px}
+#dlReset,#dlClear{background:var(--paper);color:var(--active);padding:7px 12px;font-size:14px;border-radius:12px}
+#dlClear{height:46px;background:var(--faint)}
+#deadlineField{align-items:end}
+#pEditor #deadlineField span{color:var(--active);font-weight:900}
+.dlHeading{font-size:14px;font-weight:900;margin:10px 0 4px 8px}
+.pText .dlDate{color:var(--active);font-weight:850}
+.dlHeading,.pText .dlDate.pLate{color:var(--late,#ae492b)}
+.night #homeRows{--late:#ffaf98}
