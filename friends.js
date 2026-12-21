@@ -1,14 +1,46 @@
-function createFriends(t){
+function createFriends(t,ui){
  const $=id=>document.getElementById(id);
  let session=null,title='',links=[],last='',error='',titleStops=[];
- const statuses=new Map();
+ const statuses=new Map(),profiles=new Map();
+ let selected='',sent='';
+ function share(data){
+  if(!session)return;
+  const fingerprint=JSON.stringify(data);
+  if(sent===fingerprint)return;
+  sent=fingerprint;
+  const owner=session,{api,db,uid}=owner;
+  api.setDoc(api.doc(db,'profiles',uid),data).then(()=>{
+   if(session===owner)$('profileError').hidden=true;
+  }).catch(()=>{
+   if(session===owner){sent='';$('profileError').hidden=false}
+  });
+ }
+ function activity(uid){
+  const state=statuses.get(uid);
+  if(!(state?.at?.toMillis()>Date.now()-180000))return t('offlineFriend');
+  return [t(state.focusing?'run':'onlineFriend'),state.title?.trim()].filter(Boolean).join(' · ');
+ }
+ function detail(uid,fallback){
+  const data=profiles.get(uid);
+  ui.identity($('peerHero'),data,fallback);
+  $('peerActivity').textContent=[activity(uid),data?'':t('noProfile')].filter(Boolean).join(' · ');
+  const last=data?.last;
+  const date=last?new Date(last+'T12:00:00'):null;
+  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);yesterday.setHours(0,0,0,0);
+  $('peerRun').textContent=data?(date>=yesterday?data.streak:0):'—';
+  $('peerTime').textContent=data?ui.duration(data.minutes):'—';
+  $('peerDate').textContent=date?date.toLocaleDateString(document.documentElement.lang,{dateStyle:'long'}):t('noStudy');
+ }
  const notice=k=>{$('friendStatus').textContent=k?t(k):''};
  const peer=x=>x.members.find(id=>id!==session.uid);
  const accepted=()=>links.filter(x=>x.accepted);
  function render(){
   $('friendCode').placeholder=t('friendCode');
   $('friendTools').hidden=!session||!!error;
-  notice(!session?'googleLogin':error);
+  $('friendLogin').hidden=!!session;
+  $('friendCount').textContent=accepted().length||'';
+  notice(error);
+  if(ui.view()==='friendProfile'&&!accepted().some(l=>peer(l)===selected))ui.show('friends');
   $('friendList').replaceChildren();
   if(!session)return;
   $('myCode').textContent=session.uid;
@@ -27,7 +59,23 @@ function createFriends(t){
     row.append(node);
    }
    const {api}=session;
-   add('b',link.names[incoming?0:1]||uid.slice(0,7));
+   const fallback=link.names[incoming?0:1]||uid.slice(0,7);
+   if(link.accepted){
+    const data=profiles.get(uid);
+    const open=document.createElement('button');
+    open.className='friendOpen';
+    const pic=document.createElement('div');
+    pic.style.backgroundColor=ui.palette[data?.color]||ui.palette[0];
+    pic.innerHTML=ui.avatar(data?.skin);
+    const text=document.createElement('div');
+    const name=document.createElement('b'),label=document.createElement('small');
+    name.textContent=data?.name||fallback;
+    label.textContent=activity(uid);
+    text.append(name,label);open.append(pic,text);
+    open.onclick=()=>{selected=uid;detail(uid,fallback);ui.show('friendProfile')};
+    if(selected===uid&&ui.view()==='friendProfile')detail(uid,fallback);
+    row.append(open);
+   }else add('b',fallback);
    if(!link.accepted){
     if(incoming)add('button',t('accept'),()=>{
      const name=nickname();
@@ -38,13 +86,11 @@ function createFriends(t){
    add('button',t(link.accepted?'removeFriend':'cancel'),()=>{
     if(!link.accepted||confirm(t('removeFriend')+'?'))return api.deleteDoc(link.ref);
    });
-   const state=statuses.get(uid);
-   if(link.accepted&&state?.at?.toMillis()>Date.now()-180000)add('small',state.title);
    $('friendList').append(row);
   }
  }
  function nickname(){
-  return prompt(t('nickname'))?.trim().slice(0,30);
+  return ui.name()||prompt(t('nickname'))?.trim().slice(0,30);
  }
  $('myCode').onclick=async()=>{
   try{await navigator.clipboard.writeText(session.uid);notice('copied')}
@@ -67,18 +113,21 @@ function createFriends(t){
   title=value;
   if(!session)return;
   const {api,db,uid}=session;
-  const text=!document.hidden&&accepted().length?title.slice(0,1024):'';
-  if((!text&&!last)||(text===last&&!force))return;
-  last=text;
+  const visible=!document.hidden&&accepted().length>0;
+  const text=title.slice(0,1024),focusing=ui.focusing();
+  const signature=visible?JSON.stringify([text,focusing]):'';
+  if(signature===last&&(!visible||!force))return;
+  last=signature;
   const ref=api.doc(db,'activity',uid);
-  const write=text?api.setDoc(ref,{title:text,at:api.serverTimestamp()}):api.deleteDoc(ref);
+  const write=visible?api.setDoc(ref,{title:text,focusing,at:api.serverTimestamp()}):api.deleteDoc(ref);
   write.catch(()=>{if(session?.uid===uid){last='';notice('friendError')}});
  }
  function clearPeers(){
-  titleStops.forEach(stop=>stop());titleStops=[];statuses.clear();
+  titleStops.forEach(stop=>stop());titleStops=[];statuses.clear();profiles.clear();
  }
  function bind(next){
-  if(session){const current=title;publish('');title=current;session.stop()}
+  if(session){links=[];publish();session.stop()}
+  sent='';$('profileError').hidden=true;
   session=next;links=[];last='';error='';clearPeers();render();
   if(!session)return;
   const {uid,db,api}=session;
@@ -89,6 +138,10 @@ function createFriends(t){
    clearPeers();
    for(const item of accepted()){
     const id=peer(item);
+    titleStops.push(api.onSnapshot(api.doc(db,'profiles',id),d=>{
+     if(session!==next)return;
+     profiles.set(id,d.data());render();
+    },()=>{if(session===next){profiles.delete(id);render();notice('profileError')}}));
     titleStops.push(api.onSnapshot(api.doc(db,'activity',id),d=>{
      if(session!==next)return;
      statuses.set(id,d.data());render();
@@ -99,5 +152,5 @@ function createFriends(t){
  }
  document.addEventListener('visibilitychange',()=>publish());
  setInterval(()=>{if(session&&links.length){publish(title,true);render()}},90000);
- return {bind,publish,render};
+ return {bind,publish,render,share};
 }

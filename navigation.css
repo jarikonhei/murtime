@@ -192,3 +192,40 @@ body[data-page=planner] #navigation:before{
 .friendRow{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;flex-wrap:wrap}
 .friendRow b{flex:1;overflow-wrap:anywhere}
 .friendRow small{width:100%;overflow-wrap:anywhere}
+
+/* First visit and profile cards */
+#intro{color:var(--ink);background:var(--paper);width:min(94vw,432px);max-height:calc(96dvh - var(--safe-top) - var(--safe-bottom));border:0;border-radius:28px;padding:24px;overscroll-behavior:contain;text-align:center}
+#intro::backdrop{background:#0e28366b;backdrop-filter:blur(5px)}
+#intro h2{margin:0 auto 13px;line-height:1.15;font-size:25px}
+#intro .primary{font-size:16px;line-height:1.2;margin:16px auto 9px;min-height:50px;padding:6px 14px}
+#intro button:not(.primary){color:var(--active);font-weight:900}
+#asGuest,#deferProfile{height:40px;width:100%;margin-top:5px}
+#welcomeCat svg,#profilePreview svg{width:94px;stroke-linejoin:round}
+#welcomeCat{padding:10px 0 18px}
+#profilePreview{display:grid;place-items:center;border-radius:19px;padding:8px;margin-bottom:10px}
+#profilePreview svg{width:74px}
+#profileForm label{display:grid;gap:4px;text-align:left;grid-template-columns:1fr;border:0;padding:5px 0;font-size:14px}
+#profileForm :is(input,textarea,select){font:750 16px Nunito,sans-serif;color:var(--ink);padding:9px 12px;width:100%;height:auto;border:1px solid var(--line);border-radius:13px;background:var(--faint);user-select:text;-webkit-user-select:text;resize:vertical}
+#profileForm input:after{display:none}
+#profileForm [data-text=profileColor]{text-align:left;font-size:14px;margin:8px 0}
+#colors{display:flex;gap:7px;margin-bottom:14px}
+#colors button{border-radius:14px;height:40px;flex:1;color:#214236}
+#colors button[aria-pressed=true]{outline:2px solid var(--active);outline-offset:2px}
+#colors button[aria-pressed=true]:before{content:'✓';color:#24483f;font-size:21px}
+#profileHero.identity,.identity{display:grid;text-align:center;justify-items:center;gap:6px;border-radius:24px;padding:18px 16px;color:#203f39;overflow-wrap:anywhere}
+.identity>div{display:grid;place-items:center;background:#fff9;width:90px;height:90px;border-radius:50%;box-shadow:0 3px #1232}
+.identity svg{width:76px;stroke-linejoin:round}
+.identity b{font-size:13px;border-radius:16px;background:#fffa;padding:3px 12px}
+.identity span{font-size:15px;white-space:pre-line}
+.profileLinks{display:flex;gap:9px;margin:13px 0}
+.profileLinks button,#peerBack,#friends #friendsBack{background:var(--selected);color:var(--active);font-size:14px;min-height:46px;gap:6px;border-radius:15px;flex:1;padding:6px;font-weight:900}
+.profileLinks svg,#friendsBack svg,#peerBack svg{width:21px;flex:none}
+#friends #friendsBack,#peerBack{padding-inline:12px;margin-bottom:14px}
+#profileError{margin-bottom:12px}
+#friends .friendOpen{background:none;text-align:left;flex:1;min-width:135px;gap:9px;justify-content:flex-start;color:var(--ink);padding:3px 0}
+.friendOpen>div:first-child{border-radius:50%;width:49px;height:49px;display:grid;place-items:center;flex:none}
+#friends .friendOpen svg{height:36px;width:40px;stroke:none}
+.friendOpen>div:last-child{min-width:0}
+.friendOpen small{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#peerActivity{color:var(--active);font-weight:850;overflow-wrap:anywhere}
+#friendProfile .summary>div{background:var(--selected)}

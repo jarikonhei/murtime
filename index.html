@@ -505,23 +505,37 @@
 <button class="primary" id="leaveAdmin" data-text="leaveAdmin"></button>
 </div>
 <div id="profile" hidden>
- <div id="profileHero">
-  <div id="avatar"></div><strong id="skinName"></strong>
+ <div id="profileHero" class="identity"></div>
+ <div class="profileLinks">
+  <button id="editProfile" data-icon="edit"><span data-text="editProfile"></span></button>
+  <button id="openFriends"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7m2 3q5 1 4 7"/></svg><span data-text="friends"></span><b id="friendCount"></b></button>
  </div>
+ <small id="profileError" hidden data-text="profileError"></small>
  <div class="summary">
   <div><small data-text="today"></small><strong id="total"></strong></div>
   <div><small data-text="studyTime"></small><strong id="allTime"></strong></div>
  </div>
- <section id="friends">
-  <strong data-text="friends"></strong>
+</div>
+<div id="friends" hidden>
+  <button id="friendsBack" data-icon="back"><span data-text="profile"></span></button>
+  <button id="friendLogin" data-text="googleLogin"></button>
   <small id="friendStatus" role="status"></small>
   <div id="friendTools" hidden>
    <small data-text="sharing"></small>
    <button id="myCode"></button>
-   <form id="invite"><input id="friendCode" autocapitalize="off" autocomplete="off" required maxlength="128" data-label="friendCode"><button data-text="invite"></button></form>
+   <form id="invite"><input id="friendCode" autocapitalize="off" autocomplete="off" required maxlength="128" data-label="friendCode"><button data-text="sendInvite"></button></form>
    <div id="friendList"></div>
   </div>
- </section>
+</div>
+<div id="friendProfile" hidden>
+ <button id="peerBack" data-icon="back"><span data-text="friends"></span></button>
+ <div class="identity" id="peerHero"></div>
+ <p id="peerActivity"></p>
+ <div class="summary">
+  <div><small data-text="inARow"></small><strong id="peerRun"></strong></div>
+  <div><small data-text="studyTime"></small><strong id="peerTime"></strong></div>
+ </div>
+ <p data-text="lastStudy"></p><strong id="peerDate"></strong>
 </div>
 <div id="options" hidden>
 <section id="account" hidden>
@@ -613,6 +627,28 @@
 <p id="paymentError" role="alert" data-text="saveError" hidden></p>
 </section>
 </div>
+<dialog id="intro" aria-labelledby="introTitle">
+ <section id="welcome">
+  <div id="welcomeCat"></div>
+  <h2 id="introTitle" tabindex="-1" data-text="welcome"></h2>
+  <p data-text="welcomeNote"></p>
+  <button id="joinGoogle" class="primary" data-text="joinGoogle" disabled></button>
+  <small id="joinStatus" role="status"></small>
+  <button id="asGuest" data-text="guest"></button>
+  <small data-text="guestNote"></small>
+ </section>
+ <form id="profileForm" hidden>
+  <h2 id="setupTitle" data-text="profileSetup"></h2>
+  <div id="profilePreview"></div>
+  <label><span data-text="displayName"></span><input maxlength="30" required id="personName" autocomplete="nickname"></label>
+  <label><span data-text="bio"></span><textarea maxlength="180" id="personBio" rows="2"></textarea></label>
+  <label><span data-text="learner"></span><select id="personKind"><option value="pupil" data-text="pupil"></option><option value="university" data-text="university"></option><option value="another" data-text="another"></option></select></label>
+  <div data-text="profileColor"></div><div id="colors" data-label="profileColor"></div>
+  <small id="sharingNote" data-text="profileNote"></small>
+  <button class="primary" data-text="savePlan"></button>
+  <button type="button" id="deferProfile" data-text="later"></button>
+ </form>
+</dialog>
 <script src="language.js"></script>
 <script src="catalog.js"></script>
 <script src="truffle.js"></script>
