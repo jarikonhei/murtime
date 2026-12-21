@@ -4,6 +4,11 @@ const $=id=>document.getElementById(id);
 const load=()=>{try{return JSON.parse(localStorage.getItem('mur')||'{}')}catch(e){return {}}};
 let audio=null, wake=null, waiting=false;
 $('screenRow').hidden=!navigator.wakeLock;
+const mix=createAmbience();
+function syncAudio(){
+ const level=s.sound&&!document.hidden&&!recovery().left?s.ambience:0;
+ mix(audio,$('newScene').dataset.place,document.body.classList.contains('night'),level);
+}
 function audioReady(){
  if(!s.sound)return;
  try {
@@ -32,7 +37,7 @@ async function playKitten(name){
  if(!bytes)return;
  try{
   const buffer=await audio.decodeAudioData(bytes.slice(0));
-  if(!s.sound||document.hidden||s.mode==='dead'||$('kitten').dataset.reaction!==name)return;
+  if(!s.sound||document.hidden||recovery().left||$('kitten').dataset.reaction!==name)return;
   const source=audio.createBufferSource();
   source.buffer=buffer;
   source.connect(audio.destination);
@@ -43,12 +48,12 @@ function effect(kind){
  if(!s.sound)return;
  audioReady();
  if(!audio)return;
- const notes=kind==='pause'?[659.25,523.25,392]:kind==='start'?[392,523.25,659.25]:[987.77,1318.51];
+ const notes=kind==='task'?[659.25,987.77,1318.51]:kind==='pause'?[659.25,523.25,392]:kind==='start'?[392,523.25,659.25]:[987.77,1318.51];
  notes.forEach((hz,i)=>{
   const osc=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+.012+i*.105;
   osc.frequency.value=hz;
   g.gain.setValueAtTime(.0001,t);
-  g.gain.linearRampToValueAtTime(.135,t+.012);
+  g.gain.linearRampToValueAtTime(kind==='task' ? .066 : .135,t+.012);
   g.gain.exponentialRampToValueAtTime(.0001,t+.65);
   osc.connect(g);g.connect(audio.destination);
   osc.start(t);osc.stop(t+.66);
@@ -56,7 +61,7 @@ function effect(kind){
 }
 function touchKitten(reaction){
  const kitten=$('kitten');
- if(s.mode==='dead'||kitten.dataset.reaction)return;
+ if(recovery().left||kitten.dataset.reaction)return;
  stopAct();
  kitten.dataset.reaction=reaction;
  setTimeout(()=>delete kitten.dataset.reaction,950);
@@ -100,7 +105,7 @@ async function screen(){
  catch(e){}finally{waiting=false}
 }
 const defaults=()=>({
- mode:'idle', minutes:25,breaks:false,interval:15,pauseLength:5,playful:true, sound:true, awake:false, strict:false, history:{},
+ mode:'idle', minutes:25,breaks:false,interval:15,pauseLength:5,playful:true, sound:true, ambience:32, awake:false, strict:false, history:{},
  deaths:0,shields:1,spent:0,bonusCoins:0,theme:'auto',giftUnlocked:false,pairUnlocked:false,
  lang:'en', purchases:{}, wearing:{skin:'ginger',hat:'bare',suit:'classic',place:'meadow'}
 });
@@ -108,6 +113,8 @@ let testing=false;
 let s=Object.assign(defaults(),load());
 // A completed session is saved in history. Its celebration belongs to this view only.
 if(s.mode==='win'){s.mode='idle';s.gained=0}
+// A legacy interrupted session has no recovery ledger yet.
+if(s.mode==='dead'&&!s.recovery)s.recovery={since:1,minutes:0};
 const opts=['sound','awake','strict'];
 const t=key=>words[key][languages.indexOf(s.lang)];
 let offline=false;
@@ -155,7 +162,7 @@ $('redeem').onsubmit=async e=>{
   if(s.mode==='run'&&!testing){promoMessage(t('finishFirst'),true);return}
   if(!testing){
    testing=true;
-   s={...s,mode:'idle',strict:false,bonusCoins:s.bonusCoins+999,shields:99,giftUnlocked:true};
+   s={...s,mode:'idle',recovery:null,strict:false,bonusCoins:s.bonusCoins+999,shields:99,giftUnlocked:true};
    $('adminButton').hidden=false;
    $('clearProgress').hidden=true;
    document.body.classList.remove('fall');
@@ -219,7 +226,36 @@ function studyHistory(){
 // The starter shield is shared. A negative contribution spends a remote shield.
 function exportDays(){
  const {bonusCoins,spent,purchases,wearing,wearingAt=0,shields,deaths,resetAt=0,giftUnlocked,pairUnlocked}=s;
- return {...studyCloud.encode(s.history),_planner:s.planner||{},_progress:{bonusCoins,spent,purchases,wearing,wearingAt,shields,deaths,resetAt,giftUnlocked,pairUnlocked}};
+ return {...studyCloud.encode(s.history),_planner:s.planner||{},_progress:{recovery:s.recovery||null,bonusCoins,spent,purchases,wearing,wearingAt,shields,deaths,resetAt,giftUnlocked,pairUnlocked}};
+}
+// Each device stores only the minutes it finished since the latest loss.
+const revivalGoal=240;
+function recovery(){
+ const rows=[s.recovery];
+ if(!testing&&taskCache?.uid===s.cloudSource?.uid)rows.push(...(taskCache?.recoveries||[]));
+ let since=0,minutes=0;
+ for(const row of rows){
+  if(!Number.isSafeInteger(row?.since)||row.since<since||!Number.isSafeInteger(row.minutes)||row.minutes<0)continue;
+  if(row.since>since){since=row.since;minutes=0}
+  minutes+=row.minutes;
+ }
+ return {since,left:since?Math.max(0,revivalGoal-minutes):0};
+}
+function renderRecovery(){
+ const {left}=recovery();
+ if(!left&&s.mode==='dead')s.mode='idle';
+ if(left&&$('pet').dataset.act)stopAct();
+ document.body.classList.toggle('recovering',!!left);
+ document.body.dataset.mode=left&&s.mode!=='run'?'dead':s.mode;
+ if(left)$('scene').dataset.mode='dead';
+ else delete $('scene').dataset.mode;
+ $('kitten').setAttribute('tabindex',left?'-1':'0');
+ $('revival').hidden=!left;
+ if(left){
+  $('revivalLabel').textContent=t('revival')+' · '+duration(left);
+  $('revivalFill').style.width=(revivalGoal-left)/revivalGoal*100+'%';
+ }
+ syncAudio();
 }
 function progress(){
  if(testing)return s;
@@ -295,10 +331,11 @@ async function connectAccount(){
    otherDevices=days;
    if(uid&&uid===s.cloudSource?.uid){
     const merged=plannerModel.merge(days.map(d=>d?._planner));
-    cacheTasks({uid,rows:Object.fromEntries(merged)});
+    const recoveries=days.map(d=>d?._progress?.recovery).filter(Boolean);
+    cacheTasks({uid,rows:Object.fromEntries(merged),recoveries});
    }
    if(testing)return;
-   summary();showBalance();showStatus();
+   renderRecovery();summary();showBalance();showStatus();
    if(shopping)showSection(category,true);
    else dress(progress().wearing);
    if(currentSheet==='reset'||currentSheet==='shields')renderService(currentSheet);
@@ -307,7 +344,7 @@ async function connectAccount(){
   state(status,email=''){
    cloudStatus=status;accountEmail=email;
    if(status==='signedOut'||status==='wrongProfile'){
-    cacheTasks(null);planner.refresh();
+    cacheTasks(null);planner.refresh();renderRecovery();showStatus();
    }
    renderAccount();
   }
@@ -494,7 +531,7 @@ function stopAct(){
 }
 function activity(now,rest){
  const pet=$('pet');
- if(!s.playful||reducedMotion.matches||shopping||s.interrupted||$('kitten').dataset.reaction){
+ if(recovery().left||!s.playful||reducedMotion.matches||shopping||s.interrupted||$('kitten').dataset.reaction){
   if(pet.dataset.act)stopAct();
   return;
  }
@@ -613,7 +650,7 @@ function showTime(sec){
 }
 let greetingTimer;
 function greet(){
- if(s.mode!=='idle'||progress().wearing.skin!=='lyolik')return;
+ if(recovery().left||s.mode!=='idle'||progress().wearing.skin!=='lyolik')return;
  clearTimeout(greetingTimer);
  $('status').textContent=t('proud');
  greetingTimer=setTimeout(showStatus,4500);
@@ -626,20 +663,21 @@ function showStatus(){
   if(count)$('status').textContent=t(rest?'rest':'run')+' · '+(index+1)+' / '+(rest?count:count+1);
  }
  if(s.mode==='idle'&&schedule(s).count)$('status').textContent=t('idle')+' · '+s.interval+' + '+s.pauseLength;
+ if(recovery().left&&s.mode!=='run')$('status').textContent=t(s.mode==='win'?'studySaved':'recoverStudy');
  if(s.mode==='win' && s.gained>0){
   $('status').insertAdjacentHTML('beforeend','<span class="prize">+'+s.gained+coinIcon+'</span>');
  }
 }
 function update(){
  const run=s.mode==='run';
- document.body.dataset.mode=s.mode;
+ renderRecovery();
  $('planButton').hidden=run;
  $('planButton').classList.toggle('planned',schedule(s).count>0);
  if(!run){
   stopAct();nextAct=0;
   document.body.classList.remove('resting');$('skipRest').hidden=true;phaseKey='';
  }
- $('kitten').setAttribute('tabindex',s.mode==='dead'?'-1':'0');
+ $('ambience').value=s.ambience;showVolume();
  renderAccount();
  showStatus();showBalance();
  if(!shopping)dress(progress().wearing);
@@ -664,7 +702,12 @@ function start(){
 }
 function lose(){
  if(shopping)exitShop();
+ const state=recovery();
  s.mode='dead';s.interrupted=false;
+ if(state.left){
+  closeSheet();save();update();return;
+ }
+ s.recovery={since:Math.max(Date.now(),state.since+1),minutes:0};
  const p=progress();
  if(p.resetAt>(s.resetAt||0)){s.deaths=0;s.resetAt=p.resetAt}
  s.deaths++;closeSheet();save();
@@ -673,6 +716,11 @@ function lose(){
 function win(){
  if(shopping)exitShop();
  const before=balance();
+ const state=recovery();
+ if(state.left){
+  const local=s.recovery?.since===state.since?s.recovery.minutes:0;
+  s.recovery={since:state.since,minutes:local+Math.min(state.left,s.minutes)};
+ }
  const k=key(new Date(s.end));
  const row=s.history[k]||[0,0];
  s.history[k]=[row[0]+s.minutes,row[1]+1];s.mode='win';s.gained=balance()-before;
@@ -690,7 +738,7 @@ function tick(){
  }
  if(s.interrupted){
   stopAct();
-  if(!progress().shields){lose();return}
+  if(recovery().left||!progress().shields){lose();return}
   if(shopping)exitShop();
   if(currentSheet!=='stop'||!$('stay').hidden)openSheet('stop');
   return;
@@ -725,7 +773,7 @@ $('go').onclick=()=>{if(s.mode==='run'){tick();if(s.mode==='run')openSheet('stop
 $('confirm').onclick=()=>{tick();if(s.mode==='run')lose()};
 $('useShield').onclick=()=>{
  tick();
- if(s.mode!=='run'||!progress().shields)return;
+ if(s.mode!=='run'||recovery().left||!progress().shields)return;
  const previous=s;
  s={...s,shields:s.shields-1,mode:'idle',interrupted:false};
  if(!save()){s=previous;screen();$('paymentError').hidden=false;return}
@@ -779,10 +827,11 @@ function openSheet(id){
  if(!$('funds').hidden)renderService(id);
  if(id==='stop'){
   $('stay').hidden=forced;
-  $('useShield').hidden=progress().shields<1;
+  const canShield=!recovery().left&&progress().shields>0;
+  $('useShield').hidden=!canShield;
   $('remaining').textContent='× '+progress().shields;
-  $('warning').textContent=t(progress().shields?'shieldWarning':'warning');
-  $('confirm').textContent=t(progress().shields?'noShield':'confirm');
+  $('warning').textContent=t(recovery().left?'recoveryWarning':canShield?'shieldWarning':'warning');
+  $('confirm').textContent=t(canShield?'noShield':'confirm');
  }
  ['options','report','stop','reset','shields','wipe','plan','admin','streak'].forEach(item=>$(item).hidden=item!==id);
  $('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0;document.querySelector('main').setAttribute('inert','');$(forced?'useShield':'close').focus();
@@ -793,8 +842,8 @@ $('clearProgress').onclick=()=>{if(s.mode!=='run')openSheet('wipe')};
 $('wipeConfirm').onclick=()=>{
  if(currentSheet!=='wipe'||s.mode==='run'||accountEmail)return;
  const previous=s;
- const {lang,theme,minutes,sound,awake,strict,breaks,interval,pauseLength,playful}=s;
- s={...defaults(),lang,theme,minutes,sound,awake,strict,breaks,interval,pauseLength,playful};
+ const {lang,theme,minutes,sound,ambience,awake,strict,breaks,interval,pauseLength,playful}=s;
+ s={...defaults(),lang,theme,minutes,sound,ambience,awake,strict,breaks,interval,pauseLength,playful};
  if(!save()){s=previous;$('paymentError').hidden=false;return}
  cacheTasks(null);
  category='skin';selection=null;
@@ -808,8 +857,17 @@ $('overlay').onclick=e=>{if(e.target===$('overlay'))closeSheet()};
 $('close').onclick=$('stay').onclick=closeSheet;
 window.back=()=>{if(planner.back())return true;if(currentSheet){closeSheet();return true}if(shopping){exitShop();return true}return false};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+function showVolume(){
+ $('ambience').disabled=!s.sound;
+ $('volumeValue').textContent=s.ambience+'%';
+}
+$('ambience').oninput=()=>{
+ s.ambience=+$('ambience').value;
+ showVolume();audioReady();syncAudio();
+};
+$('ambience').onchange=save;
 opts.forEach(k=>$(k).onchange=()=>{
- s[k]=$(k).checked;if(k==='sound')audioReady();save();
+ s[k]=$(k).checked;if(k==='sound'){showVolume();audioReady();syncAudio()}save();
 });
 function resume(){
  if(document.hidden)return;
@@ -817,6 +875,7 @@ function resume(){
  if(currentSheet==='report')stats();
 }
 function leave(){
+ mix(audio,null,false,0);
  const ms=left();
  if(s.mode==='run'&&s.strict&&ms>0&&!s.awayUntil&&!s.interrupted){
   const phase=phaseAt(ms);
@@ -832,7 +891,9 @@ window.addEventListener('storage',e=>{
  if(testing||e.key!=='mur')return;
  s=Object.assign(defaults(),load());closeSheet();if(shopping)exitShop();translate();update();resume();
 });
-document.addEventListener('pointerdown',()=>{if(s.mode==='run')audioReady()});
+// Safari requires a user gesture to start or resume Web Audio.
+document.addEventListener('click',()=>{audioReady();syncAudio()},true);
+window.addEventListener('online',syncAudio);
 // Only completed study minutes count toward the next earned coin.
 const minutesEarned=()=>Object.values(studyHistory()).reduce((sum,row)=>sum+row[0],0);
 const balance=()=>{
@@ -863,43 +924,20 @@ function syncTime(){
   document.body.dataset.lighting=night?'night':'day';
   document.querySelector('meta[name="theme-color"]').content=night?'#142044':'#a6dcf0';
  }
+ syncAudio();
  $('lighting').setAttribute('aria-label',t(night?'dayView':'nightView'));
  if(lastDay!==key(d)){summary();if(currentSheet==='report')stats()}
 }
 // Animate real SVG nodes on the stage. Shop thumbnails reference the static originals.
-// This preview is session-only and never becomes an equipped or purchasable item.
-let orchardPreview=false;
-function orchardLayers(stage){
- const clouds=$('clouds').cloneNode(true);
- clouds.removeAttribute('id');
- clouds.classList.add('orchardClouds');
- stage.append(clouds);
- const night=document.createElementNS(stage.namespaceURI,'g');
- night.classList.add('afterDark');
- night.innerHTML=flyingLights;
- stage.append(night);
- for(const [i,x] of [42,118,268,56,188,90,311,136,20].entries()){
-  const origin=document.createElementNS(stage.namespaceURI,'g');
-  origin.setAttribute('transform',`translate(${x} ${42+i*29%95}) scale(${.6+i%4*.18})`);
-  const petal=document.createElementNS(stage.namespaceURI,'path');
-  petal.setAttribute('d','M-4 1Q-1-5 4-2Q4 3-4 1');
-  petal.classList.add('applePetal');
-  petal.style.animationDelay=-i*2.71+'s';
-  petal.style.animationDuration=9+i%4+'s';
-  origin.append(petal);stage.append(origin);
- }
-}
 function setScene(place){
- if(testing&&orchardPreview&&!shopping)place='orchard';
  const stage=$('newScene');
  if(stage.dataset.place===place)return;
  const meadow=place==='meadow';
  $('baseLayer').style.display=meadow?'':'none';
  $('flowers').style.display=meadow?'':'none';
  stage.dataset.place=place;
+ document.body.classList.toggle('inCabin',place==='cabin');
  stage.replaceChildren();
- document.body.classList.toggle('orchard',place==='orchard');
- if(place==='orchard')return orchardLayers(stage);
  if(meadow)return;
  const scene=$(place).cloneNode(true);
  scene.removeAttribute('id');
@@ -920,7 +958,7 @@ function dress({skin,hat,suit,place}){
  $('wornHat').setAttribute('href',hat==='bare'?'':'#'+hat);
  $('wornSuit').setAttribute('href',suit==='classic'?'':'#'+suit);
  $('collar').style.display=suit==='classic'?'':'none';
- setScene(place);
+ setScene(place);syncAudio();
 }
 function icon(id){
  if(category==='skin'){
@@ -1055,15 +1093,8 @@ $('tryTruffle').onclick=()=>{
  dress(progress().wearing);
  showTests();
 };
-$('tryOrchard').onclick=()=>{
- if(!testing)return;
- orchardPreview=!orchardPreview;
- closeSheet();dress(s.wearing);
-};
 function showTests(){
  if(!testing)return;
- $('tryOrchard').setAttribute('aria-pressed',String(orchardPreview));
- $('tryOrchard').textContent=(orchardPreview?'✓ ':'') +t(orchardPreview?'restoreScene':'orchard');
  const selected=s.wearing.skin==='truffle';
  $('tryTruffle').setAttribute('aria-pressed',String(selected));
  $('tryTruffle').textContent=(selected?'✓ ':'')+itemName(truffleSkin)+' · '+t(selected?'switchBack':'trySkin');
@@ -1090,7 +1121,7 @@ function demo(id){
  stopAct();nextAct=0;phaseKey='';
  document.body.classList.remove('fall','resting');
  $('skipRest').hidden=true;
- s.mode='idle';s.awayUntil=0;s.interrupted=false;
+ s.mode='idle';s.awayUntil=0;s.interrupted=false;s.recovery=null;
  if(id==='dead')return lose();
  if(id==='win'){s.end=Date.now();return win()}
  if(id==='run')return start();
@@ -1123,7 +1154,7 @@ function cacheTasks(value){
  }catch{} // The live records remain available if there is no storage space.
 }
 const planner=createPlanner({
- t,
+ t,onComplete:()=>effect('task'),
  read:()=>({home:s.homeList,sources:[s.planner,
   !testing&&taskCache?.uid===s.cloudSource?.uid?taskCache?.rows:null]}),
  write(delta){

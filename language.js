@@ -1,8 +1,11 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
- orchard:['Meadow · Remake','Поляна · Ремейк','Pradera · Nueva versión'],
- restoreScene:['Restore previous background','Вернуть прежний фон','Restaurar fondo anterior'],
+ ambientVolume:['Background volume','Громкость фона','Volumen ambiente'],
+ revival:['Until revival','До оживления','Para revivir'],
+ recoverStudy:['Study to revive your kitten','Учись, чтобы оживить котика','Estudia para revivir al gatito'],
+ studySaved:['Study time saved','Занятие засчитано','Sesión registrada'],
+ recoveryWarning:['This session won’t count. Previous study time is safe. No shield will be used.','Это занятие не засчитается. Время прошлых занятий сохранится, щит не потратится.','Esta sesión no contará. Se conserva el tiempo anterior y no se gastará un escudo.'],
  planner:['Planner','Планировщик','Agenda'],
  taskLists:['Task lists','Списки задач','Listas de tareas'],
  taskList:['List','Список','Lista'],
@@ -144,14 +147,14 @@ const words = {
  offline:['Ready for offline use','Готово к работе без интернета','Disponible sin conexión'],
  kitten:['Tap the kitten','Нажать на котика','Tocar al gatito'],
  sound:['Sounds','Звуки','Sonidos'],
- soundInfo:['Session start and end, purchases and kitten sounds.','Начало и конец занятия, покупки и звуки котика.','Inicio y fin de sesión, compras y sonidos del gatito.'],
+ soundInfo:["Timer, tasks, purchases, kitten and backgrounds.", "Таймер, задачи, покупки, котик и фоны.", "Temporizador, tareas, compras, gatito y fondos."],
  awake:['Keep screen on','Не гасить экран','Mantener pantalla activa'],
  awakeInfo:['During focus sessions','Пока идёт фокусировка','Durante las sesiones'],
  strict:['Strict mode','Строгий режим','Modo estricto'],
  strictInfo:['Leaving the app or locking the screen interrupts study. You can leave during breaks.','Выход из приложения или блокировка экрана прервут учёбу. На перерыве можно выйти.','Salir de la app o bloquear la pantalla interrumpe el estudio. Puedes salir durante los descansos.'],
  local:['Timer settings stay on this device. With “By time”, dark mode runs from 18:00 to 06:00 local time.','Настройки таймера хранятся на этом устройстве. В режиме «По времени» тёмная тема включается с 18:00 до 06:00 по местному времени.','Los ajustes del temporizador se guardan en este dispositivo. Con «Por hora», el tema oscuro se activa de 18:00 a 06:00, hora local.'],
  stop:['End session early?','Прервать занятие?','¿Terminar antes?'],
- warning:['Your kitten will die and return when you start a new session. This session won’t count toward stats or Murcoins.','Котик погибнет и оживёт в начале следующего занятия. Это время не попадёт в статистику и не принесёт муркоинов.','Tu gatito morirá y volverá al iniciar otra sesión. Esta sesión no contará para las estadísticas ni para ganar Murcoins.'],
+ warning:["Your kitten will need 4 hours of completed study sessions to revive. This session won’t count.", "Котик погибнет. Чтобы его оживить, набери 4 часа учёбы за завершённые занятия. Это занятие не засчитается.", "Tu gatito morirá. Necesitarás 4 horas de estudio en sesiones completas para revivirlo. Esta sesión no contará."],
  stay:['Keep focusing','Продолжить занятие','Seguir estudiando'],
  confirm:['End session early','Прервать фокусировку','Terminar antes'],
  shop:['Shop','Магазин','Tienda'],
@@ -180,7 +183,7 @@ Object.assign(words,{
  walletLabel:['Balance','Баланс','Saldo'],
  useShield:['End with a shield','Завершить со щитом','Usar un escudo'],
  noShield:['End without a shield','Прервать без щита','Terminar sin escudo'],
- shieldWarning:['One shield keeps your kitten alive. Without it, your kitten dies until the next session. Either way, no minutes or Murcoins are earned.','Щит спасёт котика. Без щита он погибнет до следующего занятия. В обоих случаях минуты и муркоины не начисляются.','Un escudo salva a tu gatito. Sin él, morirá hasta la próxima sesión. En ambos casos no ganarás minutos ni Murcoins.'],
+ shieldWarning:["A shield saves your kitten. Otherwise, it takes 4 hours of completed study sessions to revive it. This session won’t count.", "Щит спасёт котика. Без щита для оживления понадобятся 4 часа учёбы за завершённые занятия. Это занятие не засчитается.", "Un escudo salva a tu gatito. Sin él, necesitarás 4 horas de estudio en sesiones completas para revivirlo. Esta sesión no contará."],
  interrupted:['Session interrupted','Занятие прервано','Sesión interrumpida'],
  saveError:['Could not save. Try again.','Не удалось сохранить. Попробуй ещё раз.','No se pudo guardar. Inténtalo de nuevo.']
 });

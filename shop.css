@@ -424,8 +424,8 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 #demos button{background:var(--faint);color:var(--ink);border-radius:14px;padding:9px 4px;font-size:15px;font-weight:800;min-height:44px}
 #demos button:active{background:var(--selected)}
 
-:is(#tryTruffle,#tryOrchard){display:block;width:100%;margin-top:14px;min-height:46px;border:2px dashed var(--active);color:var(--active);background:var(--selected);border-radius:15px;font-size:16px;font-weight:900}
-:is(#tryTruffle,#tryOrchard)[aria-pressed=true]{border-style:solid}
+#tryTruffle{display:block;width:100%;margin-top:14px;min-height:46px;border:2px dashed var(--active);color:var(--active);background:var(--selected);border-radius:15px;font-size:16px;font-weight:900}
+#tryTruffle[aria-pressed=true]{border-style:solid}
 /* Shared body, with coat-specific fur, paws, tail and markings. */
 #land{--paws:#fff4db;--leg:var(--coat);--tip:#fff2d9;--bands:var(--stripe)}
 #trFarThigh,#trThigh{fill:var(--coat)}
@@ -549,35 +549,42 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 #account{padding:16px;background:var(--faint);border-radius:18px;margin-bottom:16px;overflow-wrap:anywhere}
 #account .primary{margin:12px 0 3px;height:46px}
 
-/* Admin preview. Both halves of the artwork use the same landscape coordinates. */
-.orchard #scene::before{
- content:'';position:absolute;inset:0;
- background:url('./orchard.webp') left center / 200% 100% no-repeat;
-}
-.orchard.night #scene::before{background-position:right center}
-.orchard .orchardClouds{opacity:.28;filter:blur(6px);animation:float 24s ease-in-out infinite alternate}
-.orchard.night .orchardClouds{opacity:.09}
-.orchard #rug{filter:drop-shadow(0 5px 7px #2339164d)}
-.orchard .applePetal{fill:#fff5ed;stroke:#ffc7b6;stroke-width:.55;opacity:0}
-.orchard.night .applePetal{fill:#a8c8f6;stroke:#83a6df}
+/* The hearth and the snow have separate clocks. The store icon stays still. */
 @media(prefers-reduced-motion:no-preference){
- .applePetal{animation:appleFall linear infinite}
+ #newScene .flame{animation:hearthFire var(--period) var(--delay) infinite alternate ease-in-out}
+ #newScene .fireGlow{animation:hearthLight 1.63s infinite alternate}
+ #newScene .squall{animation:winterGust var(--fall) var(--delay) linear infinite}
 }
-@keyframes appleFall{
- 0%{transform:translate(0,0) rotate(0);opacity:0}
- 16%{transform:translate(28px,34px) rotate(95deg);opacity:.88}
- 39%{transform:translate(7px,91px) rotate(194deg) scaleY(.42)}
- 70%{transform:translate(62px,166px) rotate(290deg);opacity:.78}
- 100%{transform:translate(39px,258px) rotate(510deg) scaleY(.6);opacity:0}
+@keyframes hearthFire{
+ 0%{transform:skewX(7deg) scaleY(.78)}
+ 33%{transform:skewX(-5deg) scale(.88,1.06)}
+ 60%{transform:skewX(-8deg) scale(1.12,.85)}
+ 100%{transform:skewX(4deg) scale(.97,1.02)}
 }
+@keyframes hearthLight{0%,50%,90%{opacity:.65}20%,66%,100%{opacity:1}}
+@keyframes winterGust{
+ from{transform:translate(25px,-170px)}
+ 50%{transform:translate(-12px,0)}
+ to{transform:translate(-76px,170px)}
+}
+#ambientRow{gap:9px;font-size:15px}
+#ambientRow span{flex:1}
+#ambience{appearance:auto;-webkit-appearance:auto;accent-color:var(--green);width:37%;background:none;cursor:pointer}
+#ambience:after{display:none}
+#volumeValue{width:43px;text-align:right;font-size:14px}
+.recovering main{filter:grayscale(1)}
+.recovering #land #kitten{pointer-events:none}
+.recovering #land #face{animation:none;transform:none}
+.recovering #status{color:var(--ink);font-size:clamp(14px,4vw,17px);text-align:center}
+#revival{position:absolute;z-index:1;left:50%;transform:translateX(-50%);top:calc(clamp(10px,2.2vh,25px) + 52px);background:var(--float);padding:7px 16px 9px;border-radius:17px;white-space:nowrap;font-size:14px;font-weight:900;box-shadow:0 2px 8px #0002}
+#revival div{margin-top:4px;border-radius:8px;background:var(--line);height:5px;overflow:hidden}
+#revivalFill{display:block;height:100%;background:var(--active)}
+@media(min-width:600px),(orientation:landscape),(pointer:fine) and (min-width:540px){
+ #revival{top:calc(var(--safe-top) + 15px)}
+}
+.inCabin #butterfly{display:none}
 @media(max-width:599px) and (orientation:portrait){
- .orchard #adminButton{box-shadow:0 2px 8px #11231c55}
+ .inCabin .brand{color:#fff4dc;text-shadow:0 1px 4px #432230}
 }
-.orchard.night #rug{opacity:1;filter:drop-shadow(0 5px 8px #041a37) saturate(.78) brightness(.72)}
-@supports (width:1cqh){
- .orchard #scene{container-type:size}
- .orchard #scene::before{
-  width:max(100%,78cqh);height:max(100%,78cqw);
-  inset:auto auto 50% 86%;transform:translate(-86%,50%);
- }
-}
+.inCabin.night #newScene .fairyLight{animation-name:cabinTwinkle}
+@keyframes cabinTwinkle{from{opacity:.56}to{opacity:1}}

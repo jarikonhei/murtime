@@ -47,6 +47,7 @@
 </defs></svg>
 <main>
 <div id="scene">
+<div id="revival" hidden role="status"><span id="revivalLabel"></span><div><i id="revivalFill"></i></div></div>
 <svg id="land" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" stroke="none" fill="none" stroke-linejoin="round" stroke-linecap="round">
 <defs>
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a6dcf0"/><stop offset=".68" stop-color="#d0ede8"/><stop offset="1" stop-color="#fff3c5"/></linearGradient>
@@ -435,7 +436,6 @@
 </div>
 <div id="admin" hidden>
 <small data-text="sandboxNote"></small>
-<button id="tryOrchard" aria-pressed="false"></button>
 <button id="tryTruffle"></button>
 <div id="demos"></div>
 <button class="primary" id="leaveAdmin" data-text="leaveAdmin"></button>
@@ -461,6 +461,7 @@
 <details id="installHelp"><summary data-text="install"></summary><p data-text="guide"></p></details>
 <small id="offlineState" role="status"></small>
 <label><span><span data-text="sound"></span><small data-text="soundInfo"></small></span><input type="checkbox" id="sound"></label>
+<label id="ambientRow"><span data-text="ambientVolume"></span><input type="range" id="ambience" min="0" max="100" step="1"><output id="volumeValue" for="ambience"></output></label>
 <label id="screenRow"><span><span data-text="awake"></span><small data-text="awakeInfo"></small></span><input type="checkbox" id="awake"></label>
 <label><span><span data-text="strict"></span><small data-text="strictInfo"></small></span><input type="checkbox" id="strict"></label>
 <p data-text="local"></p>
@@ -528,5 +529,6 @@
 <script src="cloud.js"></script>
 <script src="planner-model.js"></script>
 <script src="planner.js"></script>
+<script src="ambience.js"></script>
 <script src="app.js"></script>
 </body></html>

@@ -49,6 +49,7 @@ const catalog={
   ['sakura',15,'Sakura','Сакура','Sakura'],
   ['beacon',12,'Lighthouse','Маяк','Faro'],
   ['grove',14,'Fairy woods','Чаща','Bosque'],
+  ['cabin',15,'Christmas cabin','Рождественский домик','Cabaña navideña'],
   ['arctic',15,'Polar lake','Заполярье','Lago polar']
  ]
 };
@@ -399,6 +400,70 @@ function riverside(){
  <circle cx="72" cy="276" r="4" fill="#fff2a6"/>`);
 }
 scenery.push(riverside());
+// The clip and gradients are shared by the store thumbnail and the animated stage.
+const cabinDefs=`
+<linearGradient id="pineWall" x2="0" y2="1"><stop stop-color="#6d3733"/><stop offset="1" stop-color="#cc7444"/></linearGradient>
+<linearGradient id="winterSky" x2="0" y2="1"><stop stop-color="#7eb8da"/><stop offset="1" stop-color="#fff0d9"/></linearGradient>
+<linearGradient id="coalBed" x2="0" y2="1"><stop stop-color="#311723"/><stop offset=".58" stop-color="#932a20"/><stop offset="1" stop-color="#ff9d28"/></linearGradient>
+<radialGradient id="hearthGlow"><stop stop-color="#ffc84e" stop-opacity=".81"/><stop offset="1" stop-color="#ff901a" stop-opacity="0"/></radialGradient>
+<clipPath id="windowPane"><rect x="13" y="90" width="136" height="155" rx="5"/></clipPath>
+<g id="bauble"><circle r="7" fill="#c93239"/><circle cx="-2" cy="-2" r="2.5" fill="#ffb8a4"/><path d="M-2-7H2" stroke="#ffd47d" stroke-width="3"/></g>
+<g id="pineTuft"><path d="M-17 3Q-2-17 17-2L11 1 18 5 4 4 7 10-4 7-11 12-9 4Z" fill="#195143"/><path d="M-11-3Q-4-13 13-5L3-4 6 0-3-2-10 3Z" fill="#36815a"/></g>
+<g id="sock"><path d="M-7 0H9V21Q9 32-3 32H-13Q-25 28-16 20L-7 17" fill="#d73b36" stroke="#91262b" stroke-width="2"/><path d="M-18 21Q-11 23-12 32Q-22 31-18 21M9 18Q0 20 2 31Q11 29 9 18" fill="#ffeac9"/><rect x="-10" y="-3" width="22" height="10" rx="4" fill="#fff2d9"/></g>
+<g id="sparkStar" fill="#ffe688"><path d="M0-14 4-5 14-4 7 3 9 13 0 8-9 13-7 3-14-4-4-5Z"/></g>`;
+function christmasCabin(){
+ return `<g id="cabin">
+ <rect width="420" height="480" fill="url(#pineWall)"/>
+ ${repeat(10,i=>`<path d="M0 ${i*34}h420" stroke="#552831" stroke-width="4" opacity=".45"/><path d="M0 ${i*34+4}h420" stroke="#ffb45e" stroke-width="2" opacity=".27"/>`)}
+ <path d="M0 312H420V480H0Z" fill="#b66540"/>
+ ${repeat(9,i=>`<path d="M${i*57-18} 312l${(i-4)*39} 168" stroke="#804136" stroke-width="3"/>`)}
+ <path d="M0 354H420M0 422H420" stroke="#874432" stroke-width="3"/>
+ <rect x="5" y="82" width="152" height="172" rx="7" fill="#502f32" stroke="#efa65a" stroke-width="5"/>
+ <g clip-path="url(#windowPane)">
+  <rect x="13" y="90" width="136" height="155" fill="url(#winterSky)"/>
+  <g class="afterDark"><rect x="13" y="90" width="136" height="155" fill="url(#midnight)"/><circle cx="102" cy="124" r="17" fill="#fff1ba"/></g>
+  <path d="M8 193 34 143 60 176 85 159 132 188 155 158V256H8" fill="#86a5c0"/>
+  <path d="M8 228Q57 190 99 213T157 205V255H8" fill="#ddeeff"/>
+  ${repeat(4,i=>`<use href="#pine" transform="translate(${21+i*42} ${236-i%2*18}) scale(${.86-i%3*.16})"/>`)}
+  <g transform="translate(0 86)">${repeat(50,i=>`<g transform="translate(${i*71%183} 0)"><circle class="squall" style="--delay:-${i*1.73}s;--fall:${3+i%4}s" cy="${i*31%156}" r="${1+i%3*.55}" fill="#fff"/></g>`)}</g>
+ </g>
+ <path d="M81 88V246M12 160H150" stroke="#704035" stroke-width="8"/>
+ <path d="M3 250H160" stroke="#f2af62" stroke-width="11"/>
+ <path d="M0 76Q49 91 19 189L31 246H0M164 76Q112 94 144 188L121 248H164" fill="#ac2f35"/>
+ <path d="M4 186l18 3m115 0 24-4" stroke="#ffcd69" stroke-width="7"/>
+ <path d="M239 0H402V152H239Z" fill="#a05344"/>
+ ${repeat(6,i=>`<path d="M239 ${i*26}h163m-42 0v26m-69-26v26" stroke="#713932" stroke-width="3"/>`)}
+ <g transform="translate(328 95)">
+ ${repeat(18,i=>`<use href="#pineTuft" transform="rotate(${i*20}) translate(0 -31)"/>`)}
+ ${repeat(6,i=>`<use href="#bauble" transform="rotate(${i*60}) translate(0 -29) scale(.7)"/>`)}
+ <path d="M0 27Q-28 7-21 34L-5 32-14 52-3 48 1 34 11 49 17 51 7 31Q31 39 23 18Z" fill="#ed4640"/><circle cy="27" r="6" fill="#ffd96c"/></g>
+ <path d="M262 161H420V313H262Z" fill="#633439"/>
+ ${repeat(6,i=>repeat(4,j=>`<rect x="${265+j*42-i%2*13}" y="${165+i*24}" width="39" height="21" rx="4" fill="${['#bc6141','#a44934','#da7950'][(i+j)%3]}"/>`))}
+ <path d="M289 302V236C289 178 400 178 400 236V302Z" fill="url(#coalBed)" stroke="#ffbc77" stroke-width="8"/>
+ <rect x="244" y="146" width="179" height="20" rx="5" fill="#552e30"/><rect x="238" y="143" width="187" height="12" rx="5" fill="#f0aa63"/>
+ ${repeat(10,i=>`<use href="#pineTuft" transform="translate(${248+i*19} ${148+Math.sin(i*.37)*9})"/>`)}
+ <use href="#sock" transform="translate(284 164) rotate(10)"/><use href="#sock" transform="translate(391 161) rotate(-9)"/>
+ <rect x="247" y="300" width="184" height="24" rx="6" fill="#6a3532"/><rect x="245" y="295" width="184" height="14" rx="5" fill="#eb965a"/>
+ <g transform="translate(84 316)">
+ <use href="#pine" transform="scale(1.26 1.55)"/><path d="M-18-113Q0-97 22-111M-27-82Q0-64 32-82M-38-43Q0-19 40-42" stroke="#ffcf66" stroke-width="4"/>
+ ${repeat(11,i=>`<use href="#bauble" transform="translate(${Math.sin(i*2.4)*(13+i*2)} ${-126+i*11}) scale(.8)"/>`)}
+ <use href="#sparkStar" y="-157"/></g>
+ ${repeat(3,i=>`<g transform="translate(${10+i*35} ${302+i%2*13})"><rect width="38" height="33" rx="4" fill="${['#ca3b32','#1f7464','#ef9636'][i]}"/><path d="M19 0V33M0 7H38" stroke="#ffdf8a" stroke-width="6"/><path d="M19 0q-19-18-14-4L19 1q22-21 13-4Z" stroke="#ffd77a" stroke-width="3"/></g>`)}
+ <g class="afterDark"><rect width="420" height="480" fill="#100d32" opacity=".39"/></g>
+ <path d="M0 43Q104 107 210 49Q315 108 420 44" stroke="#362624" stroke-width="3"/>
+ ${repeat(20,i=>`<g class="fairyLight" style="--delay:-${i*.8}s" transform="translate(${i*21+10} ${51+Math.sin((i%10+.5)*.314)*28})"><circle r="16" fill="url(#hearthGlow)"/><circle r="4.6" fill="${['#ffe68d','#ff8963','#fff4bf'][i%3]}"/></g>`)}
+ <ellipse class="fireGlow" cx="345" cy="276" rx="155" ry="143" fill="url(#hearthGlow)"/>
+ <ellipse class="fireGlow" cx="334" cy="340" rx="116" ry="26" fill="url(#hearthGlow)"/>
+ ${repeat(5,i=>`<g transform="translate(${311+i*17} 287) scale(${.55+Math.sin(i*.785)*.55})">
+ <g class="flame" style="--period:${.51+i*.083}s;--delay:-${i*.33}s">
+ <path d="M0 3C-33-1-13-34-18-47Q-8-45-9-34C4-53-8-63 3-81C2-54 25-48 13-21Q24-26 20-36C32-12 16 5 0 3" fill="#ff8126"/>
+ <path d="M0 3C-19 0-15-22-7-34Q-6-23-3-28Q4-34 4-52C8-34 22 1 0 3" fill="#ffde56"/>
+ <path d="M0 3Q-12-4 1-26Q15-3 0 3" fill="#fff5ae"/></g></g>`)}
+ <path d="M309 282l75 9m-68 0 59-13" stroke="#52212a" stroke-width="12"/><path d="M315 279l26 4m-12 3 43-9" stroke="#f88637" stroke-width="3"/>
+ </g>`;
+}
+scenery.push(cabinDefs,christmasCabin());
+
 // Draw the same eyes on the stage and the miniature. Snow has two different irises.
 function eyeId(skin,right=false){
  if(skin==='onyx')return 'greenEye';

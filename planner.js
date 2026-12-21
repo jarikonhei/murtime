@@ -1,4 +1,4 @@
-function createPlanner({t,read,write,selectHome}){
+function createPlanner({t,read,write,selectHome,onComplete}){
  const $=id=>document.getElementById(id);
  const model=plannerModel,{id,day,date,shift}=model;
  const today=()=>day(new Date());
@@ -65,6 +65,11 @@ function createPlanner({t,read,write,selectHome}){
  const options=()=>Array.from(lists,([key,name])=>new Option(name,key));
  function commit(rows){
   if(!write(model.changes(current,rows))){alert(t('saveError'));return false}
+  if(rows.some(row=>{
+   const old=current.get(row.id);
+   if(!old||row.kind!=='task'||row.deleted)return false;
+   return (row.completed&&!old.completed)||row.subtasks.some(sub=>sub.completed&&old.subtasks.some(prev=>prev.id===sub.id&&!prev.completed));
+  }))onComplete();
   refresh();return true;
  }
  function sorted(rows,chronological=true){
