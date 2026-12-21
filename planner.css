@@ -152,3 +152,49 @@ header{container-type:inline-size}
  body:not(.shopping) .panel{height:343px}
  .controls{height:245px}
 }
+
+/* On phones the list header doubles as a handle. The rows scroll independently. */
+#taskToggle{display:none}
+@media(max-width:599px) and (orientation:portrait),(orientation:landscape) and (pointer:coarse) and (max-height:530px) and (max-width:1000px){
+ body:not([data-mode=run]) main:not(.tasksOpen) #homeRows{display:none}
+ body:not([data-mode=run]) #taskToggle{display:flex;margin-left:auto}
+ body:not([data-mode=run]) #homeAdd{margin-left:0}
+ #taskToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+ #homeList{min-width:0}
+ #homeCount{flex:none}
+ #homeTaskBar{height:46px;gap:4px}
+ #homeRows{min-height:0;overflow-y:auto}
+ body[data-mode=run]:not(.shopping) .panel{align-items:center;gap:7px;padding-block:11px 5px}
+ body[data-mode=run] .controls{display:contents}
+ body[data-mode=run] :is(.timeRow,#progress,.focusActions,.footStats,#homeTasks){width:min(90%,435px);margin:0;flex:none}
+ body[data-mode=run] #status{margin:0;font-size:15px;line-height:1.2}
+ body[data-mode=run] #digits{font-size:clamp(38px,6.5dvh,60px)}
+ body[data-mode=run] #progress{min-height:0;font-size:13px}
+ body[data-mode=run] .track{height:6px;margin:0 0 4px}
+ body[data-mode=run] #homeTasks{order:1;flex:1;min-height:91px;padding:2px 7px 5px;background:var(--faint);border-radius:21px;border:1px solid var(--line)}
+ body[data-mode=run] #homeList{font-size:18px;background:var(--faint);color:var(--active)}
+ body[data-mode=run] #homeCount{color:var(--active);font-weight:900}
+ body[data-mode=run] #homeRows .pRow{border-top:1px solid var(--line);border-radius:0;min-height:46px}
+ body[data-mode=run] #homeRows strong{white-space:normal;font-size:16px}
+ body[data-mode=run] .focusActions{order:2}
+ body[data-mode=run] #go{height:clamp(43px,6dvh,56px);font-size:16px}
+ body[data-mode=run] .footStats{order:3;min-height:32px}
+}
+@media(max-width:599px) and (orientation:portrait){
+ body:not(.shopping) .panel{--space:calc(100dvh - var(--safe-top) - var(--safe-bottom));height:clamp(303px,calc(var(--space)*.46),450px);flex:none;overflow:hidden}
+ body:not(.shopping) main.tasksOpen .panel,body[data-mode=run]:not(.shopping) .panel{height:calc(var(--space)*.625)}
+ body:not([data-mode=run]) .panel .controls{height:calc(clamp(303px,calc(var(--space)*.46),450px) - 54px);min-height:0;margin:0 auto}
+ body:not([data-mode=run]) #homeTasks{min-height:0}
+ body:not([data-mode=run]) main.tasksOpen .controls{max-height:calc(var(--space)*.625 - 103px)}
+ body[data-mode=run]:not(.shopping) .panel{min-height:330px}
+}
+@media(max-width:599px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
+ body:not(.shopping) .panel{transition:height .32s cubic-bezier(.22,.8,.3,1)}
+}
+@media(orientation:landscape) and (pointer:coarse) and (max-height:530px) and (max-width:1000px){
+ body:not([data-mode=run]) main:not(.tasksOpen) #homeTasks{height:49px}
+ body:not([data-mode=run]) main.tasksOpen #homeTasks{flex:1;min-height:92px}
+ body[data-mode=run]:not(.shopping) .panel{gap:4px;padding:2px env(safe-area-inset-right) var(--safe-bottom) 0}
+ body[data-mode=run] #homeTaskBar{height:38px}
+ body[data-mode=run] #homeRows .pRow{min-height:40px}
+}

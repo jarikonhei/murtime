@@ -1,6 +1,7 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ toggleTasks:['Show or hide tasks','Показать или скрыть задачи','Mostrar u ocultar tareas'],
  ambientVolume:['Background volume','Громкость фона','Volumen ambiente'],
  revival:['Until revival','До оживления','Para revivir'],
  recoverStudy:['Study to revive your kitten','Учись, чтобы оживить котика','Estudia para revivir al gatito'],

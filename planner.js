@@ -37,7 +37,35 @@ function createPlanner({t,read,write,selectHome,onComplete}){
  const shortDate=value=>value===today()?t('today'):value===shift(today(),1)?t('tomorrow'):
   format(value,{day:'numeric',month:'short',...(value.slice(0,4)!==today().slice(0,4)?{year:'numeric'}:{})});
  let current,lists,tasks,home,view='today',selected='',byDate=true,editing,subs;
+ // This is a temporary view preference. Starting or finishing a session resets it.
+ const phone=matchMedia('(max-width:599px) and (orientation:portrait), (orientation:landscape) and (pointer:coarse) and (max-height:530px) and (max-width:1000px)');
+ const main=document.querySelector('main');
+ const running=()=>document.body.dataset.mode==='run';
+ let gesture=null,lastRun=false;
+ function reveal(open){
+  main.classList.toggle('tasksOpen',open);
+  $('taskToggle').setAttribute('aria-expanded',String(open));
+  if(!open)$('homeRows').scrollTop=0;
+ }
+ function toggle(){reveal(!main.classList.contains('tasksOpen'))}
+ $('taskToggle').onclick=toggle;
+ main.addEventListener('touchstart',e=>{
+  gesture=null;
+  if(!phone.matches||running()||e.touches.length!==1||document.body.classList.contains('shopping'))return;
+  if(e.target.closest('#homeRows')&&$('homeRows').scrollTop>0)return;
+  gesture=e.touches[0];
+ },{passive:true});
+ main.addEventListener('touchcancel',()=>{gesture=null});
+ main.addEventListener('touchend',e=>{
+  const start=gesture;
+  gesture=null;
+  if(!start||running()||e.touches.length)return;
+  const end=e.changedTouches[0];
+  const dy=end.clientY-start.clientY;
+  if(Math.abs(dy)>42&&Math.abs(dy)>1.4*Math.abs(end.clientX-start.clientX))reveal(dy<0);
+ },{passive:true});
  function refresh(){
+  if(lastRun!==running()){lastRun=running();reveal(false)}
   const data=read();
   current=model.merge(data.sources);
   const live=[...current.values()].filter(x=>!x.deleted);
@@ -180,7 +208,7 @@ function createPlanner({t,read,write,selectHome,onComplete}){
  $('plannerButton').onclick=()=>show(view);
  $('pBack').onclick=()=>panel.close();
  $('homeOpen').onclick=openHome;
- $('homeList').onchange=e=>{selectHome(e.target.value);refresh()};
+ $('homeList').onchange=e=>{selectHome(e.target.value);$('homeRows').scrollTop=0;refresh()};
  function add(k,due){
   edit({kind:'task',list:lists.has(k)?k:'inbox',due:k==='today'?due:'',starred:k==='starred'});
  }
@@ -256,6 +284,7 @@ function createPlanner({t,read,write,selectHome,onComplete}){
  function back(){
   if(editor.open){editor.close();return true}
   if(panel.open){panel.close();return true}
+  if(phone.matches&&!document.body.classList.contains('shopping')&&main.classList.contains('tasksOpen')){reveal(false);return true}
   return false;
  }
  return {refresh,back,close(){editor.close();panel.close()}};
