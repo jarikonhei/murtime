@@ -48,6 +48,7 @@
 </defs></svg>
 <main>
 <div id="scene">
+<button id="working" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg><span></span></button>
 <div id="speech" hidden><span dir="auto"></span></div>
 <div id="revival" hidden role="status"><span id="revivalLabel"></span><div><i id="revivalFill"></i></div></div>
 <svg id="land" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" stroke="none" fill="none" stroke-linejoin="round" stroke-linecap="round">
@@ -478,6 +479,9 @@
  </div>
 </div>
 <div id="plan" hidden>
+<label><span data-text="focusMode"></span><select id="focusMode"><option value="timer" data-text="timer"></option><option value="watch" data-text="watch"></option></select></label>
+<p id="watchInfo" hidden data-text="watchInfo"></p>
+<div id="timerPlan">
 <div class="planPreview">
  <div><strong id="planDuration"></strong><span data-text="totalTime"></span></div>
  <div id="timeline" aria-hidden="true"></div>
@@ -489,6 +493,7 @@
 <label><span data-text="interval"></span><select id="interval"></select></label>
 <label><span data-text="pauseLength"></span><select id="pauseLength"></select></label>
 <small id="planNote"></small>
+</div>
 </div>
 <label><span data-text="playful"></span><input type="checkbox" id="playful"></label>
 <button id="savePlan" class="primary" data-text="savePlan"></button>
@@ -507,6 +512,16 @@
   <div><small data-text="today"></small><strong id="total"></strong></div>
   <div><small data-text="studyTime"></small><strong id="allTime"></strong></div>
  </div>
+ <section id="friends">
+  <strong data-text="friends"></strong>
+  <small id="friendStatus" role="status"></small>
+  <div id="friendTools" hidden>
+   <small data-text="sharing"></small>
+   <button id="myCode"></button>
+   <form id="invite"><input id="friendCode" autocapitalize="off" autocomplete="off" required maxlength="128" data-label="friendCode"><button data-text="invite"></button></form>
+   <div id="friendList"></div>
+  </div>
+ </section>
 </div>
 <div id="options" hidden>
 <section id="account" hidden>
@@ -602,6 +617,7 @@
 <script src="catalog.js"></script>
 <script src="truffle.js"></script>
 <script src="firebase-config.js"></script>
+<script src="friends.js"></script>
 <script src="cloud.js"></script>
 <script src="planner-model.js"></script>
 <script src="google-tasks.js"></script>

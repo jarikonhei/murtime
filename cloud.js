@@ -9,7 +9,7 @@ const studyCloud=(()=>{
    for(const [day,row] of Object.entries(days||{})){
     if(!/^\d{4}-\d\d-\d\d$/.test(day)||!row)continue;
     const {minutes,count}=row;
-    if(!Number.isSafeInteger(count)||count<1||!Number.isSafeInteger(minutes)||minutes<count||minutes>99*count)continue;
+    if(!Number.isSafeInteger(count)||count<1||!Number.isSafeInteger(minutes)||minutes<count||minutes>525600*count)continue;
     const [m,n]=result[day]||[0,0];
     result[day]=[m+minutes,n+count];
    }
@@ -25,6 +25,7 @@ const studyCloud=(()=>{
   let stop,unsubscribe,generation=0;
   function detach(clear){
    generation++;
+   client.friends(null);
    unsubscribe?.();unsubscribe=null;
    stop?.();stop=null;
    if(clear)client.replace([]);
@@ -56,6 +57,7 @@ const studyCloud=(()=>{
     state(source===''?'confirmSync':'wrongProfile');
     return;
    }
+   client.friends({api:dbApi,db,uid:user.uid});
    const devices=dbApi.collection(db,'users',user.uid,'devices');
    const doc=dbApi.doc(devices,source);
    // Firestore can return maps in a different key order.

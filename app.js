@@ -124,7 +124,7 @@ async function screen(){
  catch(e){}finally{waiting=false}
 }
 const defaults=()=>({
- mode:'idle', minutes:25,breaks:false,interval:15,pauseLength:5,playful:true, sound:true, ambience:32, awake:false, strict:false, history:{},
+ watch:false,watchMs:0,mode:'idle', minutes:25,breaks:false,interval:15,pauseLength:5,playful:true, sound:true, ambience:32, awake:false, strict:false, history:{},
  deaths:0,shields:1,spent:0,bonusCoins:0,theme:'auto',giftUnlocked:false,pairUnlocked:false,belgorodUnlocked:false,
  lang:'en', purchases:{}, wearing:{skin:'ginger',hat:'bare',suit:'classic',place:'meadow'}
 });
@@ -181,7 +181,7 @@ $('redeem').onsubmit=async e=>{
  if(code==='Гость!'){
   if(s.mode==='run'&&!testing){promoMessage(t('finishFirst'),true);return}
   if(!testing){
-   testing=true;
+   testing=true;friends.bind(null);
    taskSync.pause();
    s={...s,mode:'idle',recovery:null,strict:false,bonusCoins:s.bonusCoins+999,shields:99,giftUnlocked:true};
    $('adminButton').hidden=false;
@@ -256,7 +256,7 @@ function studyHistory(){
 // The starter shield is shared. A negative contribution spends a remote shield.
 function exportDays(){
  const {bonusCoins,spent,purchases,wearing,wearingAt=0,shields,deaths,resetAt=0,giftUnlocked,pairUnlocked,belgorodUnlocked}=s;
- return {...studyCloud.encode(s.history),_planner:s.planner||{},_progress:{recovery:s.recovery||null,bonusCoins,spent,purchases,wearing,wearingAt,shields,deaths,resetAt,giftUnlocked,pairUnlocked,belgorodUnlocked}};
+ return {...studyCloud.encode(s.history),_watchMs:s.watchMs,_planner:s.planner||{},_progress:{recovery:s.recovery||null,bonusCoins,spent,purchases,wearing,wearingAt,shields,deaths,resetAt,giftUnlocked,pairUnlocked,belgorodUnlocked}};
 }
 // Each device stores only the minutes it finished since the latest loss.
 const revivalGoal=240;
@@ -352,6 +352,7 @@ function renderAccount(){
 async function connectAccount(){
  if(!firebaseConfig)return;
  const client={
+  friends:connection=>friends.bind(connection),
   source(uid,explicit){
    if(testing)return null;
    if(s.cloudSource)return s.cloudSource.uid===uid?s.cloudSource.id:null;
@@ -364,6 +365,7 @@ async function connectAccount(){
   restore(days){
    if(testing||!days)return;
    let changed=false;
+   if(Number.isSafeInteger(days._watchMs)&&days._watchMs>s.watchMs){s.watchMs=days._watchMs;changed=true}
    for(const [day,row] of Object.entries(studyCloud.merge({},[days]))){
     if(row[1]>(s.history[day]?.[1]||0)){s.history[day]=row;changed=true}
    }
@@ -647,6 +649,10 @@ $('extend').onclick=()=>{
  tick();
 };
 function previewPlan(){
+ const watch=$('focusMode').value==='watch';
+ $('timerPlan').hidden=watch;
+ $('watchInfo').hidden=!watch;
+ if(watch)return;
  const draft=readPlan(),{count,total,work}=schedule(draft);
  $('breakOptions').hidden=!draft.breaks;
  $('planDuration').textContent=duration(total);
@@ -666,7 +672,7 @@ function previewPlan(){
  }
 }
 function readPlan(){
- return {minutes:+$('studyTime').value,breaks:$('breaks').checked,interval:+$('interval').value,
+ return {watch:$('focusMode').value==='watch',minutes:+$('studyTime').value,breaks:$('breaks').checked,interval:+$('interval').value,
   pauseLength:+$('pauseLength').value,playful:$('playful').checked};
 }
 $('planButton').onclick=()=>{
@@ -677,6 +683,7 @@ $('planButton').onclick=()=>{
   for(let i=1;i<=max;i++)select.add(new Option(i+' '+t('min'),i));
   select.value=id==='studyTime'?s.minutes:s[id];
  }
+ $('focusMode').value=s.watch?'watch':'timer';
  $('breaks').checked=s.breaks;
  $('playful').checked=s.playful;
  previewPlan();openSheet('plan');
@@ -717,7 +724,9 @@ function renderPhase(ms){
  if($('finish').textContent!==label)$('finish').textContent=label;
 }
 function showTime(sec){
- const str=String(Math.floor(sec/60)).padStart(2,'0')+':'+two(sec%60);
+ const mins=Math.floor(sec/60);
+ const prefix=s.watch?String(Math.floor(mins/60)).padStart(2,'0')+':'+two(mins%60):String(mins).padStart(2,'0');
+ const str=prefix+':'+two(sec%60);
  if($('digits').textContent!==str)$('digits').textContent=str;
 }
 let greetingTimer;
@@ -730,11 +739,12 @@ function greet(){
 function showStatus(){
  clearTimeout(greetingTimer);
  $('status').textContent=t(s.mode==='win'&&progress().wearing.skin==='lyolik'?'proud':s.mode);
- if(s.mode==='run'&&left()>0){
+ if(!s.watch&&s.mode==='run'&&left()>0){
   const {index,count,rest}=phaseAt(left());
   if(count)$('status').textContent=t(rest?'rest':'run')+' · '+(index+1)+' / '+(rest?count:count+1);
  }
- if(s.mode==='idle'&&schedule(s).count)$('status').textContent=t('idle')+' · '+s.interval+' + '+s.pauseLength;
+ if(s.watch&&s.mode==='idle')$('status').textContent=t('watch');
+ else if(s.mode==='idle'&&schedule(s).count)$('status').textContent=t('idle')+' · '+s.interval+' + '+s.pauseLength;
  if(recovery().left&&s.mode!=='run')$('status').textContent=t(s.mode==='win'?'studySaved':'recoverStudy');
  if(s.mode==='win' && s.gained>0){
   $('status').insertAdjacentHTML('beforeend','<span class="prize">+'+s.gained+coinIcon+'</span>');
@@ -743,8 +753,9 @@ function showStatus(){
 function update(){
  const run=s.mode==='run';
  renderRecovery();
+ document.body.classList.toggle('watch',s.watch);
  $('planButton').hidden=run;
- $('planButton').classList.toggle('planned',schedule(s).count>0);
+ $('planButton').classList.toggle('planned',s.watch||schedule(s).count>0);
  if(!run){
   stopAct();nextAct=0;
   document.body.classList.remove('resting');$('skipRest').hidden=true;phaseKey='';
@@ -753,13 +764,13 @@ function update(){
  renderAccount();
  showStatus();showBalance();
  if(!shopping)dress(progress().wearing);
- $('go').querySelector('span').textContent=t(run?'end':s.mode==='idle'?'start':'restart');
- $('editTime').disabled=run; $('extend').hidden=!run;
+ $('go').querySelector('span').textContent=t(run?(s.watch?'finishWatch':'end'):s.mode==='idle'?'start':'restart');
+ $('editTime').disabled=run||s.watch; $('extend').hidden=!run||s.watch;
  presets.forEach(b=>{
   const chosen=parseInt(b.textContent)===s.minutes;
   b.classList.toggle('chosen',chosen);b.setAttribute('aria-pressed',String(chosen));
  });
- if(!run)showTime(s.minutes*60);
+ if(!run)showTime(s.watch?0:s.minutes*60);
  opts.forEach(k=>$(k).checked=s[k]);
  summary();
  clearInterval(timer);
@@ -769,7 +780,7 @@ function start(){
  closeSheet();
  document.body.classList.remove('fall');
  effect('start');
- s.extensions={};s.awayUntil=0;s.end=Date.now()+schedule(s).total*minute;s.mode='run';s.interrupted=false;
+ s.extensions={};s.awayUntil=0;s.startedAt=Date.now();s.end=s.watch?null:s.startedAt+schedule(s).total*minute;s.mode='run';s.interrupted=false;
  save();update();
 }
 function lose(){
@@ -788,14 +799,22 @@ function lose(){
 function win(){
  if(shopping)exitShop();
  const before=balance();
+ let minutes=studyMinutes();
+ if(s.watch){
+  s.end=Date.now();
+  const old=s.watchMs;
+  s.watchMs+=Math.max(0,s.end-s.startedAt);
+  minutes=Math.floor(s.watchMs/minute)-Math.floor(old/minute);
+ }
  const state=recovery();
  if(state.left){
   const local=s.recovery?.since===state.since?s.recovery.minutes:0;
-  s.recovery={since:state.since,minutes:local+Math.min(state.left,studyMinutes())};
+  s.recovery={since:state.since,minutes:local+Math.min(state.left,minutes)};
  }
  const k=key(new Date(s.end));
  const row=s.history[k]||[0,0];
- s.history[k]=[row[0]+studyMinutes(),row[1]+1];s.mode='win';s.gained=balance()-before;
+ if(minutes)s.history[k]=[row[0]+minutes,row[1]+1];
+ s.mode=minutes?'win':'idle';s.gained=balance()-before;
  if(currentSheet==='stop'||currentSheet==='shields'||currentSheet==='reset')closeSheet();
  if(currentSheet==='report')stats();
  if(s.sound&&left()>-5000)ring();
@@ -813,6 +832,17 @@ function tick(){
   if(recovery().left||!progress().shields){lose();return}
   if(shopping)exitShop();
   if(currentSheet!=='stop'||!$('stay').hidden)openSheet('stop');
+  return;
+ }
+ if(s.watch){
+  activity(Date.now(),false);
+  const elapsed=Math.max(0,Date.now()-s.startedAt);
+  showTime(Math.floor(elapsed/1000));
+  const rem=Math.floor((watchTotal()+elapsed)/minute)%120;
+  $('fill').style.width=rem/1.2+'%';
+  const label=t('watchReward')+' · '+rem+'/120 '+t('min');
+  if($('finish').textContent!==label)$('finish').textContent=label;
+  if(lastDay!==key(new Date()))summary();
   return;
  }
  const ms=left();
@@ -856,7 +886,13 @@ document.addEventListener('keydown',e=>{
  if(/^(\d|Backspace|Enter)$/.test(e.key)){e.preventDefault();enterMinute(e.key)}
 });
 presets.forEach(b=>b.onclick=()=>adjust(parseInt(b.textContent)));
-$('go').onclick=()=>{if(s.mode==='run'){tick();if(s.mode==='run')openSheet('stop')}else start()};
+$('go').onclick=()=>{
+ if(s.mode!=='run')return start();
+ tick();
+ if(s.mode!=='run'||s.interrupted)return;
+ if(s.watch)win();
+ else openSheet('stop');
+};
 $('confirm').onclick=()=>{tick();if(s.mode==='run')lose()};
 $('useShield').onclick=()=>{
  tick();
@@ -935,7 +971,7 @@ function openSheet(id){
  if(id==='stop')planner.close();
  currentSheet=id;
  if(id==='options'){$('options').prepend($('account'));renderAccount();$('redeem').reset();promoMessage('')}
- if(id==='profile'){$('profile').append($('account'));renderAccount();renderProfile()}
+ if(id==='profile'){friends.render();$('profile').append($('account'));renderAccount();renderProfile()}
  if(id==='report'){selectedDate=null;stats()}
  if(id==='streak')updateStreak();
  const forced=id==='stop'&&s.interrupted;
@@ -995,8 +1031,8 @@ function resume(){
 function leave(){
  mix(audio,null,false,0);
  const ms=left();
- if(s.mode==='run'&&s.strict&&ms>0&&!s.awayUntil&&!s.interrupted){
-  const phase=phaseAt(ms);
+ if(s.mode==='run'&&s.strict&&(s.watch||ms>0)&&!s.awayUntil&&!s.interrupted){
+  const phase=s.watch?{}:phaseAt(ms);
   if(phase.rest)s.awayUntil=s.end-ms+phase.remaining;
   else s.interrupted=true;
   save();
@@ -1014,9 +1050,24 @@ document.addEventListener('click',()=>{audioReady();syncAudio()},true);
 window.addEventListener('online',syncAudio);
 // Only completed study minutes count toward the next earned coin.
 const minutesEarned=()=>Object.values(studyHistory()).reduce((sum,row)=>sum+row[0],0);
+// Each device carries partial stopwatch minutes. Never pay timer rates for them.
+function watchTotal(){
+ return s.watchMs+(testing?0:otherDevices.reduce((n,d)=>n+watchPart(d),0));
+}
+function watchPart(d){
+ return Number.isSafeInteger(d?._watchMs)&&d._watchMs>0?d._watchMs:0;
+}
+function rewardTimes(){
+ let watch=s.watchMs,credited=Math.floor(watch/minute);
+ if(!testing)for(const d of otherDevices){
+  const n=watchPart(d);
+  watch+=n;credited+=Math.floor(n/minute);
+ }
+ return {timer:Math.max(0,minutesEarned()-credited),watch};
+}
 const balance=()=>{
- const p=progress();
- return Math.max(0,Math.floor(minutesEarned()/30)+p.bonusCoins-p.spent-Object.values(p.purchases).reduce((sum,n)=>sum+n,0));
+ const p=progress(),times=rewardTimes();
+ return Math.max(0,Math.floor(times.timer/30)+Math.floor(times.watch/(120*minute))+p.bonusCoins-p.spent-Object.values(p.purchases).reduce((sum,n)=>sum+n,0));
 };
 const coinIcon='<svg aria-hidden="true" class="money"><use href="#coin"/></svg>';
 const owned=item=>testing||item[1]===0 || Object.prototype.hasOwnProperty.call(progress().purchases,item[0]);
@@ -1030,9 +1081,11 @@ function showBalance(){
  $('stock').textContent=progress().shields;
  $('shieldButton').setAttribute('aria-label',t('shields')+' · '+progress().shields);
  $('wallet').setAttribute('aria-label',t('shop')+' · '+t('coin')+' '+amount);
- const rem=minutesEarned()%30;
- $('earned').style.width=100*rem/30+'%';
- $('portion').textContent=rem+'/30';
+ const times=rewardTimes(),rate=s.watch?120:30;
+ $('earning').querySelector('span').textContent=t(s.watch?'watchReward':'reward');
+ const rem=(s.watch?Math.floor(times.watch/minute):times.timer)%rate;
+ $('earned').style.width=100*rem/rate+'%';
+ $('portion').textContent=rem+'/'+rate;
 }
 function syncTime(){
  const d=new Date(), h=d.getHours();
@@ -1252,7 +1305,7 @@ function demo(id){
  stopAct();nextAct=0;phaseKey='';
  document.body.classList.remove('fall','resting');
  $('skipRest').hidden=true;
- s.mode='idle';s.extensions={};s.awayUntil=0;s.interrupted=false;s.recovery=null;
+ s.watch=false;s.mode='idle';s.extensions={};s.awayUntil=0;s.interrupted=false;s.recovery=null;
  if(id==='dead')return lose();
  if(id==='win'){s.end=Date.now();return win()}
  if(id==='run')return start();
@@ -1297,11 +1350,14 @@ $('gtReminder').onclick=()=>{
  planner.close();openSheet('options');
  $('gtPanel').scrollIntoView({block:'center'});
 };
+const friends=createFriends(t);
 const planner=createPlanner({
+ working:id=>{s.working=id;save()},
+ onWorking:task=>friends.publish(testing?'':task?.title||''),
  onPageChange:syncNavigation,
  googleWrite:row=>taskSync.write(row),
  t,onComplete:()=>effect('task'),
- read:()=>({home:s.homeList,sources:[s.planner,taskSync.read(),
+ read:()=>({home:s.homeList,working:s.working,sources:[s.planner,taskSync.read(),
   !testing&&taskCache?.uid===s.cloudSource?.uid?taskCache?.rows:null]}),
  write(delta){
   const previous=s;
@@ -1325,9 +1381,11 @@ function createSpeech(){
   if(bubble.hidden)return;
   const scene=$('scene').getBoundingClientRect();
   const header=document.querySelector('header').getBoundingClientRect();
-  const space=header.left>=scene.right-1?8:Math.max(8,header.bottom-scene.top+7);
+  const space=Math.max(header.left>=scene.right-1?8:header.bottom-scene.top+7,
+   $('working').getBoundingClientRect().bottom-scene.top+8);
   const head=$('head').getBoundingClientRect();
   const top=head.top-scene.top-13-bubble.offsetHeight;
+  if(!$('working').hidden&&top<space){dismiss();return}
   bubble.style.top=Math.max(space,top)+'px';
  }
  function dismiss(){

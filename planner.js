@@ -1,8 +1,9 @@
-function createPlanner({t,read,write,googleWrite,selectHome,onComplete,onPageChange}){
+function createPlanner({t,read,write,googleWrite,selectHome,onComplete,onPageChange,working,onWorking}){
  const $=id=>document.getElementById(id);
  const model=plannerModel,{id,day,date,shift}=model;
  const today=()=>day(new Date());
  const icons={
+  target:'M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   tasks:'M3 6l2 2 4-5M12 6h9M3 16l2 2 4-5M12 16h9',
   plus:'M5 12h14M12 5v14',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',
   close:'M6 6l12 12M18 6L6 18',check:'M5 12l5 5L20 6',
@@ -37,6 +38,7 @@ function createPlanner({t,read,write,googleWrite,selectHome,onComplete,onPageCha
  const shortDate=value=>value===today()?t('today'):value===shift(today(),1)?t('tomorrow'):
   format(value,{day:'numeric',month:'short',...(value.slice(0,4)!==today().slice(0,4)?{year:'numeric'}:{})});
  const monthStart=d=>d.slice(0,7)+'-01';
+ let active;
  let month,current,lists,tasks,home,view='today',selected='',byDate=true,editing,subs;
  const main=document.querySelector('main');
  const drawer=$('taskDrawer'),toggle=$('taskToggle');
@@ -74,6 +76,13 @@ function createPlanner({t,read,write,googleWrite,selectHome,onComplete,onPageCha
   lists=new Map([['inbox',t('myTasks')]]);
   for(const row of live.filter(x=>x.kind==='list').sort((a,b)=>a.created-b.created))lists.set(row.id,row.google?'Google · '+row.title:row.title);
   tasks=live.filter(x=>x.kind==='task').map(x=>lists.has(x.list)?x:{...x,list:'inbox'});
+  active=tasks.find(x=>x.id===data.working&&!x.completed);
+  const banner=$('working');
+  banner.hidden=!active;
+  banner.querySelector('span').textContent=active?.title||'';
+  banner.setAttribute('aria-label',t('markDone')+' · '+(active?.title||''));
+  banner.onclick=()=>active&&commit(model.complete(active,current));
+  onWorking(active);
   home=lists.has(data.home)||data.home==='deadlines'?data.home:'today';
   if(!lists.has(view)&&!['today','deadlines','all','starred'].includes(view))view='inbox';
   $('plannerButton').title=t('planner');
@@ -150,7 +159,16 @@ function createPlanner({t,read,write,googleWrite,selectHome,onComplete,onPageCha
   const star=button('pStar','star',t('starred')+' · '+task.title,()=>commit([{...task,starred:!task.starred}]));
   star.setAttribute('aria-pressed',task.starred);
   star.hidden=!!task.google;
-  row.append(check,text,star);
+  row.append(check,text);
+  if(small){
+   const pin=button('pinTask','target',t('workOn')+' · '+task.title,()=>{
+    working(active===task?'':task.id);
+    refresh();reveal(false);
+   });
+   pin.setAttribute('aria-pressed',active===task);
+   row.append(pin);
+  }
+  row.append(star);
   if(!small&&task.subtasks.length){
    const group=el('div','pNested');
    for(const sub of task.subtasks){

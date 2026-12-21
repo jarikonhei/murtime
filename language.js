@@ -1,6 +1,25 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ focusMode:['Mode','Режим','Modo'],
+ timer:['Timer','Таймер','Temporizador'],
+ watch:['Stopwatch','Секундомер','Cronómetro'],
+ watchInfo:['Count up without breaks. Finish to save time. Earn 1 Murcoin per 2 hours across sessions.','Без обратного отсчёта и перерывов. Заверши занятие, чтобы сохранить время. За каждые 2 часа суммарно — 1 муркоин.','Sin límite ni pausas. Termina para guardar. Gana 1 Murcoin cada 2 horas acumuladas.'],
+ watchReward:['1 Murcoin per 2 hours','1 муркоин за 2 часа','1 Murcoin por 2 horas'],
+ finishWatch:['Finish session','Завершить занятие','Finalizar sesión'],
+ workOn:['Work on this task','Работать над задачей','Trabajar en esta tarea'],
+ friends:['Friends','Друзья','Amigos'],
+ nickname:['Your nickname for this friend','Твой ник для этого друга','Tu apodo para este amigo'],
+ sharing:['Your selected task title is visible to accepted friends while Murtime is open. Tap your code to copy it.','Пока Муртайм открыт, друзья видят название выбранной задачи. Нажми на свой код, чтобы скопировать его.','Tus amigos ven el título de tu tarea activa mientras Murtime esté abierto. Toca tu código para copiarlo.'],
+ friendCode:['Friend code','Код друга','Código de amigo'],
+ invite:['Invite','Пригласить','Invitar'],
+ copied:['Copied','Код скопирован','Copiado'],
+ pending:['Sent','Отправлено','Enviada'],
+ accept:['Accept','Принять','Aceptar'],
+ removeFriend:['Remove','Удалить','Eliminar'],
+ friendError:['Friends unavailable. Check your connection and Firestore rules.','Друзья недоступны. Проверь подключение и правила Firestore.','Amigos no disponibles. Comprueba la conexión y las reglas de Firestore.'],
+ invalidCode:['Check the code or existing requests.','Проверь код и уже отправленные заявки.','Comprueba el código y las solicitudes existentes.'],
+
  navigation:['Navigation','Навигация','Navegación'],
  home:['Home','Главная','Inicio'],
  profile:['Profile','Профиль','Perfil'],
