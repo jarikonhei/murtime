@@ -1,4 +1,5 @@
 // The first item in each section is part of the free starter set.
+const belgorod=['belgorod',10,'Belgorod','Белгород','Bélgorod'];
 const catalog={
  skin:[
   ['ginger',0,'Ginger','Рыжик','Canela'],
@@ -42,6 +43,7 @@ const catalog={
  ],
  place:[
   ['meadow',0,'Meadow','Поляна','Pradera'],
+  belgorod,
   ['island',8,'Lagoon','Лагуна','Laguna'],
   ['alps',11,'Alps','Альпы','Alpes'],
   ['dunes',12,'Dunes','Дюны','Dunas'],
@@ -423,6 +425,99 @@ function riverside(){
  <circle cx="72" cy="276" r="4" fill="#fff2a6"/>`);
 }
 scenery.push(riverside());
+// Belgorod, the university footbridge. The pylon sits just beyond the kitten's ears.
+function universityQuay(){
+ let lights='';
+ function panes(x,y,cols,rows,dx,dy,color){
+  return repeat(cols*rows,i=>{
+   const a=x+i%cols*dx,b=y+Math.floor(i/cols)*dy;
+   const shape=`M${a} ${b}h${dx*.47}v${dy*.56}h-${dx*.47}Z`;
+   // Skip windows behind the foreground trees, bridge and nearer buildings.
+   const clear=x!==3&&b<226&&((a>=49&&a<128&&b<204)||(a>=128&&a<280)||(a>322&&(a<377||b<214)));
+   if(clear&&(i*17+x)%11<5)lights+=`<path class="windowLight" style="--delay:-${i%9}s" d="${shape}" fill="${i%3?'#ffdb8d':'#fff3c8'}"/>`;
+   return `<path d="${shape}" fill="${color}" opacity="${i%3?.84:.62}"/>`;
+  });
+ }
+ const blocks=`
+ <path fill="#b4c4ce" d="M0 205H39V185H68V213H128V184H156V201H199V174H235V264H0Z"/>
+ ${panes(3,214,19,4,10,11,'#627e98')}
+ <path fill="#ece8d8" d="M-8 171H26L39 178V261H-8Z"/>
+ <path fill="#a3b8c3" d="M25 171L39 178V254H25Z"/>
+ ${panes(1,180,3,7,9,11,'#48617a')}
+ <path fill="#fff7e6" d="M53 254V149L70 137L110 141L126 151V251Z"/>
+ <path fill="#91b969" d="M53 205L70 195L110 199V251H53Z"/>
+ <path fill="#92abbd" d="M110 141L126 151V248H110Z"/>
+ <path fill="#acc9d2" d="M53 149L70 137V250H53Z"/>
+ <path d="M60 150L67 145V249H60ZM88 143H94V249H88Z" fill="#6394a3"/>
+ ${panes(74,150,3,8,12,12,'#48647d')}${panes(113,155,1,8,10,12,'#415d79')}
+ ${repeat(8,i=>`<path d="M54 ${157+12*i}l15 -8M87 ${151+12*i}h8" stroke="#e9f3ee" stroke-width="2"/>`)}
+ <path fill="url(#bgFaculty)" d="M203 251V174Q236 141 285 169L307 163Q337 144 370 158T425 156V252Z"/>
+ <path d="M309 168Q337 149 370 163T425 161M319 192H420M319 229H420" fill="none" stroke="#fff0bd" stroke-width="3"/>
+ <path d="M335 170V248H362V167Z" fill="#ffdf8b"/>
+ ${panes(328,176,8,5,12,13,'#586878')}
+ <path d="M364 167V246H383V170Z" fill="#fff2c3" opacity=".4"/>
+ <path d="M199 250V194L226 172L298 142L324 166V250Z" fill="#e2e9e7"/>
+ <path d="M199 194L226 172V250H199ZM301 143L324 166V246H301Z" fill="#94aebd"/>
+ <path d="M233 182L278 162V244H233Z" fill="#8ab4c4"/>
+ ${panes(237,185,4,5,11,12,'#4e697e')}
+ ${panes(308,171,1,6,11,12,'#304f6a')}
+ ${repeat(5,i=>`<path d="M226 ${196+i*12}h54" stroke="#f8f1d8" stroke-width="2.6"/>`)}
+ <path d="M0 254H420V320H0Z" fill="url(#bgStream)"/>
+ <path fill="#fff0c6" d="M0 254H420V262H0Z"/>
+ <path fill="#af7059" d="M0 249H420V255H0Z"/>
+ ${repeat(20,i=>`<path d="M${i*21} 254l-4 8" stroke="#a98e7f" stroke-width="1.8"/>`)}
+ <g class="swell" stroke-linecap="round" stroke="#ccf6f3" stroke-width="2" opacity=".66">
+ ${repeat(28,i=>`<path d="M${i*91%409} ${267+i*13%36}h${5+i%6*3}"/>`)}
+ </g>`;
+ const tower=`
+ <path d="M285 146Q300 143 300 114Q300 143 315 146M300 129V148M283 146H317" fill="none" stroke="#775533" stroke-width="1.8"/>
+ <circle cx="300" cy="114" r="3.2" fill="#ffcd58" stroke="#9d673a"/>
+ <g fill="none" stroke="#7d8e97" stroke-width="4">
+ ${repeat(3,i=>`<path d="M${98+i*54} 244L290 ${150+i*12}M310 ${150+i*12}L${457-i*37} 245"/>`)}
+ </g>
+ <g fill="none" stroke="#fff8e9" stroke-width="2.7">
+ ${repeat(3,i=>`<path d="M${98+i*54} 243L290 ${149+i*12}M310 ${149+i*12}L${457-i*37} 244"/>`)}
+ </g>
+ <path d="M280 246L284 145H316L320 246H309L307 196H293L291 246Z" fill="#fffcf0" stroke="#a9b5be" stroke-width="2"/>
+ <path d="M287 154H313V183L300 190L287 183Z" fill="#238357" stroke="#e5bf54" stroke-width="1.8"/>
+ <text x="300" y="165" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8.5" font-weight="900" fill="#fff9d2">БелГУ</text>
+ <path d="M300 167l2 5 6-2-4 6 2 5-6-3-6 3 2-5-4-6 6 2Z" fill="#ffdf86"/>
+ <path d="M40 268L94 246H389L420 257V265L390 256H95L40 279Z" fill="#8e9ba5"/>
+ <path d="M40 267L94 244H389L420 255" fill="none" stroke="#fdf6e4" stroke-width="5"/>
+ <path d="M41 254L94 232H389L420 243" fill="none" stroke="#ecf6fc" stroke-width="2"/>
+ ${repeat(38,i=>`<path d="M${95+i*8} 233v11" stroke="#f7faff" stroke-width="1.6"/>`)}
+ ${repeat(5,i=>`<path d="M${46+i*10} ${252-i*4}v13" stroke="#fff" stroke-width="2"/>`)}
+ ${repeat(6,i=>`<path d="M${87+i*60} 245v-29" stroke="#35515c" stroke-width="2.6"/><circle cx="${87+i*60}" cy="216" r="4" fill="#fff5d0" stroke="#506775"/>`)}
+ `;
+ const lawn=`
+ <path d="M0 256Q71 278 180 290T420 295V480H0Z" fill="url(#bgLawn)"/>
+ <path d="M0 278Q176 319 420 322V337Q169 332 0 291Z" fill="#eab28c" stroke="#ffe3b8" stroke-width="3"/>
+ ${repeat(18,i=>`<path d="M${i*24} ${280+4.55*i-.13*i*i}l-6 10" stroke="#fff0ca" stroke-width="2.3"/>`)}
+ ${[ [17,268,1.13],[45,272,.68],[93,285,.51],[397,304,.85],[371,302,.52] ].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})">
+ <ellipse rx="26" ry="4" fill="#397246" opacity=".45"/>
+ <path d="M0 0v-45" stroke-width="6" stroke="#795644"/>
+ <path d="M0-85C-8-85-28-42-21-28C-12-10 18-13 22-32C26-46 11-85 0-85" fill="#33795c"/>
+ <ellipse cx="-6" cy="-53" rx="13" ry="25" fill="#62a957"/>
+ <ellipse cx="-9" cy="-60" rx="8" ry="13" fill="#90c85a"/>
+ </g>`).join('')}
+ ${repeat(44,i=>`<path d="M${i*79%419} ${341+i*19%119}l-3 -6m3 6l5 -4" fill="none" stroke="#468d57" stroke-width="2" opacity=".47"/>`)}
+ <g color="#34795a"><use href="#bush" transform="translate(-42 416)"/><use href="#bush" transform="translate(365 413)"/></g>
+ ${repeat(12,i=>`<use href="#daisy" transform="translate(${i%2?400-i*2:i*5} ${381+i*17%57}) scale(${.4+i%4*.16})"/>`)}`;
+ return landscape('belgorod',blocks+tower+lawn,lights+
+ `<circle cx="300" cy="114" r="3" fill="#fff3a3"/>
+ <path d="M95 245H389" stroke="#ffce88" stroke-width="1.7"/>
+ ${repeat(6,i=>`<g transform="translate(${87+i*60} 216)">
+ <circle r="17" fill="url(#bgLamp)"/><circle r="4" fill="#fff8b5"/>
+ <path transform="translate(${i===0?21:i===5?-36:0} 0)" d="M-6 51h12M-4 56h9M-8 62H4" stroke="#ffdf9c" opacity=".67" stroke-width="2"/>
+ </g>`)}`,'bgSky');
+}
+scenery.push(`
+ <linearGradient id="bgSky" x2="0" y2="1"><stop stop-color="#80c6f5"/><stop offset=".4" stop-color="#ffe0be"/><stop offset=".75" stop-color="#ffbc86"/></linearGradient>
+ <linearGradient id="bgFaculty"><stop stop-color="#f2d8ad"/><stop offset=".63" stop-color="#eac17a"/><stop offset="1" stop-color="#f5dda8"/></linearGradient>
+ <linearGradient id="bgStream" x2="0" y2="1"><stop stop-color="#57869c"/><stop offset="1" stop-color="#a2e2cf"/></linearGradient>
+ <linearGradient id="bgLawn" x2=".07" y2="1"><stop stop-color="#afcb56"/><stop offset="1" stop-color="#539a57"/></linearGradient>
+ <radialGradient id="bgLamp"><stop stop-color="#ffca60" stop-opacity=".8"/><stop offset="1" stop-color="#ffca60" stop-opacity="0"/></radialGradient>`,universityQuay());
+
 // The clip and gradients are shared by the store thumbnail and the animated stage.
 const cabinDefs=`
 <linearGradient id="pineWall" x2="0" y2="1"><stop stop-color="#6d3733"/><stop offset="1" stop-color="#cc7444"/></linearGradient>

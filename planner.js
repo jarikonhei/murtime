@@ -287,5 +287,9 @@ function createPlanner({t,read,write,selectHome,onComplete}){
   if(phone.matches&&!document.body.classList.contains('shopping')&&main.classList.contains('tasksOpen')){reveal(false);return true}
   return false;
  }
- return {refresh,back,close(){editor.close();panel.close()}};
+ function todayTitles(){
+  const date=today();
+  return tasks.filter(task=>task.due===date&&!task.completed).map(task=>task.title);
+ }
+ return {refresh,back,todayTitles,close(){editor.close();panel.close()}};
 }

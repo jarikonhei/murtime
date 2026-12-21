@@ -1,6 +1,19 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ belgorodFound:['Belgorod is now in the shop under Backgrounds for 10 Murcoins.','Фон «Белгород» открыт в магазине. Загляни в «Фоны» — он стоит 10 муркоинов.','Bélgorod ya está en la tienda, en Fondos, por 10 monedas.'],
+ belgorodOwned:['Belgorod is already yours!','Фон «Белгород» уже у тебя!','¡Ya tienes el fondo Bélgorod!'],
+ invite:['Ready to study?','Давай позанимаемся?','¿Estudiamos un rato?'],
+ studyTogether:['Let’s study together!','Поучимся вместе?','¡Vamos a estudiar juntos!'],
+ notebook:['You bring the notebook, I’ll bring the purrs.','С тебя тетрадка, с меня мурчание!','Tú trae el cuaderno y yo ronroneo.'],
+ startSmall:['Just five minutes to start?','Начнём с пяти минут?','¿Empezamos con cinco minutos?'],
+ todayLine:['On our list today — “{task}”','Сегодня в плане — «{task}»','Hoy toca «{task}»'],
+ keepGoing:['Keep it up!','Так держать!','¡Sigue así!'],
+ greatWork:['Great work!','Ты молодец!','¡Muy bien!'],
+ pace:['Let’s pick up the pace!','Чуть прибавим темп?','¡Vamos un poquito más rápido!'],
+ progressLine:['One step at a time!','Шаг за шагом, у нас получается!','¡Pasito a pasito!'],
+ cheer:['I’m cheering you on!','Мур-р, я за тебя болею!','¡Te estoy animando!'],
+ paws:['High paw!','Дай лапку!','¡Choca la patita!'],
  keypad:['Focus time (1–99 min)','Время фокуса (1–99 мин)','Duración (1–99 min)'],
  erase:['Delete digit','Стереть цифру','Borrar cifra'],
  toggleTasks:['Show or hide tasks','Показать или скрыть задачи','Mostrar u ocultar tareas'],

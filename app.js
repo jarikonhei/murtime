@@ -125,7 +125,7 @@ async function screen(){
 }
 const defaults=()=>({
  mode:'idle', minutes:25,breaks:false,interval:15,pauseLength:5,playful:true, sound:true, ambience:32, awake:false, strict:false, history:{},
- deaths:0,shields:1,spent:0,bonusCoins:0,theme:'auto',giftUnlocked:false,pairUnlocked:false,
+ deaths:0,shields:1,spent:0,bonusCoins:0,theme:'auto',giftUnlocked:false,pairUnlocked:false,belgorodUnlocked:false,
  lang:'en', purchases:{}, wearing:{skin:'ginger',hat:'bare',suit:'classic',place:'meadow'}
 });
 let testing=false;
@@ -190,6 +190,15 @@ $('redeem').onsubmit=async e=>{
   $('promo').value='';
   showTests();return;
  }
+ if(code.normalize('NFC').toLowerCase()==='белгород'){
+  if(!s.belgorodUnlocked){
+   s.belgorodUnlocked=true;
+   if(!save()){s.belgorodUnlocked=false;return promoMessage(t('saveError'),true)}
+  }
+  $('promo').value='';$('promo').blur();
+  promoMessage(t(owned(belgorod)?'belgorodOwned':'belgorodFound'));
+  return;
+ }
  const coins=code==='98Akl';
  if(!coins&&code!=='7575'){
   const reward=await giftForCode(code);
@@ -244,8 +253,8 @@ function studyHistory(){
 // Each device contributes only its own purchases, rewards and service charges.
 // The starter shield is shared. A negative contribution spends a remote shield.
 function exportDays(){
- const {bonusCoins,spent,purchases,wearing,wearingAt=0,shields,deaths,resetAt=0,giftUnlocked,pairUnlocked}=s;
- return {...studyCloud.encode(s.history),_planner:s.planner||{},_progress:{recovery:s.recovery||null,bonusCoins,spent,purchases,wearing,wearingAt,shields,deaths,resetAt,giftUnlocked,pairUnlocked}};
+ const {bonusCoins,spent,purchases,wearing,wearingAt=0,shields,deaths,resetAt=0,giftUnlocked,pairUnlocked,belgorodUnlocked}=s;
+ return {...studyCloud.encode(s.history),_planner:s.planner||{},_progress:{recovery:s.recovery||null,bonusCoins,spent,purchases,wearing,wearingAt,shields,deaths,resetAt,giftUnlocked,pairUnlocked,belgorodUnlocked}};
 }
 // Each device stores only the minutes it finished since the latest loss.
 const revivalGoal=240;
@@ -267,6 +276,7 @@ function renderRecovery(){
  if(left&&$('pet').dataset.act)stopAct();
  document.body.classList.toggle('recovering',!!left);
  document.body.dataset.mode=left&&s.mode!=='run'?'dead':s.mode;
+ speech.sync();
  if(left)$('scene').dataset.mode='dead';
  else delete $('scene').dataset.mode;
  $('kitten').setAttribute('tabindex',left?'-1':'0');
@@ -290,6 +300,7 @@ function progress(){
   total.shields+=number(r.shields)-1;
   if(number(r.resetAt)===total.resetAt)total.deaths+=number(r.deaths);
   total.giftUnlocked ||= r.giftUnlocked===true;
+  total.belgorodUnlocked ||= r.belgorodUnlocked===true;
   total.pairUnlocked ||= r.pairUnlocked===true;
   for(const [id,cost] of Object.entries(r.purchases||{})){
    if(Number.isSafeInteger(cost)&&cost>=0)total.purchases[id]=Math.max(total.purchases[id]||0,cost);
@@ -573,6 +584,7 @@ function activity(now,rest){
  if(now<nextAct)return;
  const act=actions[actIndex++%actions.length];
  pet.dataset.act=act;
+ if(act==='nap')speech.dismiss();
  kittenMotion.play(act);
  actEnd=now+({wash:5500,stretch:5100,nap:11400})[act];
  nextAct=actEnd+14000+Math.random()*18000;
@@ -669,6 +681,7 @@ function renderPhase(ms){
  if(id!==phaseKey){
   if(phaseKey&&s.sound&&length*minute-remaining<3000)effect(rest?'pause':'start');
   phaseKey=id;
+  if(rest)speech.dismiss();
   document.body.classList.toggle('resting',rest);
   $('skipRest').hidden=!rest;
   showStatus();
@@ -864,6 +877,7 @@ function closeSheet(){
  document.querySelector('main').removeAttribute('inert');
 }
 function openSheet(id){
+ speech.dismiss();
  if(id==='stop')planner.close();
  currentSheet=id;
  if(id==='options'){renderAccount();$('redeem').reset();promoMessage('')}
@@ -1067,7 +1081,8 @@ function showSection(key,keepPosition=false){
  $('shelf').replaceChildren();
  const profile=progress();
  const gift=(profile.giftUnlocked||(profile.pairUnlocked&&key!=='suit'))&&giftSet[key];
- const items=gift?[gift,...catalog[key]]:catalog[key];
+ const items=catalog[key].filter(item=>item!==belgorod||profile.belgorodUnlocked||owned(item));
+ if(gift)items.unshift(gift);
  for(const item of items){
   const [id,cost]=item, b=document.createElement('button'),active=id===profile.wearing[key];
   b.dataset.id=id;
@@ -1084,6 +1099,7 @@ function showSection(key,keepPosition=false){
 
 }
 function openShop(){
+ speech.dismiss();
  stopAct();
  shopping=true;
  document.body.classList.add('shopping');
@@ -1133,6 +1149,7 @@ $('purchase').onclick=()=>{
 
 const demos={
  shop:['Shop','Магазин','Tienda'],night:['Day / night','День / ночь','Día / noche'],
+ speech:['Speech bubble','Реплика','Mensaje'],
  idle:['Idle','Ожидание','Espera'],run:['Focus','Фокус','Estudio'],
  wash:['Groom','Умывание','Aseo'],stretch:['Yawn','Зевок','Bostezo'],
  nap:['Nap','Дремота','Siesta'],rest:['Break','Перерыв','Descanso'],
@@ -1169,6 +1186,7 @@ function demo(id){
  if(id==='buy')return effect('buy');
  if(id==='ring'){if(s.sound)ring();return}
  closeSheet();
+ if(id==='speech')return speech.say();
  if(id==='shop')return openShop();
  if(id==='night'){
   s.theme=document.body.classList.contains('night')?'light':'dark';
@@ -1224,6 +1242,62 @@ const planner=createPlanner({
  },
  selectHome(homeList){s.homeList=homeList;save()}
 });
+// Pick a fresh delay after each line. Speech is independent of the focus clock.
+function createSpeech(){
+ const bubble=$('speech'),text=bubble.querySelector('span');
+ let mode='',next=0,hide=0,previous='';
+ const idle=['invite','studyTogether','notebook','startSmall'];
+ const focus=['keepGoing','greatWork','pace','progressLine','cheer','paws'];
+ const choose=options=>options[Math.floor(Math.random()*options.length)];
+ function position(){
+  if(bubble.hidden)return;
+  const scene=$('scene').getBoundingClientRect();
+  const header=document.querySelector('header').getBoundingClientRect();
+  const space=header.left>=scene.right-1?8:Math.max(8,header.bottom-scene.top+7);
+  const head=$('head').getBoundingClientRect();
+  const top=head.top-scene.top-13-bubble.offsetHeight;
+  bubble.style.top=Math.max(space,top)+'px';
+ }
+ function dismiss(){
+  clearTimeout(hide);bubble.hidden=true;text.textContent='';
+ }
+ function schedule(first){
+  clearTimeout(next);
+  const [min,max]=mode==='idle'?(first?[10,26]:[80,180]):(first?[21,48]:[130,290]);
+  next=setTimeout(say,(min+Math.random()*(max-min))*1000);
+ }
+ function say(){
+  if(!mode)return;
+  schedule(false);
+  if(document.hidden||shopping||currentSheet||s.interrupted||document.querySelector('dialog[open]')||
+     document.body.matches('.resting,.recovering')||['nap','relax','wake'].includes($('pet').dataset.act))return;
+  const titles=mode==='idle'?planner.todayTitles():[];
+  let line='';
+  if(titles.length&&Math.random()<.65){
+   const title=choose(titles).replace(/\s+/g,' ').trim();
+   const chars=Array.from(title);
+   const prefix=chars.slice(0,35).join('');
+   const short=chars.length<=36?title:(prefix.replace(/\s+\S*$/,'')||prefix)+'…';
+   line=t('todayLine').replace('{task}',()=>short);
+  }
+  if(!line||line===previous)line=choose((mode==='idle'?idle:focus).map(t).filter(x=>x!==previous));
+  previous=line;
+  dismiss();text.textContent=line;bubble.hidden=false;position();
+  hide=setTimeout(dismiss,line.length>26?7500:5100);
+ }
+ function sync(){
+  const current=document.body.dataset.mode;
+  const active=current==='run'||current==='idle'?current:'';
+  if(active===mode)return;
+  mode=active;
+  dismiss();clearTimeout(next);
+  if(mode)schedule(true);
+ }
+ window.addEventListener('resize',position);
+ document.addEventListener('visibilitychange',dismiss);
+ return {sync,say,dismiss};
+}
+const speech=createSpeech();
 translate();
 syncTime();
 setInterval(syncTime,1000);
