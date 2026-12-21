@@ -425,75 +425,115 @@ function riverside(){
  <circle cx="72" cy="276" r="4" fill="#fff2a6"/>`);
 }
 scenery.push(riverside());
-// Belgorod, the university footbridge. The pylon sits just beyond the kitten's ears.
-function universityQuay(){
- let lights='';
- function panes(x,y,cols,rows,dx,dy,color){
-  return repeat(cols*rows,i=>{
-   const a=x+i%cols*dx,b=y+Math.floor(i/cols)*dy;
-   const shape=`M${a} ${b}h${dx*.47}v${dy*.56}h-${dx*.47}Z`;
-   // Skip windows behind the foreground trees, bridge and nearer buildings.
-   const clear=x!==3&&b<226&&((a>=49&&a<128&&b<204)||(a>=128&&a<280)||(a>322&&(a<377||b<214)));
-   if(clear&&(i*17+x)%11<5)lights+=`<path class="windowLight" style="--delay:-${i%9}s" d="${shape}" fill="${i%3?'#ffdb8d':'#fff3c8'}"/>`;
-   return `<path d="${shape}" fill="${color}" opacity="${i%3?.84:.62}"/>`;
-  });
- }
- const blocks=`
- <path fill="#b4c4ce" d="M0 205H39V185H68V213H128V184H156V201H199V174H235V264H0Z"/>
- ${panes(3,214,19,4,10,11,'#627e98')}
- <path fill="#ece8d8" d="M-8 171H26L39 178V261H-8Z"/>
- <path fill="#a3b8c3" d="M25 171L39 178V254H25Z"/>
- ${panes(1,180,3,7,9,11,'#48617a')}
- <path fill="#fff7e6" d="M53 254V149L70 137L110 141L126 151V251Z"/>
- <path fill="#91b969" d="M53 205L70 195L110 199V251H53Z"/>
- <path fill="#92abbd" d="M110 141L126 151V248H110Z"/>
- <path fill="#acc9d2" d="M53 149L70 137V250H53Z"/>
- <path d="M60 150L67 145V249H60ZM88 143H94V249H88Z" fill="#6394a3"/>
- ${panes(74,150,3,8,12,12,'#48647d')}${panes(113,155,1,8,10,12,'#415d79')}
- ${repeat(8,i=>`<path d="M54 ${157+12*i}l15 -8M87 ${151+12*i}h8" stroke="#e9f3ee" stroke-width="2"/>`)}
- <path fill="url(#bgFaculty)" d="M203 251V174Q236 141 285 169L307 163Q337 144 370 158T425 156V252Z"/>
- <path d="M309 168Q337 149 370 163T425 161M319 192H420M319 229H420" fill="none" stroke="#fff0bd" stroke-width="3"/>
- <path d="M335 170V248H362V167Z" fill="#ffdf8b"/>
- ${panes(328,176,8,5,12,13,'#586878')}
- <path d="M364 167V246H383V170Z" fill="#fff2c3" opacity=".4"/>
- <path d="M199 250V194L226 172L298 142L324 166V250Z" fill="#e2e9e7"/>
- <path d="M199 194L226 172V250H199ZM301 143L324 166V246H301Z" fill="#94aebd"/>
- <path d="M233 182L278 162V244H233Z" fill="#8ab4c4"/>
- ${panes(237,185,4,5,11,12,'#4e697e')}
- ${panes(308,171,1,6,11,12,'#304f6a')}
- ${repeat(5,i=>`<path d="M226 ${196+i*12}h54" stroke="#f8f1d8" stroke-width="2.6"/>`)}
- <path d="M0 254H420V320H0Z" fill="url(#bgStream)"/>
- <path fill="#fff0c6" d="M0 254H420V262H0Z"/>
- <path fill="#af7059" d="M0 249H420V255H0Z"/>
- ${repeat(20,i=>`<path d="M${i*21} 254l-4 8" stroke="#a98e7f" stroke-width="1.8"/>`)}
- <g class="swell" stroke-linecap="round" stroke="#ccf6f3" stroke-width="2" opacity=".66">
- ${repeat(28,i=>`<path d="M${i*91%409} ${267+i*13%36}h${5+i%6*3}"/>`)}
+// Belgorod avenue. The gap above the kitten frames the mast and the pedestrian bridge.
+function belgorodAvenue(){
+ const windows=(x,y,cols,rows,dx,dy,w,h)=>repeat(cols*rows,i=>{
+  const a=x+i%cols*dx,b=y+Math.floor(i/cols)*dy;
+  const pane=`M${a} ${b}h${w}v${h}h-${w}Z`;
+  return `<path d="${pane}" fill="#4e6987"/>
+  <path d="M${a} ${b+h}h${w}" stroke="#fff7e6" stroke-width="1"/>
+  ${(a*3+i*7)%13<6?`<g class="afterDark"><path class="windowLight" style="--delay:-${(x+i*3.7)%9}s" d="${pane}" fill="#ffe9a1"/></g>`:''}`;
+ });
+ const hillHomes=repeat(4,i=>`
+ <g transform="translate(${69+i*34} ${96+i*10}) scale(${1-i*.105})">
+  <path d="M0 67V8L13 2H33L40 9V67" fill="#e9e7d9"/>
+  <path d="M0 67V8L12 2V67M29 2L40 9V67H29" fill="#9cb8cd"/>
+  <path d="M10 61L20 -5L27 60Z" fill="#5787a9" stroke="#fff5e1" stroke-width="2"/>
+  <path d="M14 4L20 -7L26 4" stroke="#647791" stroke-width="2" fill="none"/>
+  ${windows(3,12,1,6,7,8,5,5)}${windows(30,11,1,6,8,8,6,5)}
+  ${repeat(5,j=>`<path d="M14 ${18+j*8}h11" stroke="#e6e5d9" stroke-width="1.8"/>`)}
+ </g>`);
+ const apartments=[[264,137,.54],[285,116,.79],[319,89,1.1],[383,115,.92]].map(([x,y,k])=>`
+ <g transform="translate(${x} ${y}) scale(${k})">
+  <path d="M0 110V11L17 5V1L37 0L52 6V110" fill="#ebdfc7"/>
+  <path d="M0 11L17 5V110H0M37 0L52 6V110H37" fill="#aab5bf"/>
+  <path d="M6 9L14 6V103H6M38 1L44 3V103H38" fill="#57738b"/>
+  <path d="M17 1L26 1V8H17ZM44 3L52 6V12L44 10" fill="#bb7865"/>
+  ${repeat(11,j=>`<path d="M4 ${17+j*8}l11 -2M37 ${10+j*8}l9 2" stroke="#e9dfd2" stroke-width="2.8"/>`)}
+  ${windows(20,12,2,11,8,8,5,5)}
+  <path d="M18 98H52V105H18ZM1 99L18 98V105L1 106" fill="#b46350"/>
+  <path d="M26 3V95" stroke="#fff7df" stroke-width="1.3"/>
+ </g>`).join('');
+ const hedge=(x,y,n,size)=>`<g transform="translate(${x} ${y}) scale(${size})">
+  ${repeat(n,i=>`<ellipse cx="${i*10}" cy="-6" ry="${9+i*7%9}" rx="8" fill="${['#466c55','#688644','#3e785d','#548653'][i%4]}"/>`)}
  </g>`;
- const tower=`
- <path d="M285 146Q300 143 300 114Q300 143 315 146M300 129V148M283 146H317" fill="none" stroke="#775533" stroke-width="1.8"/>
- <circle cx="300" cy="114" r="3.2" fill="#ffcd58" stroke="#9d673a"/>
- <g fill="none" stroke="#7d8e97" stroke-width="4">
- ${repeat(3,i=>`<path d="M${98+i*54} 244L290 ${150+i*12}M310 ${150+i*12}L${457-i*37} 245"/>`)}
- </g>
- <g fill="none" stroke="#fff8e9" stroke-width="2.7">
- ${repeat(3,i=>`<path d="M${98+i*54} 243L290 ${149+i*12}M310 ${149+i*12}L${457-i*37} 244"/>`)}
- </g>
- <path d="M280 246L284 145H316L320 246H309L307 196H293L291 246Z" fill="#fffcf0" stroke="#a9b5be" stroke-width="2"/>
- <path d="M287 154H313V183L300 190L287 183Z" fill="#238357" stroke="#e5bf54" stroke-width="1.8"/>
- <text x="300" y="165" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8.5" font-weight="900" fill="#fff9d2">БелГУ</text>
- <path d="M300 167l2 5 6-2-4 6 2 5-6-3-6 3 2-5-4-6 6 2Z" fill="#ffdf86"/>
- <path d="M40 268L94 246H389L420 257V265L390 256H95L40 279Z" fill="#8e9ba5"/>
- <path d="M40 267L94 244H389L420 255" fill="none" stroke="#fdf6e4" stroke-width="5"/>
- <path d="M41 254L94 232H389L420 243" fill="none" stroke="#ecf6fc" stroke-width="2"/>
- ${repeat(38,i=>`<path d="M${95+i*8} 233v11" stroke="#f7faff" stroke-width="1.6"/>`)}
- ${repeat(5,i=>`<path d="M${46+i*10} ${252-i*4}v13" stroke="#fff" stroke-width="2"/>`)}
- ${repeat(6,i=>`<path d="M${87+i*60} 245v-29" stroke="#35515c" stroke-width="2.6"/><circle cx="${87+i*60}" cy="216" r="4" fill="#fff5d0" stroke="#506775"/>`)}
- `;
+ const panorama=`
+ <path d="M-10 176Q14 131 105 171V222L-10 243Z" fill="url(#bgGlass)"/>
+ <path d="M-8 182Q14 137 105 177L105 192Q62 183 34 190T-8 222Z" fill="#a7e2f7" opacity=".34"/>
+ ${repeat(8,i=>`<path d="M${i*14} ${158+.005*(i*14-36)**2}v65" stroke="#344866" stroke-width="3.3"/>`)}
+ <path d="M-10 176Q14 131 105 171V222L-10 243" fill="none" stroke="#e6e0d8" stroke-width="5"/>
+ <path d="M-10 184Q14 146 103 178M0 205L103 200" fill="none" stroke="#fff9e0" stroke-width="1.1" opacity=".72"/>
+ <text transform="translate(18 152) rotate(5)" fill="var(--ink,#344660)" font-family="Nunito,sans-serif" font-weight="1000" font-size="10" letter-spacing="1">ПАНОРАМА</text>
+ <path d="M-4 218L117 205L181 190L169 231L-4 261Z" fill="#d3bf9d"/>
+ <path d="M-4 230L109 211L114 221L-4 248Z" fill="#f5ebd1"/>
+ <path d="M93 197L180 187V211L94 225Z" fill="#c18966"/>
+ <path d="M90 197Q100 169 161 177Q176 179 183 191Z" fill="url(#bgGlass)" stroke="#e6eeeb" stroke-width="2.4"/>
+ ${repeat(7,i=>`<path d="M${104+i*11} ${185-i+Math.abs(3-i)*2-5}l-5 ${12-i*.6}" stroke="#bedded" stroke-width="1.4"/><path d="M${100+i*12} ${197-i}l4 0 -2 12 -5 3Z" fill="#734f46"/>`)}
+ <path d="M-5 249L163 214" stroke="#426944" stroke-width="7"/>`;
+ const pavilion=`
+ <path d="M319 202Q364 191 420 198V213L350 207Z" fill="#648a4c"/>
+ <path d="M351 228L420 237V250L350 239Z" fill="#b06f57"/>
+ ${repeat(5,i=>`<path d="M${358+i*15} ${209+i*.8}v23" stroke="#ffefd1" stroke-width="5.5"/>`)}
+ <path d="M352 207L399 203L427 206V215L352 212Z" fill="#f8f2df" stroke="#b7b0ab" stroke-width="1.2"/>
+ <path d="M348 235L423 244M346 239L423 249" stroke="#f5c794" stroke-width="1.8"/>
+ ${hedge(353,243,2,.74)}${hedge(407,256,4,.92)}`;
+ const boulevard=`
+ <path d="M0 178Q133 164 225 161Q328 166 420 185V480H0" fill="url(#bgLawn)"/>
+ <path d="M223 159Q210 207 -125 323L535 323Q270 215 241 159Z" fill="url(#bgRoad)"/>
+ <g fill="none">
+  <path d="M223 159Q210 207 -125 323M241 159Q270 215 535 323" stroke="#e6dbca" stroke-width="7"/>
+  <path d="M223 159Q210 207 -125 323M241 159Q270 215 535 323" stroke="#596376" stroke-width="2" stroke-dasharray="9 10"/>
+  <path d="M228 162Q224 207 -27 327M237 162Q256 223 464 328" stroke="#fff9df" stroke-width="2" stroke-dasharray="11 14"/>
+  <path d="M231 162Q225 208 110 339M235 162Q243 222 363 336" stroke="#fff9df" stroke-width="2.5"/>
+ </g>`;
+ // Two flared lattice legs, alternating truss bays and a slim antenna.
+ const levels=[[64,.6],[79,1.6],[91,2.4],[103,3.4],[114,5.5],[126,8],[138,11.5],[152,16]];
+ const truss=levels.slice(1).map(([y,r],i)=>{
+  const [top,w]=levels[i];
+  return `M-${w} ${top}L${r} ${y}H-${r}L${w} ${top}M-${w} ${top}L-${r} ${y}M${w} ${top}L${r} ${y}`;
+ }).join('');
+ const tower=`<g transform="translate(227 0)" fill="none"><g class="bgMast">
+  <path d="${truss}" stroke="#55647b" stroke-width="1.55"/>
+  <path d="M0 58V152M-7 103H7M-10 126H10M-14 138H14" stroke="#53657b" stroke-width="1.8"/>
+  <path d="M0 59V67M-4 91H4M-8 114H8" stroke="#cf554a" stroke-width="2.3"/>
+ </g></g>`;
+ const illumination=`<g class="afterDark" transform="translate(227 0)"><g class="bgMast" fill="none">
+   <path d="M0 59L-16 152H16Z" fill="#9229ff" stroke="#b63dff" stroke-width="16" opacity=".19"/>
+   <path d="${truss}" stroke="#702aff" stroke-width="4.2" opacity=".76"/>
+   <path d="${truss}" stroke="url(#bgNeon)" stroke-width="1.5"/>
+   <path d="M0 58V92M-7 103H7M-10 126H10M-14 138H14" stroke="#ffa7ff" stroke-width="1.6"/>
+   <circle cy="59" r="9" fill="url(#bgSignal)"/><circle cy="59" r="2" fill="#ff7090"/>
+  </g></g>`;
+ const bridge=`
+ <path d="M152 167L178 160V171L151 178M278 161L302 165L310 180L278 169" fill="#657c7e"/>
+ <path d="M152 167Q178 145 225 145H273L303 160L300 166L256 155H184L154 173Z" fill="#437a99"/>
+ <path d="M156 159L180 147H270L301 158" stroke="#a6d8ea" stroke-width="3" fill="none"/>
+ ${repeat(12,i=>`<path d="M${182+i*8} 148v7" stroke="#e7f5fa" stroke-width="1.4"/>`)}
+ <path d="M177 167Q225 126 280 167" fill="none" stroke="#3d6282" stroke-width="8"/>
+ <path d="M176 165Q225 124 281 165" fill="none" stroke="#dfedf3" stroke-width="5"/>
+ <path d="M175 165Q225 124 281 165" fill="none" stroke="#fff" stroke-width="1.5"/>
+ <g class="afterDark"><path d="M175 165Q225 124 281 165" fill="none" stroke="#7edbff" stroke-width="2.3"/>
+ ${repeat(12,i=>`<circle cx="${181+i*8}" cy="154" r="1" fill="#ffe4a8"/>`)}</g>`;
+ const street=`
+ ${hedge(0,163,25,.84)}${hedge(252,182,22,.86)}
+ ${boulevard}${panorama}${tower}${bridge}${pavilion}
+ ${[[12,242,1],[154,218,.69],[298,211,.56],[382,253,1.12]].map(([x,y,k],i)=>`<g transform="translate(${x} ${y}) scale(${i<2?k:-k} ${k})">
+ <path d="M0 0V-101L18 -114H30" fill="none" stroke="#42586b" stroke-width="2.7"/>
+ <path d="M18 -114H30" stroke="#253e54" stroke-width="4.2"/>
+ <g class="afterDark"><circle cx="24" cy="-113" r="22" fill="url(#bgLamp)"/><path d="M18 -113H30" stroke="#fff9c9" stroke-width="3"/></g>
+ </g>`).join('')}
+ ${[[96,262,.66,'#6489a5'],[330,250,.65,'#ffd59a'],[365,273,.88,'#eaf2f3'],[47,289,.92,'#ec7854']].map(([x,y,k,c])=>`<g transform="translate(${x} ${y}) scale(${k})">
+ <ellipse cy="1" rx="21" ry="4" fill="#303750" opacity=".52"/>
+ <rect x="-17" y="-8" width="7" height="11" rx="2" fill="#28344c"/><rect x="10" y="-8" width="7" height="11" rx="2" fill="#28344c"/>
+ <path d="M-18 -2V-10L-12 -21Q0 -24 12 -21L18 -10V-2Z" fill="${c}" stroke="#495369" stroke-width="1.7"/>
+ <path d="M-13 -11L-9 -19H9L13 -11Z" fill="#455875"/><path d="M-15 -7h6M9 -7h6" stroke="${x<210?'#fff6c2':'#ec4a41'}" stroke-width="3"/>
+ <path d="M-4 -5H4" stroke="#45526c" stroke-width="3"/>
+ </g>`).join('')}`;
  const lawn=`
- <path d="M0 256Q71 278 180 290T420 295V480H0Z" fill="url(#bgLawn)"/>
- <path d="M0 278Q176 319 420 322V337Q169 332 0 291Z" fill="#eab28c" stroke="#ffe3b8" stroke-width="3"/>
- ${repeat(18,i=>`<path d="M${i*24} ${280+4.55*i-.13*i*i}l-6 10" stroke="#fff0ca" stroke-width="2.3"/>`)}
- ${[ [17,268,1.13],[45,272,.68],[93,285,.51],[397,304,.85],[371,302,.52] ].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})">
+ <path d="M0 303Q180 316 420 302V480H0Z" fill="url(#bgLawn)"/>
+ <path d="M0 314Q176 328 420 316V330Q169 343 0 327Z" fill="#eab28c" stroke="#ffe3b8" stroke-width="3"/>
+ ${repeat(18,i=>`<path d="M${i*24} ${316+1.45*i-.08*i*i}l-6 10" stroke="#fff0ca" stroke-width="2.3"/>`)}
+ ${[ [8,271,.82],[30,264,.44],[417,264,.58] ].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})">
  <ellipse rx="26" ry="4" fill="#397246" opacity=".45"/>
  <path d="M0 0v-45" stroke-width="6" stroke="#795644"/>
  <path d="M0-85C-8-85-28-42-21-28C-12-10 18-13 22-32C26-46 11-85 0-85" fill="#33795c"/>
@@ -503,20 +543,25 @@ function universityQuay(){
  ${repeat(44,i=>`<path d="M${i*79%419} ${341+i*19%119}l-3 -6m3 6l5 -4" fill="none" stroke="#468d57" stroke-width="2" opacity=".47"/>`)}
  <g color="#34795a"><use href="#bush" transform="translate(-42 416)"/><use href="#bush" transform="translate(365 413)"/></g>
  ${repeat(12,i=>`<use href="#daisy" transform="translate(${i%2?400-i*2:i*5} ${381+i*17%57}) scale(${.4+i%4*.16})"/>`)}`;
- return landscape('belgorod',blocks+tower+lawn,lights+
- `<circle cx="300" cy="114" r="3" fill="#fff3a3"/>
- <path d="M95 245H389" stroke="#ffce88" stroke-width="1.7"/>
- ${repeat(6,i=>`<g transform="translate(${87+i*60} 216)">
- <circle r="17" fill="url(#bgLamp)"/><circle r="4" fill="#fff8b5"/>
- <path transform="translate(${i===0?21:i===5?-36:0} 0)" d="M-6 51h12M-4 56h9M-8 62H4" stroke="#ffdf9c" opacity=".67" stroke-width="2"/>
- </g>`)}`,'bgSky');
+ return `<g id="belgorod">
+ <rect width="420" height="335" fill="url(#bgSky)"/>
+ <g class="sun"><circle cx="125" cy="99" r="50" fill="url(#bgLamp)"/><circle cx="125" cy="99" r="25" fill="#fff5bd"/></g>
+ <use href="#moonSky" transform="translate(0 -30) scale(1.25 1)"/>
+ <g class="cloudLine" opacity=".66"><use href="#cloud" x="284" y="85"/><use href="#cloud" x="-33" y="98"/></g>
+ <g class="terrain">${hillHomes}${apartments}${street}${lawn}</g>
+ <rect class="afterDark" width="420" height="480" fill="url(#bgDusk)"/>
+ ${illumination}
+ </g>`;
 }
 scenery.push(`
  <linearGradient id="bgSky" x2="0" y2="1"><stop stop-color="#80c6f5"/><stop offset=".4" stop-color="#ffe0be"/><stop offset=".75" stop-color="#ffbc86"/></linearGradient>
- <linearGradient id="bgFaculty"><stop stop-color="#f2d8ad"/><stop offset=".63" stop-color="#eac17a"/><stop offset="1" stop-color="#f5dda8"/></linearGradient>
- <linearGradient id="bgStream" x2="0" y2="1"><stop stop-color="#57869c"/><stop offset="1" stop-color="#a2e2cf"/></linearGradient>
+ <linearGradient id="bgGlass" x2=".17" y2="1"><stop stop-color="#98d5ec"/><stop offset="1" stop-color="#3e6389"/></linearGradient>
+ <linearGradient id="bgRoad" x2="0" y2="1"><stop stop-color="#9493a3"/><stop offset="1" stop-color="#666d81"/></linearGradient>
+ <linearGradient id="bgNeon" x2="0" y2="1"><stop stop-color="#e967ff"/><stop offset=".55" stop-color="#ffacff"/><stop offset="1" stop-color="#8abaff"/></linearGradient>
+ <linearGradient id="bgDusk" x2="0" y2="1"><stop stop-color="#15255b" stop-opacity=".12"/><stop offset=".32" stop-color="#122352" stop-opacity=".37"/><stop offset=".68" stop-color="#11214a" stop-opacity=".62"/></linearGradient>
+ <radialGradient id="bgSignal"><stop stop-color="#ff4982"/><stop offset="1" stop-color="#ff4879" stop-opacity="0"/></radialGradient>
  <linearGradient id="bgLawn" x2=".07" y2="1"><stop stop-color="#afcb56"/><stop offset="1" stop-color="#539a57"/></linearGradient>
- <radialGradient id="bgLamp"><stop stop-color="#ffca60" stop-opacity=".8"/><stop offset="1" stop-color="#ffca60" stop-opacity="0"/></radialGradient>`,universityQuay());
+ <radialGradient id="bgLamp"><stop stop-color="#ffca60" stop-opacity=".8"/><stop offset="1" stop-color="#ffca60" stop-opacity="0"/></radialGradient>`,belgorodAvenue());
 
 // The clip and gradients are shared by the store thumbnail and the animated stage.
 const cabinDefs=`
