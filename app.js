@@ -196,7 +196,7 @@ $('redeem').onsubmit=async e=>{
    if(!save()){s.belgorodUnlocked=false;return promoMessage(t('saveError'),true)}
   }
   $('promo').value='';$('promo').blur();
-  promoMessage(t(owned(belgorod)?'belgorodOwned':'belgorodFound'));
+  promoMessage(t(owned(belgorod)&&owned(belgorod2)?'belgorodOwned':'belgorodFound'));
   return;
  }
  const coins=code==='98Akl';
@@ -1081,7 +1081,7 @@ function showSection(key,keepPosition=false){
  $('shelf').replaceChildren();
  const profile=progress();
  const gift=(profile.giftUnlocked||(profile.pairUnlocked&&key!=='suit'))&&giftSet[key];
- const items=catalog[key].filter(item=>item!==belgorod||profile.belgorodUnlocked||owned(item));
+ const items=catalog[key].filter(item=>![belgorod,belgorod2].includes(item)||profile.belgorodUnlocked||owned(belgorod)||owned(belgorod2));
  if(gift)items.unshift(gift);
  for(const item of items){
   const [id,cost]=item, b=document.createElement('button'),active=id===profile.wearing[key];

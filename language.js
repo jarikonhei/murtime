@@ -1,8 +1,8 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
- belgorodFound:['Belgorod is now in the shop under Backgrounds for 10 Murcoins.','Фон «Белгород» открыт в магазине. Загляни в «Фоны» — он стоит 10 муркоинов.','Bélgorod ya está en la tienda, en Fondos, por 10 monedas.'],
- belgorodOwned:['Belgorod is already yours!','Фон «Белгород» уже у тебя!','¡Ya tienes el fondo Bélgorod!'],
+ belgorodFound:['Belgorod 1 and 2 are in the shop for 10 Murcoins each.','В магазине открыты «Белгород 1» и «Белгород 2» по 10 муркоинов каждый.','Bélgorod 1 y 2 están en la tienda por 10 monedas cada uno.'],
+ belgorodOwned:['You own both Belgorod backgrounds!','Оба фона Белгорода уже у тебя!','¡Ya tienes los dos fondos de Bélgorod!'],
  invite:['Ready to study?','Давай позанимаемся?','¿Estudiamos un rato?'],
  studyTogether:['Let’s study together!','Поучимся вместе?','¡Vamos a estudiar juntos!'],
  notebook:['You bring the notebook, I’ll bring the purrs.','С тебя тетрадка, с меня мурчание!','Tú trae el cuaderno y yo ronroneo.'],

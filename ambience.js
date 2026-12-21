@@ -6,6 +6,7 @@ function soundscape(place,night){
   case 'alps':return {wind:night ? .69:.91};
   case 'arctic':return {ice:.76,wind:.32};
   case 'dunes':return {sand:night ? .64:.83};
+  case 'belgorod2':return night?{street:.1,river:.45,crickets:.36}:{street:.22,river:.53};
   case 'belgorod':return night?{street:.14,crickets:.40}:{street:.26};
   case 'city':return {street:night ? .38:.57};
   case 'sakura':return {bells:.53,woods:.29};
