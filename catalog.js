@@ -12,8 +12,8 @@ const catalog={
   ['truffle',15,'Truffle','Трюфель','Trufa'],
   ['tiger',20,'Tiger','Тигр','Tigre'],
   ['calico',10,'Calico','Трёхцветка','Tricolor'],
-  ['siam',10,'Siamese','Сиамский','Siamés'],
-  ['cosmos',10,'Stardust','Звёздный','Estelar']
+  ['siam',30,'Siamese','Сиамский','Siamés'],
+  ['cosmos',30,'Stardust','Звёздный','Estelar']
  ],
  hat:[
   ['bare',0,'No hat','Без шляпки','Sin gorro'],
