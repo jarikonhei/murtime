@@ -322,7 +322,10 @@
 <section class="panel">
 <div class="controls">
 <div id="status" role="status"></div>
-<div class="timeRow"><button class="step circle" id="minus" data-label="minus"><svg viewBox="0 0 24 24"><path d="M5 12H19"/></svg></button><div id="digits" role="timer">25:00</div><button class="step circle" id="plus" data-label="plus"><svg viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></svg></button></div>
+<div class="timeRow">
+ <button id="editTime" data-label="keypad" aria-haspopup="dialog"><span id="digits" role="timer">25:00</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12a3 3 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg></button>
+ <button id="extend" hidden>+5 <span data-text="min"></span></button>
+</div>
 <div id="choices"><button>15 min</button><button>25 min</button><button>45 min</button><button>60 min</button></div>
 <div id="progress"><div class="track"><div id="fill"></div></div><span id="finish"></span></div>
 <div class="focusActions"><button class="primary" id="go"><svg><use href="#play"/></svg><span>Start focus session</span></button>
@@ -419,6 +422,17 @@
 <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="heading">
 <button class="circle" id="close" data-label="close"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
 <h2 id="heading"></h2><p id="funds" hidden></p>
+<div id="keypad" hidden>
+ <div class="minuteDisplay"><output id="amount"></output> <span data-text="min"></span></div>
+ <div id="numPad">
+  <button>1</button><button>2</button><button>3</button>
+  <button>4</button><button>5</button><button>6</button>
+  <button>7</button><button>8</button><button>9</button>
+  <button id="erase" data-label="erase"><svg viewBox="0 0 24 24"><path d="M9 5H22V19H9L2 12ZM12 9L18 15M18 9L12 15"/></svg></button>
+  <button>0</button>
+  <button id="acceptTime" data-label="savePlan"><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg></button>
+ </div>
+</div>
 <div id="plan" hidden>
 <div class="planPreview">
  <div><strong id="planDuration"></strong><span data-text="totalTime"></span></div>

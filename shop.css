@@ -67,7 +67,6 @@ body.night{--ink:#eef2ff;--muted:#bcc6dc;--faint:#2a3553;--line:#3b4968;--paper:
 .night #butterfly{filter:drop-shadow(0 0 7px #ffda68)}
 .night #choices button,.night .summary>div,.night #close,.night .track{background:var(--faint);color:var(--ink)}
 .night #choices button.chosen{background:var(--selected);color:var(--active);box-shadow:inset 0 0 0 1.7px #78c7ac}
-.night .step{border-color:var(--line);color:var(--active)}
 .night .primary{box-shadow:0 4px #205446}
 .night[data-mode=run] #go{background:#462e41;color:#ffc1af;box-shadow:0 3px #592f41}
 .night #confirm,.night[data-mode=dead] #status{color:#ffb49d}

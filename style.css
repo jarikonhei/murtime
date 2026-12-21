@@ -20,8 +20,6 @@ header button svg{width:22px;height:22px}
 .controls{margin:auto;width:min(86vw,425px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
 #status{font-size:clamp(16px,4.55vw,21px);font-weight:850;letter-spacing:-.3px;line-height:1.45;margin-top:6px}
 .timeRow{display:flex;align-items:center;justify-content:space-between;width:98%;margin-top:-10px}
-.step{border:1.7px solid #d9e3d5;background:transparent;color:var(--green);width:clamp(41px,11.7vw,53px);height:clamp(41px,11.7vw,53px);touch-action:none}
-.step svg{stroke-width:2.5}
 #digits{font-size:calc(19 * var(--u));font-weight:850;letter-spacing:-.055em;line-height:1.08;font-variant-numeric:tabular-nums;text-align:center;padding-right:.055em}
 #choices{display:flex;justify-content:space-between;width:100%;gap:2.5%;margin-bottom:5px}
 #choices button{flex:1;border-radius:16px;height:clamp(42px,5.4vh,52px);background:#f0f1e6;color:#52665b;font-size:clamp(13px,3.8vw,17px);font-weight:800;white-space:nowrap}
@@ -37,7 +35,6 @@ header button svg{width:22px;height:22px}
 #fill{background:#55a271;height:100%;border-radius:10px}
 [data-mode=run] #progress{display:block}
 [data-mode=run] #choices,[data-mode=run] #go svg{display:none}
-[data-mode=run] .step{visibility:hidden}
 [data-mode=run] #go{background:#f7ebdf;color:#924d3e;box-shadow:0 3px #eed6c4}
 [data-mode=run] #status:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#4b9866;margin:0 9px 2px 0}
 [data-mode=dead] #status{color:#866052}

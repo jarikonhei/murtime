@@ -1,6 +1,8 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ keypad:['Focus time (1–99 min)','Время фокуса (1–99 мин)','Duración (1–99 min)'],
+ erase:['Delete digit','Стереть цифру','Borrar cifra'],
  toggleTasks:['Show or hide tasks','Показать или скрыть задачи','Mostrar u ocultar tareas'],
  ambientVolume:['Background volume','Громкость фона','Volumen ambiente'],
  revival:['Until revival','До оживления','Para revivir'],
@@ -108,8 +110,6 @@ const words = {
  end:['End session','Прервать','Terminar sesión'],
  until:['Ends at','До','Hasta las'],
  min:['min','мин','min'],hour:['h','ч','h'],
- minus:['Subtract a minute','Убавить минуту','Quitar un minuto'],
- plus:['Add a minute','Добавить минуту','Añadir un minuto'],
  focused:['Focused today','Сегодня в фокусе','Estudio de hoy'],
  report:['Statistics','Статистика','Estadísticas'],
  today:['Today','Сегодня','Hoy'],

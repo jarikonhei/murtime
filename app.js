@@ -583,18 +583,33 @@ function schedule(plan){
  const count=Math.floor((plan.minutes-1)/work);
  return {work,count,total:plan.minutes+count*plan.pauseLength};
 }
-// Derive the current block from the final deadline, even after sleep or a reload.
-function phaseAt(ms){
- const {work,count,total}=schedule(s);
- const elapsed=Math.max(0,total*minute-ms);
- const cycle=(work+s.pauseLength)*minute;
- const index=Math.min(count,Math.floor(elapsed/cycle));
- const inside=elapsed-index*cycle;
- const rest=index<count&&inside>=work*minute;
- const length=rest?s.pauseLength:Math.min(work,s.minutes-index*work);
- const remaining=length*minute-inside+(rest?work*minute:0);
- return {index,count,rest,remaining,length};
+// Keep the original plan intact. Each extension belongs to one work block.
+function studyMinutes(){
+ return s.minutes+Object.values(s.extensions||{}).reduce((sum,n)=>sum+n,0);
 }
+function phaseAt(ms){
+ const {work,count}=schedule(s);
+ let elapsed=Math.max(0,(studyMinutes()+count*s.pauseLength)*minute-ms);
+ for(let index=0;index<=count;index++){
+  const length=Math.min(work,s.minutes-index*work)+(s.extensions?.[index]||0);
+  if(index===count||elapsed<length*minute)
+   return {index,count,rest:false,remaining:length*minute-elapsed,length};
+  elapsed-=length*minute;
+  if(elapsed<s.pauseLength*minute)
+   return {index,count,rest:true,remaining:s.pauseLength*minute-elapsed,length:s.pauseLength};
+  elapsed-=s.pauseLength*minute;
+ }
+}
+$('extend').onclick=()=>{
+ const ms=left();
+ if(s.mode!=='run'||ms<=0||s.interrupted)return;
+ const {index,rest}=phaseAt(ms);
+ const block=index+Number(rest);
+ const previous=s;
+ s={...s,end:s.end+5*minute,extensions:{...s.extensions,[block]:(s.extensions?.[block]||0)+5}};
+ if(!save()){s=previous;return}
+ tick();
+};
 function previewPlan(){
  const draft=readPlan(),{count,total,work}=schedule(draft);
  $('breakOptions').hidden=!draft.breaks;
@@ -661,11 +676,11 @@ function renderPhase(ms){
  showTime(Math.ceil(remaining/1000));
  $('fill').style.width=Math.max(0,100-remaining/(length*600))+'%';
  const end=new Date(s.end);
- const label=t('until')+' '+two(end.getHours())+':'+two(end.getMinutes())+' · '+s.minutes+' '+t('min');
+ const label=t('until')+' '+two(end.getHours())+':'+two(end.getMinutes())+' · '+studyMinutes()+' '+t('min');
  if($('finish').textContent!==label)$('finish').textContent=label;
 }
 function showTime(sec){
- const str=two(Math.floor(sec/60))+':'+two(sec%60);
+ const str=String(Math.floor(sec/60)).padStart(2,'0')+':'+two(sec%60);
  if($('digits').textContent!==str)$('digits').textContent=str;
 }
 let greetingTimer;
@@ -702,7 +717,7 @@ function update(){
  showStatus();showBalance();
  if(!shopping)dress(progress().wearing);
  $('go').querySelector('span').textContent=t(run?'end':s.mode==='idle'?'start':'restart');
- $('minus').disabled=s.minutes<=1||run;$('plus').disabled=s.minutes>=99||run;
+ $('editTime').disabled=run; $('extend').hidden=!run;
  presets.forEach(b=>{
   const chosen=parseInt(b.textContent)===s.minutes;
   b.classList.toggle('chosen',chosen);b.setAttribute('aria-pressed',String(chosen));
@@ -717,7 +732,7 @@ function start(){
  closeSheet();
  document.body.classList.remove('fall');
  effect('start');
- s.awayUntil=0;s.end=Date.now()+schedule(s).total*minute;s.mode='run';s.interrupted=false;
+ s.extensions={};s.awayUntil=0;s.end=Date.now()+schedule(s).total*minute;s.mode='run';s.interrupted=false;
  save();update();
 }
 function lose(){
@@ -739,11 +754,11 @@ function win(){
  const state=recovery();
  if(state.left){
   const local=s.recovery?.since===state.since?s.recovery.minutes:0;
-  s.recovery={since:state.since,minutes:local+Math.min(state.left,s.minutes)};
+  s.recovery={since:state.since,minutes:local+Math.min(state.left,studyMinutes())};
  }
  const k=key(new Date(s.end));
  const row=s.history[k]||[0,0];
- s.history[k]=[row[0]+s.minutes,row[1]+1];s.mode='win';s.gained=balance()-before;
+ s.history[k]=[row[0]+studyMinutes(),row[1]+1];s.mode='win';s.gained=balance()-before;
  if(currentSheet==='stop'||currentSheet==='shields'||currentSheet==='reset')closeSheet();
  if(currentSheet==='report')stats();
  if(s.sound&&left()>-5000)ring();
@@ -772,22 +787,37 @@ function adjust(m){
  if(s.mode==='run')return;
  s.minutes=Math.min(99,Math.max(1,m));save();update();
 }
-function step(id,amount){
- let handle,repeat=false;
- const b=$(id);
- function clear(){clearTimeout(handle)}
- b.addEventListener('pointerdown',e=>{
-  clear();repeat=false;b.setPointerCapture(e.pointerId);
-  handle=setTimeout(function next(){
-   repeat=true;adjust(s.minutes+amount);
-   if(!b.disabled)handle=setTimeout(next,95);
-  },420);
- });
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,clear));
- b.oncontextmenu=e=>e.preventDefault();
- b.onclick=()=>{if(!repeat)adjust(s.minutes+amount);repeat=false};
+let entry='',replaceEntry=true;
+function displayEntry(){
+ $('amount').textContent=entry||'–';
+ $('acceptTime').disabled=!Number(entry);
 }
-step('minus',-1);step('plus',1);
+$('editTime').onclick=()=>{
+ if(s.mode==='run')return;
+ entry=String(s.minutes);replaceEntry=true;
+ displayEntry();openSheet('keypad');
+};
+function enterMinute(key){
+ if(key==='Enter'){
+  if(+entry){closeSheet();adjust(+entry);$('editTime').focus()}
+  return;
+ }
+ if(key==='Backspace')entry=entry.slice(0,-1);
+ else if(/^\d$/.test(key)){
+  if(replaceEntry||entry==='0')entry='';
+  if(entry.length<2)entry+=key;
+ }else return;
+ replaceEntry=false;displayEntry();
+}
+$('numPad').onclick=e=>{
+ const b=e.target.closest('button');
+ if(b)enterMinute(b.id==='erase'?'Backspace':b.id==='acceptTime'?'Enter':b.textContent);
+};
+document.addEventListener('keydown',e=>{
+ if(currentSheet!=='keypad'||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='Enter'&&e.target.closest('#numPad'))return;
+ if(/^(\d|Backspace|Enter)$/.test(e.key)){e.preventDefault();enterMinute(e.key)}
+});
 presets.forEach(b=>b.onclick=()=>adjust(parseInt(b.textContent)));
 $('go').onclick=()=>{if(s.mode==='run'){tick();if(s.mode==='run')openSheet('stop')}else start()};
 $('confirm').onclick=()=>{tick();if(s.mode==='run')lose()};
@@ -853,7 +883,7 @@ function openSheet(id){
   $('warning').textContent=t(recovery().left?'recoveryWarning':canShield?'shieldWarning':'warning');
   $('confirm').textContent=t(canShield?'noShield':'confirm');
  }
- ['options','report','stop','reset','shields','wipe','plan','admin','streak'].forEach(item=>$(item).hidden=item!==id);
+ ['options','report','stop','reset','shields','wipe','plan','keypad','admin','streak'].forEach(item=>$(item).hidden=item!==id);
  $('overlay').hidden=false;document.querySelector('.sheet').scrollTop=0;document.querySelector('main').setAttribute('inert','');$(forced?'useShield':'close').focus();
 }
 $('stats').onclick=()=>openSheet('report');
@@ -875,7 +905,7 @@ $('wipeConfirm').onclick=()=>{
 $('settings').onclick=()=>openSheet('options');
 $('overlay').onclick=e=>{if(e.target===$('overlay'))closeSheet()};
 $('close').onclick=$('stay').onclick=closeSheet;
-window.back=()=>{if(planner.back())return true;if(currentSheet){closeSheet();return true}if(shopping){exitShop();return true}return false};
+window.back=()=>{if(currentSheet){closeSheet();return true}if(planner.back())return true;if(shopping){exitShop();return true}return false};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 function showVolume(){
  $('ambience').disabled=!s.sound;
@@ -1147,7 +1177,7 @@ function demo(id){
  stopAct();nextAct=0;phaseKey='';
  document.body.classList.remove('fall','resting');
  $('skipRest').hidden=true;
- s.mode='idle';s.awayUntil=0;s.interrupted=false;s.recovery=null;
+ s.mode='idle';s.extensions={};s.awayUntil=0;s.interrupted=false;s.recovery=null;
  if(id==='dead')return lose();
  if(id==='win'){s.end=Date.now();return win()}
  if(id==='run')return start();
