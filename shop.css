@@ -286,8 +286,8 @@ body:not([data-mode=dead]) #kitten{cursor:pointer;touch-action:manipulation;poin
 #kitten,#kitten:focus,#kitten:focus-visible{outline:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 #kitten.keyFocus #nose{stroke:var(--active);stroke-width:3;stroke-dasharray:5 5}
 #reactionMouth{display:none}
-body:not([data-mode=dead]) #kitten[data-reaction] #reactionMouth{display:block;transform-origin:210px 270px;animation:chirp .72s both}
-body:not([data-mode=dead]) #kitten[data-reaction] :is(#tongue,#smile,#yawn){display:none}
+body:not([data-mode=dead]) #kitten[data-reaction]:not([data-reaction=purr]) #reactionMouth{display:block;transform-origin:210px 270px;animation:chirp .72s both}
+body:not([data-mode=dead]) #kitten[data-reaction]:not([data-reaction=purr]) :is(#tongue,#smile,#yawn){display:none}
 body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #openeyes{display:none}
 body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:none;opacity:1}
 @keyframes chirp{0%,100%{transform:scaleY(.05)}30%,55%{transform:scaleY(1)}}
@@ -296,7 +296,7 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
  body:not([data-mode=dead]) #kitten[data-reaction=meow] #head{animation:tilt .72s ease-in-out}
 }
 @media(prefers-reduced-motion:no-preference){
- body:not([data-mode=dead]) #kitten[data-reaction]{transform-origin:210px 396px;animation:kittenJump .78s both}
+ body:not([data-mode=dead]) #kitten[data-reaction]:not([data-reaction=purr]){transform-origin:210px 396px;animation:kittenJump .78s both}
 }
 @keyframes kittenJump{
  0%,100%{transform:none}
@@ -588,3 +588,14 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 }
 .inCabin.night #newScene .fairyLight{animation-name:cabinTwinkle}
 @keyframes cabinTwinkle{from{opacity:.56}to{opacity:1}}
+
+#land #kitten[data-reaction=purr] :is(#openeyes,#yawn,#tongue){display:none}
+#land #kitten[data-reaction=purr] #closedeyes{opacity:1;animation:none}
+@media(prefers-reduced-motion:no-preference){
+ #land #kitten[data-reaction=purr] #head{animation:nuzzle 3s ease-in-out both}
+}
+@keyframes nuzzle{
+ 0%,100%{transform:none}
+ 18%,74%{transform:translateY(-5px) rotate(-5deg)}
+ 45%,88%{transform:translateY(-2px) rotate(3deg)}
+}

@@ -28,7 +28,13 @@ function recording(name){
  }
  return recordings.get(name);
 }
-recording('meow');recording('sneeze');
+recording('meow');recording('sneeze');recording('purr');
+let voice=null,reactionTimer;
+function stopReaction(){
+ clearTimeout(reactionTimer);
+ delete $('kitten').dataset.reaction;
+ if(voice){voice.stop();voice=null}
+}
 async function playKitten(name){
  if(!s.sound)return;
  audioReady();
@@ -40,6 +46,8 @@ async function playKitten(name){
   if(!s.sound||document.hidden||recovery().left||$('kitten').dataset.reaction!==name)return;
   const source=audio.createBufferSource();
   source.buffer=buffer;
+  voice=source;
+  source.onended=()=>{if(voice===source)voice=null};
   source.connect(audio.destination);
   source.start();
  }catch(e){recordings.delete(name)}
@@ -61,10 +69,12 @@ function effect(kind){
 }
 function touchKitten(reaction){
  const kitten=$('kitten');
- if(recovery().left||kitten.dataset.reaction)return;
+ if(recovery().left||kitten.dataset.reaction===reaction)return;
+ if(kitten.dataset.reaction&&kitten.dataset.reaction!=='purr'&&reaction!=='purr')return;
+ stopReaction();
  stopAct();
  kitten.dataset.reaction=reaction;
- setTimeout(()=>delete kitten.dataset.reaction,950);
+ reactionTimer=setTimeout(()=>delete kitten.dataset.reaction,reaction==='purr'?3100:950);
  playKitten(reaction);
 }
 const kittenButton=$('kitten');
@@ -74,13 +84,22 @@ kittenButton.onpointerdown=()=>{
  kittenButton.classList.remove('keyFocus');
  setTimeout(()=>{pointerTap=false},600);
 };
-kittenButton.onclick=e=>touchKitten(e.target===$('nose')?'sneeze':'meow');
+kittenButton.onclick=e=>{
+ if(e.target===$('nose'))return touchKitten('sneeze');
+ const head=$('head');
+ // Test in head coordinates so the region follows the cat during naps and grooming.
+ if(head.contains(e.target)){
+  const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(head.getScreenCTM().inverse());
+  if(point.y<=224)return touchKitten('purr');
+ }
+ touchKitten('meow');
+};
 kittenButton.onfocus=()=>kittenButton.classList.toggle('keyFocus',!pointerTap&&kittenButton.matches(':focus-visible'));
 kittenButton.onblur=()=>kittenButton.classList.remove('keyFocus');
 kittenButton.onkeydown=e=>{
- if(e.key==='Enter'||e.key===' '){
+ if(e.key==='Enter'||e.key===' '||e.key==='ArrowUp'){
   e.preventDefault();
-  if(!e.repeat)touchKitten(e.key===' '?'sneeze':'meow');
+  if(!e.repeat)touchKitten(e.key==='ArrowUp'?'purr':e.key===' '?'sneeze':'meow');
  }
 };
 function ring(){
@@ -244,6 +263,7 @@ function recovery(){
 function renderRecovery(){
  const {left}=recovery();
  if(!left&&s.mode==='dead')s.mode='idle';
+ if(left)stopReaction();
  if(left&&$('pet').dataset.act)stopAct();
  document.body.classList.toggle('recovering',!!left);
  document.body.dataset.mode=left&&s.mode!=='run'?'dead':s.mode;
@@ -867,7 +887,7 @@ $('ambience').oninput=()=>{
 };
 $('ambience').onchange=save;
 opts.forEach(k=>$(k).onchange=()=>{
- s[k]=$(k).checked;if(k==='sound'){showVolume();audioReady();syncAudio()}save();
+ s[k]=$(k).checked;if(k==='sound'){if(!s.sound)stopReaction();showVolume();audioReady();syncAudio()}save();
 });
 function resume(){
  if(document.hidden)return;
@@ -1080,7 +1100,7 @@ const demos={
  idle:['Idle','Ожидание','Espera'],run:['Focus','Фокус','Estudio'],
  wash:['Groom','Умывание','Aseo'],stretch:['Yawn','Зевок','Bostezo'],
  nap:['Nap','Дремота','Siesta'],rest:['Break','Перерыв','Descanso'],
- meow:['Meow','Мяуканье','Maullido'],sneeze:['Sneeze','Чихание','Estornudo'],
+ purr:['Purr','Мурчание','Ronroneo'],meow:['Meow','Мяуканье','Maullido'],sneeze:['Sneeze','Чихание','Estornudo'],
  win:['Success','Радость','Victoria'],dead:['Death','Гибель','Muerte'],
  buy:['Purchase sound','Звук покупки','Sonido de compra'],ring:['End sound','Звук конца','Sonido final']
 };
@@ -1138,7 +1158,7 @@ function demo(id){
   }
  }
  save();update();
- if(id==='meow'||id==='sneeze')touchKitten(id);
+ if(id==='meow'||id==='sneeze'||id==='purr')touchKitten(id);
 }
 $('adminButton').onclick=showTests;
 $('leaveAdmin').onclick=()=>location.reload();
