@@ -34,7 +34,7 @@ const studyCloud=(()=>{
    detach(!retry);
    if(!user){client.state('signedOut');return}
    const id=generation;
-   const state=k=>{if(id===generation)client.state(k,user.email)};
+   const state=k=>{if(id===generation)client.state(k,user.email,user.uid)};
    const byUser=retry||explicit;
    explicit=false;
    state('syncing');
@@ -105,6 +105,19 @@ const studyCloud=(()=>{
    try{
     await authApi.signInWithPopup(auth,new authApi.GoogleAuthProvider());
    }catch(error){explicit=false;throw error}
+  };
+  // Reauthenticate the signed-in UID so choosing a different account cannot switch the planner.
+  action.authorizeTasks=async uid=>{
+   const user=auth.currentUser;
+   if(!user||user.uid!==uid)throw Object.assign(new Error(),{code:'auth/user-mismatch'});
+   const provider=new authApi.GoogleAuthProvider();
+   provider.addScope('https://www.googleapis.com/auth/tasks');
+   provider.setCustomParameters({login_hint:user.email});
+   const result=await authApi.reauthenticateWithPopup(user,provider);
+   if(auth.currentUser?.uid!==uid||result.user.uid!==uid)throw Object.assign(new Error(),{code:'auth/user-mismatch'});
+   const token=authApi.GoogleAuthProvider.credentialFromResult(result)?.accessToken;
+   if(!token)throw Object.assign(new Error(),{gt:'gtDenied'});
+   return token;
   };
   action.retry=()=>auth.currentUser&&attach(auth.currentUser,true);
   return action;

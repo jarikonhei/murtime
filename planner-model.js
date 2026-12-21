@@ -50,7 +50,7 @@ const plannerModel=(()=>{
   return rows;
  }
  // Pure Google Tasks v1 boundary. IDs, etags and parent relationships are not writable fields.
- // A future connector sends each subtask separately using parent and the remote tasklist ID.
+ // Google subtasks have separate IDs and retain their parent references.
  function toGoogle(row){
   if(row.kind==='list')return {title:row.title};
   return {title:row.title,notes:row.notes||'',due:row.due?row.due+'T00:00:00.000Z':null,

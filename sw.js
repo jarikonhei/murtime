@@ -1,6 +1,6 @@
 const prefix = 'murtime-' + self.registration.scope + '-';
-const version = prefix + '30';
-const resources = ['./', './index.html', './app.js', './ambience.js', './planner-model.js', './planner.js', './planner.css', './firebase-config.js', './cloud.js', './truffle.js', './style.css', './shop.css', './language.js', './catalog.js', './app.webmanifest',
+const version = prefix + '31';
+const resources = ['./', './index.html', './app.js', './ambience.js', './planner-model.js', './google-tasks.js', './planner.js', './planner.css', './firebase-config.js', './cloud.js', './truffle.js', './style.css', './shop.css', './language.js', './catalog.js', './app.webmanifest',
   './purr.wav', './meow.wav', './sneeze.wav', './icon-180.png', './icon-192.png', './icon-512.png'];
 const urls = new Set(resources.map(path=>new URL(path,self.registration.scope).href));
 

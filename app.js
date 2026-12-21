@@ -181,6 +181,7 @@ $('redeem').onsubmit=async e=>{
   if(s.mode==='run'&&!testing){promoMessage(t('finishFirst'),true);return}
   if(!testing){
    testing=true;
+   taskSync.pause();
    s={...s,mode:'idle',recovery:null,strict:false,bonusCoins:s.bonusCoins+999,shields:99,giftUnlocked:true};
    $('adminButton').hidden=false;
    $('clearProgress').hidden=true;
@@ -317,7 +318,25 @@ function progress(){
  }
  return total;
 }
+function renderGoogleTasks(){
+ const {owner,active,last,status,busy}=taskSync.state();
+ const allowed=owner&&cloudAction&&!testing;
+ $('gtPanel').hidden=testing;
+ $('gtConnect').hidden=!allowed||active;
+ $('gtConnect').disabled=busy||s.mode==='run';
+ $('gtConnect').textContent=t(last?'gtRenew':'gtConnect');
+ $('gtSync').hidden=!active;
+ $('gtSync').disabled=busy;
+ $('gtOff').hidden=!active&&!last;
+ const message=!allowed?'gtLogin':status||'';
+ $('gtStatus').textContent=[message?t(message):'',last?t('gtLast')+' '+new Date(last).toLocaleString(s.lang,{dateStyle:'short',timeStyle:'short'}):''].filter(Boolean).join(' · ');
+ const problem=!!status&&!['gtReady','gtWorking'].includes(status);
+ $('gtStatus').classList.toggle('invalid',problem);
+ $('gtReminder').hidden=!allowed||!last||!problem;
+ $('gtReminder').textContent=problem?'Google Tasks · '+t(status):'';
+}
 function renderAccount(){
+ renderGoogleTasks();
  $('account').hidden=!firebaseConfig||testing;
  const run=s.mode==='run';
  $('googleButton').disabled=run||!cloudAction;
@@ -372,7 +391,9 @@ async function connectAccount(){
    if(currentSheet==='reset'||currentSheet==='shields')renderService(currentSheet);
    if(currentSheet==='report')stats();
   },
-  state(status,email=''){
+  state(status,email='',uid=''){
+   if(status==='signedOut'||status==='wrongProfile'||status==='confirmSync')taskSync.bind('');
+   else if(uid&&!testing)taskSync.bind(!s.cloudSource||s.cloudSource.uid===uid?uid:'');
    cloudStatus=status;accountEmail=email;
    if(status==='signedOut'||status==='wrongProfile'){
     cacheTasks(null);planner.refresh();renderRecovery();showStatus();
@@ -909,7 +930,7 @@ $('wipeConfirm').onclick=()=>{
  const {lang,theme,minutes,sound,ambience,awake,strict,breaks,interval,pauseLength,playful}=s;
  s={...defaults(),lang,theme,minutes,sound,ambience,awake,strict,breaks,interval,pauseLength,playful};
  if(!save()){s=previous;$('paymentError').hidden=false;return}
- cacheTasks(null);
+ cacheTasks(null);taskSync.disconnect();
  category='skin';selection=null;
  $('shelf').replaceChildren();
  document.body.classList.remove('fall');
@@ -1227,9 +1248,23 @@ function cacheTasks(value){
   else localStorage.removeItem('mur.tasks.cache');
  }catch{} // The live records remain available if there is no storage space.
 }
+const taskSync=googleTasks.create({
+ authorize:uid=>cloudAction.authorizeTasks(uid),
+ enabled:()=>!testing,
+ refresh:()=>planner.refresh(),
+ render:renderGoogleTasks
+});
+$('gtConnect').onclick=()=>taskSync.connect();
+$('gtSync').onclick=()=>taskSync.sync();
+$('gtOff').onclick=()=>taskSync.disconnect();
+$('gtReminder').onclick=()=>{
+ planner.close();openSheet('options');
+ $('gtPanel').scrollIntoView({block:'center'});
+};
 const planner=createPlanner({
+ googleWrite:row=>taskSync.write(row),
  t,onComplete:()=>effect('task'),
- read:()=>({home:s.homeList,sources:[s.planner,
+ read:()=>({home:s.homeList,sources:[s.planner,taskSync.read(),
   !testing&&taskCache?.uid===s.cloudSource?.uid?taskCache?.rows:null]}),
  write(delta){
   const previous=s;

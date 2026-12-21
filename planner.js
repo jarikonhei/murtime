@@ -1,4 +1,4 @@
-function createPlanner({t,read,write,selectHome,onComplete}){
+function createPlanner({t,read,write,googleWrite,selectHome,onComplete}){
  const $=id=>document.getElementById(id);
  const model=plannerModel,{id,day,date,shift}=model;
  const today=()=>day(new Date());
@@ -70,7 +70,7 @@ function createPlanner({t,read,write,selectHome,onComplete}){
   current=model.merge(data.sources);
   const live=[...current.values()].filter(x=>!x.deleted);
   lists=new Map([['inbox',t('myTasks')]]);
-  for(const row of live.filter(x=>x.kind==='list').sort((a,b)=>a.created-b.created))lists.set(row.id,row.title);
+  for(const row of live.filter(x=>x.kind==='list').sort((a,b)=>a.created-b.created))lists.set(row.id,row.google?'Google · '+row.title:row.title);
   tasks=live.filter(x=>x.kind==='task').map(x=>lists.has(x.list)?x:{...x,list:'inbox'});
   home=lists.has(data.home)?data.home:'today';
   if(!lists.has(view)&&!['today','all','starred'].includes(view))view='inbox';
@@ -91,7 +91,15 @@ function createPlanner({t,read,write,selectHome,onComplete}){
   if(panel.open)render();
  }
  const options=()=>Array.from(lists,([key,name])=>new Option(name,key));
+ async function commitGoogle(row){
+  const old=current.get(row.id);
+  const result=await googleWrite(row);
+  if(result){alert(t(result));return false}
+  if(!old?.completed&&row.completed&&!row.deleted)onComplete();
+  return true;
+ }
  function commit(rows){
+  if(rows[0].google)return commitGoogle(rows[0]);
   if(!write(model.changes(current,rows))){alert(t('saveError'));return false}
   if(rows.some(row=>{
    const old=current.get(row.id);
@@ -112,6 +120,8 @@ function createPlanner({t,read,write,selectHome,onComplete}){
   const text=button('pText',null,task.title,()=>edit(task));
   text.append(el('strong','',task.title));
   const meta=[];
+  if(task.parentKey&&current.get(task.parentKey))meta.push('↳ '+current.get(task.parentKey).title);
+  if(task.google&&small&&home==='today')meta.push('Google');
   if(task.due&&(small?home!=='today':view!=='today'))meta.push(shortDate(task.due));
   if(task.time)meta.push(task.time);
   if(task.repeat)meta.push('↻ '+t(task.repeat));
@@ -121,6 +131,7 @@ function createPlanner({t,read,write,selectHome,onComplete}){
   if(meta.length)text.append(el('small',!done&&task.due&&task.due<today()?'pLate':'',meta.join(' · ')));
   const star=button('pStar','star',t('starred')+' · '+task.title,()=>commit([{...task,starred:!task.starred}]));
   star.setAttribute('aria-pressed',task.starred);
+  star.hidden=!!task.google;
   row.append(check,text,star);
   if(!small&&task.subtasks.length){
    const group=el('div','pNested');
@@ -146,7 +157,7 @@ function createPlanner({t,read,write,selectHome,onComplete}){
   render();$('pLists').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
  }
  function render(){
-  const nav=$('pLists'),top=nav.scrollTop;
+  const nav=$('pLists'),top=nav.scrollTop,left=nav.scrollLeft;
   nav.replaceChildren();
   const views=new Map([['today',t('today')],['all',t('allTasks')],['starred',t('starred')],...lists]);
   for(const [k,label] of views){
@@ -156,9 +167,9 @@ function createPlanner({t,read,write,selectHome,onComplete}){
    if(count)b.append(el('small','',count));
    nav.append(b);
   }
-  nav.scrollTop=top;
+  nav.scrollTop=top;nav.scrollLeft=left;
   $('pTitle').textContent=view==='today'&&forDate()!==today()?shortDate(forDate()):views.get(view);
-  $('pEditList').hidden=!lists.has(view)||view==='inbox';
+  $('pEditList').hidden=!lists.has(view)||view==='inbox'||!!current.get(view)?.google;
   $('pCalendar').hidden=view!=='today';
   if(view==='today')calendar();
   const order=t(byDate?'sortNew':'sortDate');
@@ -226,6 +237,13 @@ function createPlanner({t,read,write,selectHome,onComplete}){
   row.append(input,button('','close',t('deleteItem'),()=>{subs=subs.filter(x=>x!==item);row.remove()}));
   $('pSubs').append(row);return input;
  }
+ function listFields(){
+  const google=!!current.get($('pList').value)?.google;
+  for(const node of [$('pTime').closest('label'),$('pRepeat').closest('label'),$('pAddSub'),$('pSubs')])node.hidden=google;
+  $('pImportant').hidden=editing.kind==='list'||google;
+  $('pPrivacy').textContent=t(google?'gtEditor':'taskPrivacy');
+ }
+ $('pList').onchange=listFields;
  function edit(item){
   const list=item.kind==='list';
   editing=item;
@@ -236,9 +254,13 @@ function createPlanner({t,read,write,selectHome,onComplete}){
   $('pName').value=item.title||'';
   $('pImportant').hidden=$('pFields').hidden=$('pFields').disabled=list;
   $('pImportant').setAttribute('aria-pressed',!!item.starred);
-  $('pDelete').hidden=!item.id;
+  $('pDelete').hidden=!item.id||!!item.assigned||!!(item.google&&tasks.some(x=>x.parentKey===item.id));
   $('pNotes').value=item.notes||'';
-  $('pList').replaceChildren(...options());$('pList').value=item.list||'inbox';
+  $('pList').replaceChildren(...options().filter(opt=>!item.id||item.google||!current.get(opt.value)?.google));
+  $('pList').value=item.list||'inbox';
+  $('pList').disabled=!!item.google;
+  $('pNotes').readOnly=!!item.assigned;
+  listFields();
   $('pDue').value=item.due||'';$('pTime').value=item.time||'';$('pRepeat').value=item.repeat||'';
   subs=[];$('pSubs').replaceChildren();
   for(const sub of item.subtasks||[])addSub(sub);
@@ -257,11 +279,19 @@ function createPlanner({t,read,write,selectHome,onComplete}){
   if(!editing.id||current.get(editing.id)?.revision===editing.revision)return false;
   alert(t('taskChanged'));return true;
  }
- $('pDelete').onclick=()=>{
-  if(stale()||!confirm(t(editing.kind==='list'?'removeList':'removeTask')))return;
-  if(commit([{...editing,deleted:true}]))editor.close();
+ async function sendGoogle(row){
+  const original=editing;
+  if($('pSave').disabled)return false;
+  $('pSave').disabled=$('pDelete').disabled=true;
+  try{return await commitGoogle(row)&&editing===original&&editor.open}
+  finally{$('pSave').disabled=$('pDelete').disabled=false}
+ }
+ $('pDelete').onclick=async()=>{
+  if(stale()||!confirm(t(editing.google?'gtRemove':editing.kind==='list'?'removeList':'removeTask')))return;
+  const removed={...editing,deleted:true};
+  if(editing.google?await sendGoogle(removed):commit([removed]))editor.close();
  };
- $('pForm').onsubmit=e=>{
+ $('pForm').onsubmit=async e=>{
   e.preventDefault();
   const title=$('pName').value.trim();
   if(!title){$('pName').focus();return}
@@ -275,7 +305,9 @@ function createPlanner({t,read,write,selectHome,onComplete}){
     completed:editing.completed||null,starred:$('pImportant').getAttribute('aria-pressed')==='true',
     subtasks:subs.map(({input,sub})=>({...sub,title:input.value.trim()})).filter(sub=>sub.title)});
   }
-  if(commit([row])){
+  const remote=row.kind==='task'&&current.get(row.list)?.google;
+  if(remote&&row.assigned)row.notes=editing.notes;
+  if(remote?await sendGoogle(row):commit([row])){
    editor.close();
    if(row.kind==='list')switchView(row.id);
    else if(panel.open){$('pSearch').value='';if(!matches(row,view))switchView(row.list);else renderRows()}

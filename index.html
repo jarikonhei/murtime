@@ -362,6 +362,7 @@
    <h1 data-text="planner" id="plannerTitle"></h1>
    <button id="pNewList" data-icon="plus"><span data-text="newList"></span></button>
   </div>
+  <button type="button" id="gtReminder" hidden></button>
   <div class="pLayout">
    <nav id="pLists" data-label="taskLists"></nav>
    <section class="pPage">
@@ -462,6 +463,14 @@
  <small id="accountStatus" role="status"></small>
  <button type="button" class="primary" id="syncNow" data-text="syncNow" hidden></button>
  <button type="button" class="primary" id="googleButton" disabled></button>
+ <section id="gtPanel" aria-labelledby="gtName">
+  <strong id="gtName"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-7-8M8 11l4 4 9-10"/></svg>Google Tasks</strong>
+  <small data-text="gtExplain"></small>
+  <small id="gtStatus" role="status"></small>
+  <div><button type="button" id="gtConnect"></button>
+   <button type="button" id="gtSync" data-text="syncNow" hidden></button>
+   <button type="button" id="gtOff" data-text="gtOff" hidden></button></div>
+ </section>
 </section>
 <label><span data-text="language"></span><select id="language"><option value="en">English</option><option value="ru">Русский</option><option value="es">Español</option></select></label>
 <label><span data-text="theme"></span><select id="theme">
@@ -544,6 +553,7 @@
 <script src="firebase-config.js"></script>
 <script src="cloud.js"></script>
 <script src="planner-model.js"></script>
+<script src="google-tasks.js"></script>
 <script src="planner.js"></script>
 <script src="ambience.js"></script>
 <script src="app.js"></script>

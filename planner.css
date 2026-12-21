@@ -225,3 +225,17 @@ header{container-type:inline-size}
  body[data-mode=run] .timeRow{container-type:inline-size}
  body[data-mode=run] #digits{font-size:min(17cqw,12dvh,84px)}
 }
+
+#gtPanel{border-top:1px solid var(--line);padding-top:15px;margin-top:16px}
+#gtName{display:flex;align-items:center;gap:7px}
+#gtName svg{height:21px;width:21px;fill:none;stroke:var(--active);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#gtPanel small{display:block;margin:6px 0;font-size:14px;line-height:1.35}
+#gtStatus:empty{display:none}
+#gtPanel #gtStatus{font-weight:850;color:var(--active)}
+#gtPanel #gtStatus.invalid{color:var(--late,#bd5349)}
+#gtPanel>div{display:flex;flex-wrap:wrap;gap:6px}
+#gtPanel button{flex:auto;background:var(--selected);color:var(--active);padding:9px 12px;border-radius:14px;min-height:43px;font-size:15px;font-weight:850}
+#gtPanel #gtOff{background:var(--paper);color:var(--muted)}
+.pRow:has(.pStar[hidden]){grid-template-columns:40px minmax(0,1fr)}
+#gtReminder{width:100%;background:var(--faint);color:var(--active);padding:10px;border-radius:14px;font-size:14px;margin-bottom:10px}
+.night #gtPanel #gtStatus.invalid{color:#ffbdac}
