@@ -122,7 +122,7 @@ const kittenMotion=(()=>{
   head(210-16*turn-29*lower,230+7*turn+85*lower-1.6*breath,-4*turn-8*lower+breath);
   // Only the ribcage expands. Feet and elbows stay on the blanket.
   transform('trRibcage',`translate(0 388) scale(1 ${1+.018*breath}) translate(0 -388)`);
-  transform('trGear',`translate(${-9*turn+10*fold} ${-21+6*turn+61*fold}) rotate(${-5*turn-9*fold} 210 314) scale(1 ${1-.12*fold})`);
+  transform('trGear',`translate(${-9*turn+10*fold} ${-21+6*turn+61*fold}) rotate(${-5*turn-9*fold} 210 314) scale(1 ${1-.12*fold}) translate(210 320) scale(${1-.18*fold} ${1-.16*fold}) translate(-210 -320)`);
  }
  function stretch(t){
   const rise=ramp(t,.1,1.48)-ramp(t,3.51,5.05);

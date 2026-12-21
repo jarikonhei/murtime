@@ -51,7 +51,7 @@ function createPlanner({t,read,write,selectHome,onComplete}){
  $('taskToggle').onclick=toggle;
  main.addEventListener('touchstart',e=>{
   gesture=null;
-  if(!phone.matches||running()||e.touches.length!==1||document.body.classList.contains('shopping'))return;
+  if(!phone.matches||e.touches.length!==1||document.body.classList.contains('shopping'))return;
   if(e.target.closest('#homeRows')&&$('homeRows').scrollTop>0)return;
   gesture=e.touches[0];
  },{passive:true});
@@ -59,7 +59,7 @@ function createPlanner({t,read,write,selectHome,onComplete}){
  main.addEventListener('touchend',e=>{
   const start=gesture;
   gesture=null;
-  if(!start||running()||e.touches.length)return;
+  if(!start||e.touches.length)return;
   const end=e.changedTouches[0];
   const dy=end.clientY-start.clientY;
   if(Math.abs(dy)>42&&Math.abs(dy)>1.4*Math.abs(end.clientX-start.clientX))reveal(dy<0);
