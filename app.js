@@ -7,7 +7,7 @@ $('screenRow').hidden=!navigator.wakeLock;
 const mix=createAmbience();
 function syncAudio(){
  const level=s.sound&&!document.hidden&&!recovery().left?s.ambience:0;
- mix(audio,$('newScene').dataset.place,document.body.classList.contains('night'),level,room.burning());
+ mix(audio,$('newScene').dataset.place,document.body.classList.contains('night'),level,room.burning(),document.body.classList.contains('houseScene'));
 }
 function audioReady(){
  if(!s.sound)return;
@@ -927,8 +927,9 @@ $('useShield').onclick=()=>{
  if(!save()){s=previous;screen();$('paymentError').hidden=false;return}
  closeSheet();update();
 };
-const servicePrice=20;
+const servicePrices={shields:12,reset:18};
 function renderService(id){
+ const servicePrice=servicePrices[id];
  const reset=id==='reset',button=$(reset?'resetPay':'shieldPay');
  $('stockCount').textContent=progress().shields;
  $('resetCount').textContent=progress().deaths;
@@ -939,6 +940,7 @@ function renderService(id){
  if(short>0)$('funds').textContent+=' · '+t('need')+' '+short;
 }
 function pay(id){
+ const servicePrice=servicePrices[id];
  if(currentSheet!==id||balance()<servicePrice)return;
  const reset=id==='reset';
  if(reset&&!progress().deaths)return;

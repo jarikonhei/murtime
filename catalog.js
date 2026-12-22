@@ -4,59 +4,59 @@ const belgorod2=['belgorod2',10,'Belgorod 2','Белгород 2','Bélgorod 2']
 const catalog={
  skin:[
   ['ginger',0,'Ginger','Рыжик','Canela'],
-  ['snow',10,'Snowball','Снежок','Nieve'],
-  ['mist',10,'Silver','Дымок','Plata'],
-  ['mocha',20,'Mocha','Мокко','Moca'],
-  ['lilac',20,'Lilac','Сирень','Lila'],
-  ['rose',20,'Peach','Персик','Melocotón'],
-  ['onyx',25,'Black','Чёрный','Negro'],
-  ['tabby',20,'Grey tabby','Полосатик','Atigrado'],
-  ['truffle',25,'Truffle','Трюфель','Trufa'],
-  ['tiger',20,'Tiger','Тигр','Tigre'],
-  ['calico',25,'Calico','Трёхцветка','Tricolor'],
-  ['siam',30,'Siamese','Сиамский','Siamés'],
-  ['cosmos',35,'Stardust','Звёздный','Estelar']
+  ['snow',12,'Snowball','Снежок','Nieve'],
+  ['mist',14,'Silver','Дымок','Plata'],
+  ['mocha',18,'Mocha','Мокко','Moca'],
+  ['lilac',21,'Lilac','Сирень','Lila'],
+  ['rose',22,'Peach','Персик','Melocotón'],
+  ['onyx',28,'Black','Чёрный','Negro'],
+  ['tabby',23,'Grey tabby','Полосатик','Atigrado'],
+  ['truffle',27,'Truffle','Трюфель','Trufa'],
+  ['tiger',32,'Tiger','Тигр','Tigre'],
+  ['calico',26,'Calico','Трёхцветка','Tricolor'],
+  ['siam',35,'Siamese','Сиамский','Siamés'],
+  ['cosmos',50,'Stardust','Звёздный','Estelar']
  ],
  hat:[
   ['bare',0,'No hat','Без шляпки','Sin gorro'],
-  ['sprout',3,'Sprout','Росток','Brote'],
-  ['beret',4,'Beret','Берет','Boina'],
-  ['beanie',10,'Pom-pom','Помпон','Pompón'],
-  ['mage',15,'Wizard','Чародей','Mago'],
-  ['crown',15,'Crown','Корона','Corona'],
-  ['explorer',12,'Explorer','Шляпа туриста','Explorador'],
-  ['pirate',12,'Pirate','Пират','Pirata'],
-  ['chef',10,'Chef','Повар','Chef'],
+  ['sprout',6,'Sprout','Росток','Brote'],
+  ['beret',8,'Beret','Берет','Boina'],
+  ['beanie',11,'Pom-pom','Помпон','Pompón'],
+  ['mage',19,'Wizard','Чародей','Mago'],
+  ['crown',20,'Crown','Корона','Corona'],
+  ['explorer',15,'Explorer','Шляпа туриста','Explorador'],
+  ['pirate',16,'Pirate','Пират','Pirata'],
+  ['chef',12,'Chef','Повар','Chef'],
   ['straw',10,'Sun hat','Соломка','Pamela'],
-  ['graduate',12,'Graduate','Выпускник','Birrete'],
-  ['rabbit',15,'Bunny','Зайка','Conejito']
+  ['graduate',14,'Graduate','Выпускник','Birrete'],
+  ['rabbit',17,'Bunny','Зайка','Conejito']
  ],
  suit:[
   ['classic',0,'Bell','Бубенчик','Cascabel'],
-  ['bow',10,'Bow tie','Бабочка','Pajarita'],
-  ['apron',10,'Apron','Фартук','Delantal'],
-  ['sailor',12,'Sailor','Моряк','Marinero'],
-  ['honey',14,'Bumblebee','Шмель','Abejita'],
-  ['frog',15,'Froggy','Лягушонок','Ranita'],
-  ['ranger',16,'Ranger','Следопыт','Explorador'],
-  ['captain',18,'Captain','Капитан','Capitán'],
-  ['royal',20,'Royal cape','Мантия','Capa real']
+  ['bow',11,'Bow tie','Бабочка','Pajarita'],
+  ['apron',12,'Apron','Фартук','Delantal'],
+  ['sailor',15,'Sailor','Моряк','Marinero'],
+  ['honey',17,'Bumblebee','Шмель','Abejita'],
+  ['frog',18,'Froggy','Лягушонок','Ranita'],
+  ['ranger',19,'Ranger','Следопыт','Explorador'],
+  ['captain',22,'Captain','Капитан','Capitán'],
+  ['royal',25,'Royal cape','Мантия','Capa real']
  ],
  place:[
   ['meadow',0,'Meadow','Поляна','Pradera'],
   belgorod,belgorod2,
-  ['island',8,'Lagoon','Лагуна','Laguna'],
-  ['alps',11,'Alps','Альпы','Alpes'],
-  ['dunes',12,'Dunes','Дюны','Dunas'],
-  ['city',13,'Rooftops','Крыши','Azoteas'],
-  ['sakura',15,'Sakura','Сакура','Sakura'],
-  ['beacon',12,'Lighthouse','Маяк','Faro'],
-  ['grove',14,'Fairy woods','Чаща','Bosque'],
-  ['cabin',5,'Christmas cabin','Рождественский домик','Cabaña navideña'],
-  ['arctic',15,'Polar lake','Заполярье','Lago polar']
+  ['island',12,'Lagoon','Лагуна','Laguna'],
+  ['alps',16,'Alps','Альпы','Alpes'],
+  ['dunes',14,'Dunes','Дюны','Dunas'],
+  ['city',18,'Rooftops','Крыши','Azoteas'],
+  ['sakura',22,'Sakura','Сакура','Sakura'],
+  ['beacon',20,'Lighthouse','Маяк','Faro'],
+  ['grove',21,'Fairy woods','Чаща','Bosque'],
+  ['cabin',10,'Christmas cabin','Рождественский домик','Cabaña navideña'],
+  ['arctic',24,'Polar lake','Заполярье','Lago polar']
  ]
 };
-const regularPrice={cabin:15};
+const regularPrice={cabin:22};
 // Vertical offset and width relative to the center of the forehead.
 const hatFit={
  sprout:[4,1],beret:[8,1],beanie:[9,.97],mage:[10,.92],crown:[9,1],

@@ -46,6 +46,8 @@ async function ambientRecording(name,signal){
 }
 function createAmbience(){
  const tracks=new Map(),retry=new Map();
+ // Outdoor loops share a smooth window filter. The fireplace stays in the room.
+ let windowFilter,outdoorLevel,indoors;
  async function play(ctx,name,track){
   try{
    const response=await ambientRecording(name,track.abort.signal);
@@ -55,7 +57,7 @@ function createAmbience(){
    const src=ctx.createBufferSource(),gain=ctx.createGain();
    src.buffer=buffer;src.loop=true;src.loopStart=loop.start;src.loopEnd=loop.end;
    gain.gain.value=0;
-   src.connect(gain);gain.connect(ctx.destination);
+   src.connect(gain);gain.connect(name==='fire'?ctx.destination:windowFilter);
    gain.gain.setTargetAtTime(track.volume,ctx.currentTime,.28);
    src.start(0,loop.start);
    Object.assign(track,{src,gain});
@@ -64,8 +66,21 @@ function createAmbience(){
    tracks.delete(name);retry.set(name,Date.now()+20000);
   }
  }
- return function mix(ctx,place,night,volume,fire){
+ return function mix(ctx,place,night,volume,fire,inHouse=false){
   if(!ctx)return;
+  if(!windowFilter){
+   windowFilter=ctx.createBiquadFilter();
+   windowFilter.type='highshelf';
+   windowFilter.frequency.value=1150;
+   outdoorLevel=ctx.createGain();
+   windowFilter.connect(outdoorLevel);
+   outdoorLevel.connect(ctx.destination);
+  }
+  if(indoors!==inHouse){
+   indoors=inHouse;
+   windowFilter.gain.setTargetAtTime(indoors?-12:0,ctx.currentTime,.12);
+   outdoorLevel.gain.setTargetAtTime(indoors ? .45 : 1,ctx.currentTime,.12);
+  }
   const layers=volume>0?soundscape(place,night):{};
   if(volume>0&&fire)layers.fire=.85;
   for(const [name,track] of tracks){
