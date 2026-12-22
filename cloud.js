@@ -18,10 +18,12 @@ const studyCloud=(()=>{
  }
  async function connect(config,client){
   const base='https://www.gstatic.com/firebasejs/11.10.0/';
-  const [core,authApi,dbApi]=await Promise.all(['app','auth','firestore'].map(name=>import(base+'firebase-'+name+'.js')));
+  const native=window.MurtimeNative;
+  const [core,authApi,dbApi]=native?.firebase||await Promise.all(['app','auth','firestore'].map(name=>import(base+'firebase-'+name+'.js')));
   const app=core.initializeApp(config);
   // Avoid buffered streaming responses on WebKit and mobile networks.
-  const auth=authApi.getAuth(app),db=dbApi.initializeFirestore(app,{experimentalForceLongPolling:true});
+  const auth=native?authApi.initializeAuth(app,{persistence:authApi.indexedDBLocalPersistence}):authApi.getAuth(app);
+  const db=dbApi.initializeFirestore(app,{experimentalForceLongPolling:true});
   let stop,unsubscribe,generation=0;
   function detach(clear){
    generation++;
@@ -102,22 +104,37 @@ const studyCloud=(()=>{
   }
   authApi.onAuthStateChanged(auth,user=>attach(user));
   const action=async ()=>{
-   if(auth.currentUser)return authApi.signOut(auth);
+   if(auth.currentUser){
+    await authApi.signOut(auth);
+    await native?.signOut();
+    return;
+   }
    explicit=true;
    try{
-    await authApi.signInWithPopup(auth,new authApi.GoogleAuthProvider());
+    if(native){
+     const {idToken}=await native.google();
+     await authApi.signInWithCredential(auth,authApi.GoogleAuthProvider.credential(idToken));
+    }else await authApi.signInWithPopup(auth,new authApi.GoogleAuthProvider());
    }catch(error){explicit=false;throw error}
   };
   // Reauthenticate the signed-in UID so choosing a different account cannot switch the planner.
   action.authorizeTasks=async uid=>{
    const user=auth.currentUser;
    if(!user||user.uid!==uid)throw Object.assign(new Error(),{code:'auth/user-mismatch'});
-   const provider=new authApi.GoogleAuthProvider();
-   provider.addScope('https://www.googleapis.com/auth/tasks');
-   provider.setCustomParameters({login_hint:user.email});
-   const result=await authApi.reauthenticateWithPopup(user,provider);
+   const scope='https://www.googleapis.com/auth/tasks';
+   let result,token;
+   if(native){
+    const login=await native.google(scope);
+    result=await authApi.reauthenticateWithCredential(user,authApi.GoogleAuthProvider.credential(login.idToken));
+    token=login.accessToken?.token;
+   }else{
+    const provider=new authApi.GoogleAuthProvider();
+    provider.addScope(scope);
+    provider.setCustomParameters({login_hint:user.email});
+    result=await authApi.reauthenticateWithPopup(user,provider);
+    token=authApi.GoogleAuthProvider.credentialFromResult(result)?.accessToken;
+   }
    if(auth.currentUser?.uid!==uid||result.user.uid!==uid)throw Object.assign(new Error(),{code:'auth/user-mismatch'});
-   const token=authApi.GoogleAuthProvider.credentialFromResult(result)?.accessToken;
    if(!token)throw Object.assign(new Error(),{gt:'gtDenied'});
    return token;
   };

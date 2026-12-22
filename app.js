@@ -3,7 +3,8 @@
 const $=id=>document.getElementById(id);
 const load=()=>{try{return JSON.parse(localStorage.getItem('mur')||'{}')}catch(e){return {}}};
 let audio=null, wake=null, waiting=false;
-$('screenRow').hidden=!navigator.wakeLock;
+const screenLock=window.MurtimeNative?.screenLock||navigator.wakeLock;
+$('screenRow').hidden=!screenLock;
 const mix=createAmbience();
 function syncAudio(){
  const level=s.sound&&!document.hidden&&!recovery().left?s.ambience:0;
@@ -113,14 +114,14 @@ function ring(){
  });
 }
 async function screen(){
- if(!navigator.wakeLock)return;
+ if(!screenLock)return;
  if(document.hidden||s.mode!=='run'||!s.awake){
   if(wake){const old=wake;wake=null;await old.release().catch(()=>{});}
   return;
  }
  if(waiting||wake&&!wake.released)return;
  waiting=true;
- try{wake=await navigator.wakeLock.request('screen');if(s.mode!=='run'||!s.awake||document.hidden){await wake.release();wake=null}}
+ try{wake=await screenLock.request('screen');if(s.mode!=='run'||!s.awake||document.hidden){await wake.release();wake=null}}
  catch(e){}finally{waiting=false}
 }
 const defaults=()=>({
@@ -168,9 +169,9 @@ $('promo').oninput=()=>promoMessage('');
 // Keep the surprise phrase out of the published source. Rewards are local to this device.
 let giftPreview=null;
 async function giftForCode(code){
- if(!code||!window.crypto?.subtle)return false;
+ if(!code||(!window.crypto?.subtle&&!window.MurtimeNative))return false;
  const bytes=new TextEncoder().encode(code.normalize('NFC'));
- const digest=await crypto.subtle.digest('SHA-256',bytes);
+ const digest=window.MurtimeNative?window.MurtimeNative.giftDigest(bytes):await crypto.subtle.digest('SHA-256',bytes);
  const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
  if(hex==='d5c176cd4970f1d93a1e1e0f6bd3d12d7f946b82ff66c717667b84b88074290a')return 'pairUnlocked';
  return hex==='7363ef06f908a829b957552b352fc4cdb6605289e628cb16b6b03b7baa666b21'?'giftUnlocked':null;
@@ -436,7 +437,7 @@ $('googleButton').onclick=async()=>{
   const messages={
    'auth/popup-closed-by-user':'signedOut','auth/cancelled-popup-request':'signedOut',
    'auth/unauthorized-domain':'googleDomain','auth/operation-not-allowed':'googleSetup',
-   'auth/configuration-not-found':'googleSetup','auth/popup-blocked':'googlePopup'
+   'auth/native-setup':'nativeSetup','auth/configuration-not-found':'googleSetup','auth/popup-blocked':'googlePopup'
   };
   cloudStatus=messages[error.code]||'syncError';
  }
@@ -1693,10 +1694,12 @@ connectAccount();
 if(!firebaseConfig)onboarding();
 else setTimeout(()=>{if(!accountEmail)onboarding()},2500);
 
-if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+if (window.MurtimeNative || window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
   document.getElementById('installHelp').hidden=true;
 }
-if ('serviceWorker' in navigator) {
+if (window.MurtimeNative) {
+  offline=true;$('offlineState').textContent=t('offline');
+} else if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
     offline=true;$('offlineState').textContent=t('offline');
   }).catch(()=>{});

@@ -166,6 +166,7 @@ const words = {
  taskChanged:['Changed on another device. Reopen to edit.','Есть изменения на другом устройстве. Открой заново.','Cambió en otro dispositivo. Vuelve a abrir.'],
 
  googleDomain:['This website is not yet authorized for Google sign-in.','Домен сайта ещё не добавлен в Firebase Authentication.','Este sitio aún no está autorizado para acceder con Google.'],
+ nativeSetup:['Google sign-in is not configured in this build. Guest mode is available.','В этой сборке вход через Google ещё не настроен. Можно продолжить как гость.','Google aún no está configurado en esta versión. Puedes continuar como invitado.'],
  googleSetup:['Google sign-in is not enabled yet.','Вход через Google ещё не включён в Firebase.','El acceso con Google aún no está activado.'],
  googlePopup:['Allow pop-ups for this site and try again.','Разреши всплывающие окна для этого сайта и попробуй снова.','Permite las ventanas emergentes e inténtalo de nuevo.'],
  cloudBlocked:['Cloud access is unavailable. Your history is safe on this device.','Нет доступа к Firestore. История сохранена на устройстве.','Sin acceso a Firestore. El historial sigue en el dispositivo.'],
