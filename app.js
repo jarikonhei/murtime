@@ -338,18 +338,20 @@ function renderGoogleTasks(){
  $('gtReminder').hidden=!allowed||!last||!problem;
  $('gtReminder').textContent=problem?'Google Tasks · '+t(status):'';
 }
+let loginPending=false,loginError='';
 function renderAccount(){
  renderGoogleTasks();
  $('account').hidden=!firebaseConfig||testing;
- const run=s.mode==='run';
+ const run=s.mode==='run'||loginPending;
  $('googleButton').disabled=run||!cloudAction;
  $('joinGoogle').disabled=run||!cloudAction||!!accountEmail;
- $('joinStatus').textContent=cloudStatus==='signedOut'?'':t(cloudStatus);
+ const message=loginPending&&!accountEmail?t('loggingIn'):t(cloudStatus)+(loginError?' · '+loginError:'');
+ $('joinStatus').textContent=cloudStatus==='signedOut'&&!loginPending?'':message;
  if(currentSheet==='profile')renderProfile();
  $('googleButton').textContent=t(accountEmail?'googleLogout':'googleLogin');
  $('syncNow').hidden=!accountEmail||testing||cloudStatus==='wrongProfile';
  const info=cloudStatus==='synced'?[t('devices')+' '+(otherDevices.length+1),duration(minutesEarned()),t('sessions')+' '+Object.values(studyHistory()).reduce((n,row)=>n+row[1],0)]:[];
- $('accountStatus').textContent=[accountEmail,t(cloudStatus),...info,run?t('finishFirst'):''].filter(Boolean).join(' · ');
+ $('accountStatus').textContent=[accountEmail,message,...info,run?t('finishFirst'):''].filter(Boolean).join(' · ');
  $('clearProgress').disabled=run||!!accountEmail;
  $('finishFirst').hidden=!run&&!accountEmail;
  $('finishFirst').textContent=t(run?'finishFirst':'logoutFirst');
@@ -411,6 +413,10 @@ async function connectAccount(){
    if(status==='signedOut'||status==='wrongProfile'||status==='confirmSync')taskSync.bind('');
    else if(uid&&!testing)taskSync.bind(!s.cloudSource||s.cloudSource.uid===uid?uid:'');
    cloudStatus=status;accountEmail=email;accountUid=uid;
+   loginError='';
+   if(uid&&status==='syncing'&&intro.open&&!$('welcome').hidden){
+    intro.close();openSheet('profile');
+   }
    if(status==='signedOut'||status==='wrongProfile'){
     cacheTasks(null);planner.refresh();renderRecovery();showStatus();
    }
@@ -431,17 +437,24 @@ window.addEventListener('online',()=>{
  if(!testing&&s.cloudSource&&accountEmail&&cloudStatus==='syncError')cloudAction?.retry();
 });
 $('googleButton').onclick=async()=>{
- if(testing||s.mode==='run'||!cloudAction)return;
- $('googleButton').disabled=true;$('joinGoogle').disabled=true;
- try{await cloudAction()}catch(error){
+ if(testing||s.mode==='run'||!cloudAction||loginPending)return;
+ loginPending=true;loginError='';renderAccount();
+ let timeout;
+ try{
+  const operation=cloudAction();
+  if(accountEmail||window.MurtimeNative)await operation;
+  else await Promise.race([operation,new Promise((resolve,reject)=>{
+   timeout=setTimeout(()=>accountEmail?resolve(true):reject({code:'auth/timeout'}),90000);
+  })]);
+ }catch(error){
   const messages={
-   'auth/popup-closed-by-user':'signedOut','auth/cancelled-popup-request':'signedOut',
+   'auth/timeout':'loginInterrupted','auth/popup-closed-by-user':'loginInterrupted','auth/cancelled-popup-request':'loginInterrupted',
    'auth/unauthorized-domain':'googleDomain','auth/operation-not-allowed':'googleSetup',
    'auth/native-setup':'nativeSetup','auth/configuration-not-found':'googleSetup','auth/popup-blocked':'googlePopup'
   };
   cloudStatus=messages[error.code]||'syncError';
- }
- renderAccount();
+  if(/^auth\/[a-z-]+$/.test(error.code))loginError=error.code;
+ }finally{clearTimeout(timeout);loginPending=false;renderAccount()}
 };
 function summary(){
  lastDay=key(new Date());

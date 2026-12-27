@@ -185,6 +185,8 @@ const words = {
  googleDomain:['This website is not yet authorized for Google sign-in.','Домен сайта ещё не добавлен в Firebase Authentication.','Este sitio aún no está autorizado para acceder con Google.'],
  nativeSetup:['Google sign-in is not configured in this build. Guest mode is available.','В этой сборке вход через Google ещё не настроен. Можно продолжить как гость.','Google aún no está configurado en esta versión. Puedes continuar como invitado.'],
  googleSetup:['Google sign-in is not enabled yet.','Вход через Google ещё не включён в Firebase.','El acceso con Google aún no está activado.'],
+ loggingIn:['Waiting for Google…','Ожидаем ответ Google…','Esperando a Google…'],
+ loginInterrupted:['Google sign-in did not finish. Retry in a regular browser tab.','Вход через Google не завершён. Повтори в обычной вкладке браузера.','El acceso con Google no terminó. Reintenta en una pestaña normal.'],
  googlePopup:['Allow pop-ups for this site and try again.','Разреши всплывающие окна для этого сайта и попробуй снова.','Permite las ventanas emergentes e inténtalo de nuevo.'],
  cloudBlocked:['Cloud access is unavailable. Your history is safe on this device.','Нет доступа к Firestore. История сохранена на устройстве.','Sin acceso a Firestore. El historial sigue en el dispositivo.'],
  googleLogin:['Sign in with Google','Войти через Google','Acceder con Google'],
