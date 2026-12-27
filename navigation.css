@@ -237,3 +237,7 @@ body[data-page=planner] #navigation:before{
 .friendOpen small{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #peerActivity{color:var(--active);font-weight:850;overflow-wrap:anywhere}
 #friendProfile .summary>div{background:var(--selected)}
+
+.legalLinks{display:flex;flex-direction:column;align-items:flex-start;margin:12px 0}
+.legalLinks a{color:inherit;font-weight:700;padding:10px 0;text-underline-offset:3px}
+.friendRow button.quickVisit{min-width:44px;min-height:44px;font-size:20px;padding:5px}

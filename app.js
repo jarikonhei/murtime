@@ -125,7 +125,7 @@ async function screen(){
  catch(e){}finally{waiting=false}
 }
 const defaults=()=>({
- watch:false,watchMs:0,mode:'idle', minutes:25,breaks:false,interval:15,pauseLength:5,playful:true, sound:true, ambience:32, awake:false, strict:false, history:{},
+ watch:false,watchMs:0,mode:'idle', minutes:25,breaks:false,interval:15,pauseLength:5,playful:true, sound:true, ambience:32, awake:false, shareTask:false, strict:false, history:{},
  deaths:0,shields:1,spent:0,bonusCoins:0,theme:'auto',giftUnlocked:false,pairUnlocked:false,belgorodUnlocked:false,
  lang:'en', room:{}, purchases:{}, wearing:{skin:'ginger',hat:'bare',suit:'classic',place:'meadow'}
 });
@@ -135,7 +135,7 @@ let s=Object.assign(defaults(),load());
 if(s.mode==='win'){s.mode='idle';s.gained=0}
 // A legacy interrupted session has no recovery ledger yet.
 if(s.mode==='dead'&&!s.recovery)s.recovery={since:1,minutes:0};
-const opts=['sound','awake','strict'];
+const opts=['sound','awake','strict','shareTask'];
 const t=key=>words[key][languages.indexOf(s.lang)];
 let offline=false;
 function translate(){
@@ -1128,8 +1128,8 @@ $('clearProgress').onclick=()=>{if(s.mode!=='run')openSheet('wipe')};
 $('wipeConfirm').onclick=()=>{
  if(currentSheet!=='wipe'||s.mode==='run'||accountEmail)return;
  const previous=s;
- const {lang,theme,minutes,sound,ambience,awake,strict,breaks,interval,pauseLength,playful}=s;
- s={...defaults(),introDone:true,guestProfile:s.guestProfile,lang,theme,minutes,sound,ambience,awake,strict,breaks,interval,pauseLength,playful};
+ const {lang,theme,minutes,sound,ambience,awake,shareTask,strict,breaks,interval,pauseLength,playful}=s;
+ s={...defaults(),introDone:true,guestProfile:s.guestProfile,lang,theme,minutes,sound,ambience,awake,shareTask,strict,breaks,interval,pauseLength,playful};
  if(!save()){s=previous;$('paymentError').hidden=false;return}
  cacheTasks(null);taskSync.disconnect();
  category='skin';selection=null;
@@ -1154,7 +1154,12 @@ $('ambience').oninput=()=>{
 };
 $('ambience').onchange=save;
 opts.forEach(k=>$(k).onchange=()=>{
- s[k]=$(k).checked;if(k==='sound'){if(!s.sound)stopReaction();showVolume();audioReady();syncAudio()}save();
+ s[k]=$(k).checked;
+ if(k==='shareTask'){
+  if(!save()){s[k]=$(k).checked=false;alert(t('saveError'))}
+  friends.publish();return;
+ }
+ if(k==='sound'){if(!s.sound)stopReaction();showVolume();audioReady();syncAudio()}save();
 });
 function resume(){
  if(document.hidden)return;
@@ -1603,6 +1608,7 @@ $('gtReminder').onclick=()=>{
 const friends=createFriends(t,{avatar,identity,duration,palette,
  visit:enterRoom,
  checkVisit:ids=>{if(visitor&&!ids.includes(visitor.uid))leaveRoom(false)},
+ shareTask:()=>s.shareTask===true,
  focusing:()=>s.mode==='run'&&!s.interrupted,
  name:()=>ownProfile()?.name,
  view:()=>currentSheet,

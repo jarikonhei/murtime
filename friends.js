@@ -79,7 +79,13 @@ function createFriends(t,ui){
   $('friendList').replaceChildren();
   if(!session)return;
   $('myCode').textContent=session.uid;
-  for(const link of links){
+  // Incoming invitations first, then friends studying now and online friends.
+  const rank=l=>{
+   if(!l.accepted)return l.members[1]===session.uid?0:4;
+   const state=statuses.get(peer(l));
+   return state?.at?.toMillis()>Date.now()-180000?(state.focusing?1:2):3;
+  };
+  for(const link of [...links].sort((a,b)=>rank(a)-rank(b))){
    const uid=peer(link),incoming=link.members[1]===session.uid;
    const row=document.createElement('div');
    row.className='friendRow';
@@ -109,7 +115,13 @@ function createFriends(t,ui){
     text.append(name,label);open.append(pic,text);
     open.onclick=()=>{selected=uid;$('visitError').hidden=true;detail(uid,fallback);ui.show('friendProfile')};
     if(selected===uid&&ui.view()==='friendProfile')detail(uid,fallback);
-    row.append(open);
+    const visit=document.createElement('button');
+    visit.className='quickVisit';
+    visit.textContent='🏠';
+    visit.title=t('visitHouse')+' · '+name.textContent;
+    visit.setAttribute('aria-label',visit.title);
+    visit.onclick=()=>{open.click();$('visitHouse').click()};
+    row.append(open,visit);
    }else add('b',fallback);
    if(!link.accepted){
     if(incoming)add('button',t('accept'),()=>{
@@ -149,7 +161,7 @@ function createFriends(t,ui){
   if(!session)return;
   const {api,db,uid}=session;
   const visible=!document.hidden&&accepted().length>0;
-  const text=title.slice(0,1024),focusing=ui.focusing();
+  const text=ui.shareTask()?title.slice(0,1024):'',focusing=ui.focusing();
   const signature=visible?JSON.stringify([text,focusing]):'';
   if(signature===last&&(!visible||!force))return;
   last=signature;
