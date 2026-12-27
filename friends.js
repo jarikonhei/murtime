@@ -3,13 +3,31 @@ function createFriends(t,ui){
  let session=null,title='',links=[],last='',error='',titleStops=[];
  const statuses=new Map(),profiles=new Map();
  let selected='',sent='',sentHome='';
+ function friendName(id){
+  const pair=links.find(l=>l.members.includes(id));
+  return profiles.get(id)?.name||pair?.names[pair.members.indexOf(id)]||id.slice(0,7);
+ }
+ function openPeer(id){
+  selected=id;$('visitError').hidden=true;detail(id,friendName(id));ui.show('friendProfile');
+ }
+ const duo=createDuo(t,{name:friendName,open:openPeer,start:pair=>ui.start({...pair,dead:!!profiles.get(pair.uid)?.remaining}),available:ui.available});
  function shareHome(data){
   if(!session)return;
   const fingerprint=JSON.stringify(data);
   if(sentHome===fingerprint)return;
   sentHome=fingerprint;
   const owner=session,{api,db,uid}=owner;
-  api.setDoc(api.doc(db,'homes',uid),data).catch(()=>{
+  const ref=api.doc(db,'homes',uid);
+  api.setDoc(ref,data).catch(e=>{
+   if(e.code!=='permission-denied')throw e;
+   // Legacy rules can still receive a room without new furniture.
+   const old={...data};
+   for(const [slot,item] of Object.entries(data)){
+    if(/^(moonClock|lantern|lanternMint|lanternLilac)$/.test(item))old[slot]='';
+    else if(/^(yarnBall|starPillow|cocoa|candleJar|bearToy)(Mint|Lilac)$/.test(item))old[slot]=item.replace(/(Mint|Lilac)$/,'');
+   }
+   return api.setDoc(ref,old);
+  }).catch(()=>{
    if(session===owner&&sentHome===fingerprint)sentHome='';
   });
  }
@@ -23,7 +41,7 @@ function createFriends(t,ui){
   try{
    const home=(await api.getDocFromServer(api.doc(db,'homes',uid))).data();
    if(!active())return;
-   if(home)ui.visit({uid,home,name:$('peerHero').querySelector('strong').textContent});
+   if(home)ui.visit({uid,home,dead:!!profiles.get(uid)?.remaining,name:$('peerHero').querySelector('strong').textContent});
    else{
     $('visitError').textContent=t('noHouse');
     $('visitError').hidden=false;
@@ -41,13 +59,19 @@ function createFriends(t,ui){
   if(sent===fingerprint)return;
   sent=fingerprint;
   const owner=session,{api,db,uid}=owner;
-  api.setDoc(api.doc(db,'profiles',uid),data).then(()=>{
+  const ref=api.doc(db,'profiles',uid);
+  api.setDoc(ref,data).catch(e=>{
+   if(e.code!=='permission-denied')throw e;
+   const {deaths,remaining,week,...legacy}=data;
+   return api.setDoc(ref,legacy);
+  }).then(()=>{
    if(session===owner)$('profileError').hidden=true;
   }).catch(()=>{
    if(session===owner){sent='';$('profileError').hidden=false}
   });
  }
  function activity(uid){
+  if(profiles.get(uid)?.remaining)return '👻 '+t('catLost')+' · '+ui.duration(profiles.get(uid).remaining);
   const state=statuses.get(uid);
   if(!(state?.at?.toMillis()>Date.now()-180000))return t('offlineFriend');
   return [t(state.focusing?'run':'onlineFriend'),state.title?.trim()].filter(Boolean).join(' · ');
@@ -55,11 +79,11 @@ function createFriends(t,ui){
  function detail(uid,fallback){
   const data=profiles.get(uid);
   ui.identity($('peerHero'),data,fallback);
-  $('peerActivity').textContent=[activity(uid),data?'':t('noProfile')].filter(Boolean).join(' · ');
+  ui.stats($('peerStats'),data);
+  duo.select(uid);
+  $('peerActivity').textContent=data?.remaining?'':[activity(uid),data?'':t('noProfile')].filter(Boolean).join(' · ');
   const last=data?.last;
   const date=last?new Date(last+'T12:00:00'):null;
-  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);yesterday.setHours(0,0,0,0);
-  $('peerRun').textContent=data?(date>=yesterday?data.streak:0):'—';
   $('peerTime').textContent=data?ui.duration(data.minutes):'—';
   $('peerDate').textContent=date?date.toLocaleDateString(document.documentElement.lang,{dateStyle:'long'}):t('noStudy');
  }
@@ -70,7 +94,8 @@ function createFriends(t,ui){
   $('friendCode').placeholder=t('friendCode');
   $('friendTools').hidden=!session||!!error;
   $('friendLogin').hidden=!!session;
-  ui.checkVisit(accepted().map(peer));
+  ui.checkVisit(accepted().map(peer),profiles,links);
+  duo.sync(session,accepted());
   const count=accepted().length;
   $('friendsTotal').textContent=count;
   $('friendCount').textContent=count||'';
@@ -108,12 +133,19 @@ function createFriends(t,ui){
     const pic=document.createElement('div');
     pic.style.backgroundColor=ui.palette[data?.color]||ui.palette[0];
     pic.innerHTML=ui.avatar(data?.skin);
+    pic.classList.toggle('ghostCat',!!data?.remaining);
     const text=document.createElement('div');
     const name=document.createElement('b'),label=document.createElement('small');
     name.textContent=data?.name||fallback;
     label.textContent=activity(uid);
     text.append(name,label);open.append(pic,text);
-    open.onclick=()=>{selected=uid;$('visitError').hidden=true;detail(uid,fallback);ui.show('friendProfile')};
+    open.onclick=()=>openPeer(uid);
+    if(data){
+     const score=document.createElement('small');
+     score.className='friendScore';
+     score.textContent='🔥 '+ui.streak(data)+'   👻 '+(data.deaths??'—');
+     text.append(score);
+    }
     if(selected===uid&&ui.view()==='friendProfile')detail(uid,fallback);
     const visit=document.createElement('button');
     visit.className='quickVisit';
@@ -199,5 +231,5 @@ function createFriends(t,ui){
  }
  document.addEventListener('visibilitychange',()=>publish());
  setInterval(()=>{if(session&&links.length){publish(title,true);render()}},90000);
- return {bind,publish,render,share,shareHome};
+ return {bind,publish,render,share,shareHome,finish:duo.finish};
 }

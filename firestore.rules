@@ -25,6 +25,26 @@ service cloud.firestore {
           && d.names[0] is string && d.names[0].size() <= 30 && d.names[0].size() > 0
           && d.names[1] is string && d.names[1].size() <= 30;
       }
+      // A shared session belongs to an existing accepted pair. Server timestamps
+      // bind the start to the other member's acceptance, never the invitation.
+      function validDuo() {
+        let before = resource.data.get('duo', {});
+        let next = request.resource.data.get('duo', {});
+        let now = request.time;
+        return resource.data.accepted == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duo'])
+          && (next == {} && !('duo' in request.resource.data)
+            || next is map && next.keys().hasOnly(['host','minutes','at','running','id'])
+            && next.at == now && next.minutes in [5,15,25,45,60]
+            && next.id is string && next.id.matches('^[a-zA-Z0-9-]{36}$')
+            && (next.running == false && next.host == request.auth.uid
+              && (before == {} || before.at + duration.value(before.running ? before.minutes : 2,'m') <= now)
+              || next.running == true && before.running == false
+              && next.host == before.host && next.host != request.auth.uid
+              && next.id == before.id && next.minutes == before.minutes
+              && before.at + duration.value(2,'m') > now));
+      }
+      allow update: if member() && validDuo();
       allow read, delete: if member();
       allow create: if signed() && valid()
         && request.resource.data.members[0] == request.auth.uid
@@ -38,7 +58,10 @@ service cloud.firestore {
     }
     match /profiles/{uid} {
       function validProfile(d) {
-        return d.keys().hasOnly(['name','bio','kind','color','skin','minutes','streak','last'])
+        return d.keys().hasOnly(['name','bio','kind','color','skin','minutes','streak','last','deaths','remaining','week'])
+          && d.get('deaths',0) is int && d.get('deaths',0) >= 0
+          && d.get('remaining',0) is int && d.get('remaining',0) >= 0 && d.get('remaining',0) <= 240
+          && d.get('week',0) is int && d.get('week',0) >= 0 && d.get('week',0) <= 127
           && d.name is string && d.name.size() > 0 && d.name.size() <= 30
           && d.bio is string && d.bio.size() <= 180
           && d.kind in ['pupil','university','another']
@@ -62,14 +85,14 @@ service cloud.firestore {
           && item(d.skin) && item(d.hat) && item(d.suit) && item(d.place)
           && d.corner in ['', 'hearth', 'library']
           && d.sill in ['', 'guitar', 'figTree']
-          && d.wall in ['', 'hills', 'starsArt']
-          && d.floor in ['', 'yarnBall', 'mouseToy']
-          && d.get('deskArt','') in ['', 'hills', 'starsArt']
-          && d.get('desk','') in ['', 'cocoa', 'journals', 'daisyPot', 'candleJar']
-          && d.get('teaTable','') in ['', 'cocoa', 'journals', 'daisyPot', 'candleJar']
-          && d.get('shelf','') in ['', 'cocoa', 'journals', 'daisyPot', 'candleJar', 'bearToy']
-          && d.get('seat','') in ['', 'yarnBall', 'mouseToy', 'bearToy', 'journals', 'starPillow']
-          && d.get('armchair','') in ['', 'yarnBall', 'mouseToy', 'bearToy', 'starPillow']
+          && d.wall in ['', 'hills', 'starsArt', 'moonClock']
+          && d.floor in ['', 'yarnBall', 'yarnBallMint', 'yarnBallLilac', 'mouseToy']
+          && d.get('deskArt','') in ['', 'hills', 'starsArt', 'moonClock']
+          && d.get('desk','') in ['', 'cocoa', 'cocoaMint', 'cocoaLilac', 'journals', 'daisyPot', 'candleJar', 'candleJarMint', 'candleJarLilac', 'lantern', 'lanternMint', 'lanternLilac']
+          && d.get('teaTable','') in ['', 'cocoa', 'cocoaMint', 'cocoaLilac', 'journals', 'daisyPot', 'candleJar', 'candleJarMint', 'candleJarLilac', 'lantern', 'lanternMint', 'lanternLilac']
+          && d.get('shelf','') in ['', 'cocoa', 'cocoaMint', 'cocoaLilac', 'journals', 'daisyPot', 'candleJar', 'candleJarMint', 'candleJarLilac', 'lantern', 'lanternMint', 'lanternLilac', 'bearToy', 'bearToyMint', 'bearToyLilac']
+          && d.get('seat','') in ['', 'yarnBall', 'yarnBallMint', 'yarnBallLilac', 'mouseToy', 'bearToy', 'bearToyMint', 'bearToyLilac', 'journals', 'starPillow', 'starPillowMint', 'starPillowLilac']
+          && d.get('armchair','') in ['', 'yarnBall', 'yarnBallMint', 'yarnBallLilac', 'mouseToy', 'bearToy', 'bearToyMint', 'bearToyLilac', 'starPillow', 'starPillowMint', 'starPillowLilac']
           && d.get('garland','') in ['', 'amberLights', 'roseLights', 'mintLights', 'rainbowLights']
           && d.get('wallpaper','') in ['', 'fernPaper', 'berryPaper', 'moonPaper'];
       }

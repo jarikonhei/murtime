@@ -49,3 +49,18 @@ test('Concurrent moves resolve to one position even if timestamps match',()=>{
  assert.equal(Object.values(house.layout(result)).filter(id=>id==='cocoa').length,1);
  assert.equal(house.merge([a,{teaTable:{id:'cocoa',at:5}}]).desk.id,'');
 });
+
+test('Color families keep distinct purchases, art and valid placement',()=>{
+ for(const [base,ids] of Object.entries(house.variants)){
+  const original=house.items.find(row=>row[0]===base);
+  const pictures=new Set();
+  for(const id of ids){
+   const item=house.items.find(row=>row[0]===id);
+   assert.equal(house.baseId[id],base);
+   assert.deepEqual(item.slice(5),original.slice(5));
+   pictures.add(house.thumb(item));
+   assert.equal(house.layout(house.move({},original[5],id))[original[5]],id);
+  }
+  assert.equal(pictures.size,ids.length);
+ }
+});

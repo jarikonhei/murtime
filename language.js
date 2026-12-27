@@ -1,6 +1,19 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ duoTitle:['Study together','Учимся вместе','Estudiar juntos'],
+ duoHint:['Minutes without breaks · invitation valid for 2 min. Keep Murtime open.','Минуты без перерывов · приглашение на 2 мин. Оставьте Муртайм открытым.','Minutos sin pausas · invitación válida 2 min. Mantén Murtime abierto.'],
+ duoSend:['Invite','Пригласить','Invitar'],
+ duoJoin:['Join','Принять','Unirme'],
+ duoDecline:['Decline','Отклонить','Rechazar'],
+ duoWaiting:['Waiting for a friend','Ждём друга','Esperando'],
+ duoIncoming:['Study invitation','Приглашение на занятие','Invitación a estudiar'],
+ duoStarted:['Session started','Занятие началось','Sesión iniciada'],
+ duoError:['Could not join. Check connection and invitation.','Не удалось подключиться. Проверь связь и приглашение.','Comprueba la conexión y la invitación.'],
+ catLost:['Cat has died','Котик погиб','El gato ha muerto'],
+ weekCats:['Last 7 days','Последние 7 дней','Últimos 7 días'],
+ colorsHint:['Double tap for colors','Дважды нажми для выбора цвета','Toca dos veces para ver colores'],
+ healFirst:['Revive your cat first','Сначала оживи котика','Primero revive a tu gato'],
  enterHouse:["Cat’s house","Дом котика","Casa del gato"],
  leaveHouse:["Exit","Выйти","Salir"],
  visitHouse:["Visit house","Зайти в гости","Visitar su casa"],

@@ -316,7 +316,7 @@
 </svg></svg>
 </div>
 <div id="spotCaption" role="status"></div>
-<div id="houseBar">
+<div id="togetherBar" hidden></div><div id="houseBar">
  <button id="leaveHouse" data-label="leaveHouse"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><strong id="houseLabel"></strong></button>
  <button id="decorate" data-label="editRoom"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="15" height="8" rx="2" fill="currentColor" stroke="none"/><path d="M18 7h3v6l-10 2v4"/><path d="M11 18v3" stroke-width="4"/></svg><span data-text="editRoom"></span></button>
 </div>
@@ -342,6 +342,7 @@
  <b id="friendsTotal">0</b>
 </button>
 </header>
+<button id="invitationAlert" hidden></button>
 <div id="drawerClip">
  <div id="taskDrawer">
   <button id="taskToggle" data-label="toggleTasks" aria-controls="homeTasks" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
@@ -548,7 +549,7 @@
 <button class="primary" id="leaveAdmin" data-text="leaveAdmin"></button>
 </div>
 <div id="profile" hidden>
- <div id="profileHero" class="identity"></div>
+ <div id="profileHero" class="identity"></div><div id="myStats"></div>
  <div class="profileLinks">
   <button id="editProfile" data-icon="edit"><span data-text="editProfile"></span></button>
   <button id="openFriends"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7m2 3q5 1 4 7"/></svg><span data-text="friends"></span><b id="friendCount"></b></button>
@@ -567,18 +568,24 @@
    <small data-text="sharing"></small>
    <button id="myCode"></button>
    <form id="invite"><input id="friendCode" autocapitalize="off" autocomplete="off" required maxlength="128" data-label="friendCode"><button data-text="sendInvite"></button></form>
-   <div id="friendList"></div>
+   <div id="duoInbox"></div><div id="friendList"></div>
   </div>
 </div>
 <div id="friendProfile" hidden>
  <button id="peerBack" data-icon="back"><span data-text="friends"></span></button>
  <div class="identity" id="peerHero"></div>
- <p id="peerActivity"></p>
+ <p id="peerActivity"></p><div id="peerStats"></div>
  <div class="summary">
-  <div><small data-text="inARow"></small><strong id="peerRun"></strong></div>
+  <div><small data-text="lastStudy"></small><strong id="peerDate"></strong></div>
   <div><small data-text="studyTime"></small><strong id="peerTime"></strong></div>
  </div>
- <p data-text="lastStudy"></p><strong id="peerDate"></strong>
+
+ <section id="duoBox" hidden>
+ <strong data-text="duoTitle"></strong><small id="duoInfo"></small>
+ <div><select id="duoLength" data-label="duoTitle"><option>5</option><option>15</option><option selected>25</option><option>45</option><option>60</option></select>
+ <button id="duoSend" data-text="duoSend"></button><button id="duoAccept" data-text="duoJoin"></button><button id="duoCancel"></button></div>
+ <small id="duoNote" role="status"></small>
+ </section>
  <button class="primary" id="visitHouse" data-text="visitHouse"></button>
  <p id="visitError" role="status" hidden></p>
 </div>
@@ -704,6 +711,7 @@
 <script src="room.js"></script>
 <script src="truffle.js"></script>
 <script src="firebase-config.js"></script>
+<script src="together.js"></script>
 <script src="friends.js"></script>
 <script src="cloud.js"></script>
 <script src="planner-model.js"></script>

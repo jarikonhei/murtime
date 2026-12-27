@@ -1,6 +1,8 @@
 // The room is drawn in a single 1000 × 560 coordinate system, including shop previews.
 const catHouse=(()=>{
  const items=[
+  ['moonClock',14,'Moon clock','Лунные часы','Reloj lunar','wall','deskArt'],
+  ['lantern',11,'Lantern','Фонарик','Farol','desk','teaTable','shelf'],
   ['hearth',20,'Fireplace','Камин','Chimenea','corner'],
   ['library',14,'Bookshelf','Книжный шкаф','Librería','corner'],
   ['guitar',16,'Guitar','Гитара','Guitarra','sill'],
@@ -150,6 +152,39 @@ const catHouse=(()=>{
   starPillow:`<path d="M37 10q9-16 17 0l8 13 18 3q14 3 2 15L70 52l2 14q1 14-14 8L46 67 27 75q-12 3-9-10l3-15L8 38q-9-11 6-14l16-2Z" fill="#ffd45d" stroke="#cc7435" stroke-width="4"/>
    <path d="M32 38v4m27-4v4m-18 4q4 6 9 0" stroke="#803e33" stroke-width="4"/><path d="M25 47h5m31 0h5" stroke="#fc9464" stroke-width="5"/>`
  };
+ art.moonClock=`<g transform="translate(71 49)">
+  <circle r="46" fill="#804839"/><circle cy="-3" r="44" stroke="#f8c46f" stroke-width="4" fill="#293d64"/>
+  ${repeat(12,i=>`<circle transform="rotate(${i*30} 0 -3)" cy="-39" r="2" fill="#ffdb92"/>`)}
+  <path d="M-9-28a17 17 0 1 0 21 21A21 21 0 0 1-9-28" fill="#ffe998"/>
+  <path d="M16-26l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff5da"/>
+  <path class="clockH" d="M0-3v-16" stroke="#f39764" stroke-width="5"/><path class="clockM" d="M0-3v-27" stroke="white" stroke-width="3"/><circle cy="-3" r="4" fill="#fac779"/>
+  <g class="pendulum"><path d="M0 41v15" stroke="#8b4943" stroke-width="5"/><circle cy="55" r="8" fill="#ffca66" stroke="#8b4943" stroke-width="3"/></g></g>`;
+ art.lantern=`<ellipse cx="46" cy="71" rx="31" ry="5" fill="#652e3444"/><path d="M34 22Q29-14 57 12L58 23" stroke="#653946" stroke-width="4"/>
+ <rect x="22" y="23" width="48" height="43" rx="9" fill="#ffeabc" stroke="#673845" stroke-width="3"/>
+ <g class="glow"><circle cx="46" cy="43" r="41" fill="url(#hearthGlow)"/><path d="M46 29l4 10 11 2-9 7 3 10-9-6-10 6 3-10-8-7 11-2Z" fill="#fffde1" stroke="#ffb747" stroke-width="2"/></g>
+ <path d="M17 25L35 11h22l18 14ZM17 70L24 61H68L75 70Z" fill="#db6241" stroke="#623746" stroke-width="3"/>`;
+ const variants={},baseId={};
+ function group(ids){
+  variants[ids[0]]=ids;
+  for(const id of ids)baseId[id]=ids[0];
+ }
+ group(['amberLights','roseLights','mintLights','rainbowLights']);
+ group(['fernPaper','berryPaper','moonPaper']);
+ for(const id of ['starPillow','cocoa','yarnBall','bearToy','candleJar','lantern']){
+  const original=items.find(i=>i[0]===id);
+  const family=[id];
+  for(const [suffix,paint,edge,highlight,en,ru,es] of [
+   ['Mint','#51bca9','#246b69','#b2f3ce','Mint','Мята','Menta'],
+   ['Lilac','#a391e4','#634c91','#f1cafd','Lilac','Сирень','Lila']]){
+   const variant=id+suffix;
+   art[variant]=art[id].replace(/#(ffd45d|ef6581|db6241|d88a50|cd6747)/g,paint)
+    .replace(/#(cc7435|99355a|ae3855|cf6844|804739|c47848|623746)/g,edge)
+    .replace(/#(ffa896|ffe1ae|fc9464)/g,highlight);
+   items.push([variant,original[1],original[2]+' · '+en,original[3]+' · '+ru,original[4]+' · '+es,...original.slice(5)]);
+   family.push(variant);
+  }
+  group(family);
+ }
  const lights={
   amberLights:['#ffcf58','#fff4af'],roseLights:['#ff7197','#fee2dd','#ffac69'],
   mintLights:['#83ffdd','#8bdafa','#f0ffb8'],rainbowLights:['#ff8383','#ffe578','#82f3bf','#7dcdff','#e995ff']
@@ -340,6 +375,10 @@ const catHouse=(()=>{
   function clock(date){
    if(!shown)return;
    const m=date.getMinutes();
+   for(const node of slots.querySelectorAll('.clockH,.clockM')){
+    const angle=node.classList.contains('clockH')?date.getHours()*30+m/2:m*6;
+    node.setAttribute('transform','rotate('+angle+' 0 -3)');
+   }
    $('hourHand').setAttribute('transform','rotate('+(date.getHours()*30+m/2)+')');
    $('minuteHand').setAttribute('transform','rotate('+m*6+')');
   }
@@ -449,7 +488,8 @@ const catHouse=(()=>{
      b.onclick=action;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}};
     }
     if(mode==='edit')button(()=>edit(slot),t(slot)+(id?' · '+label:''),true);
-    if((mode==='owner'||mode==='guest')&&['guitar','hearth','yarnBall'].includes(id)){
+    const kind=baseId[id]||id;
+    if((mode==='owner'||mode==='guest')&&['guitar','hearth','yarnBall','bearToy','mouseToy','lantern','candleJar','starPillow','moonClock'].includes(kind)){
      if(id==='hearth')group.classList.toggle('unlit',!lit());
      button(()=>{
       if(id==='hearth'){
@@ -458,15 +498,16 @@ const catHouse=(()=>{
        group.classList.toggle('unlit',!lit());change();
       }else{
        group.classList.remove('playing');group.getBoundingClientRect();group.classList.add('playing');
-       if(id==='guitar')sound();
+       if(kind==='lantern'||kind==='candleJar')group.classList.toggle('dimmed');
+       if(kind==='guitar'||kind==='moonClock')sound();
       }
      },label,false);
     }
    }
-   slots.append(...badges);
+   slots.append(...badges);clock(new Date());
    if(entering&&(mode==='owner'||mode==='guest'))focus('');
   }
   return {show,hide,focus,clock,burning:()=>shown&&lit()&&!!slots.querySelector('[data-piece=hearth]')};
  }
- return {items,spaces,allowed,findSlot,merge,layout,move,thumb,create};
+ return {items,variants,baseId,spaces,allowed,findSlot,merge,layout,move,thumb,create};
 })();
