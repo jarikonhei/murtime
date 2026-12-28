@@ -183,6 +183,7 @@ const profileMotion=(()=>{
   const dark=['onyx','tabby','cosmos'].includes(skin);
   const muzzle=dark?'var(--light)':'#fff4db';
   const marks=['siam','truffle','calico','cosmos'].includes(skin)?'none':'var(--bands)';
+  const headShape='M0-66C47-66 83-35 83 11C83 48 47 66 0 66S-83 48-83 11C-83-35-47-66 0-66Z';
   const leg=(name,far)=>`<g id="side${name}" fill="${far?'var(--shade)':'var(--coat)'}">
    <path/><g fill="var(--paws)">
     <path d="M-15-16C-17-2-9 0 2 0H19C34 0 26-21 10-20Q-5-26-15-16Z"/>
@@ -209,74 +210,142 @@ const profileMotion=(()=>{
     <circle cx="296" cy="299" r="10" fill="#ffc440" stroke-width="3"/><path d="M293 296l1-2" stroke="#fff9cd" stroke-width="3"/></g>
    </g>
    ${leg('Back',false)}${leg('Front',false)}
-   <g id="sideHead">
-    <path d="M303 179Q343 125 349 137Q355 148 343 206" fill="var(--shade)"/>
-    <path d="M228 220Q222 165 280 162C329 151 358 179 363 219L380 230C387 249 365 271 330 275Q254 290 232 246L218 248L227 232L215 229Z" fill="url(#fur)"/>
-    <path d="M340 219Q352 209 363 222L378 231Q381 257 345 269Q309 280 275 268Q308 267 340 219" fill="${muzzle}" stroke="none"/>
-    <path d="M312 164Q316 182 328 189L324 168M330 171Q334 185 346 190L340 177M235 212Q258 208 270 221L235 222M240 229Q255 225 270 236L244 239" stroke="none" fill="${marks}"/>
-    <g id="sideEar"><path d="M251 201Q228 140 241 129Q251 121 300 174" fill="var(--coat)"/>
-     <path d="M261 187L250 144Q265 150 284 175L274 173L276 182Z" stroke="none" fill="#ff9683"/></g>
-    <g transform="translate(331 218)"><use id="sideEye" href="#${eyeId(skin)}" transform="scale(-.95 .98)" stroke="none"/><path id="sideLid" d="M-13 3Q0-8 13 3"/></g>
-    <path d="M363 225Q371 222 381 228Q383 235 372 238Z" fill="#b85d52" stroke-width="3"/>
-    <path d="M372 237Q365 251 354 242" stroke-width="3.5"/>
-    <ellipse cx="301" cy="243" rx="13" ry="6" fill="#ff8170" stroke="none" opacity=".78"/>
-    <path d="M336 245L298 252M337 251L308 265" stroke-width="2.4"/>
-   </g>
    <g id="sideTurn" stroke="none">
-    <path d="M167 258Q210 238 253 258L248 326Q210 353 172 326Z" fill="${muzzle}"/>
+    <path d="M169 258Q210 238 251 258Q249 312 210 337Q171 312 169 258Z" fill="${muzzle}"/>
     <path d="M171 279Q210 303 249 279" stroke="#358475" stroke-width="12"/>
     <circle cx="210" cy="298" r="10" fill="#ffca48" stroke="var(--outline)" stroke-width="3"/>
-    <use href="#head" transform="translate(210 218) scale(.8) translate(-210 -250)"/>
+   </g>
+   <g id="sideHead">
+    ${[0,1].map(i=>`<g id="sideEar${i}">
+     <path d="M-74-21C-81-49-81-99-70-100Q-57-102-20-62L-34-22Z" fill="var(--coat)"/>
+     <path d="M-65-40Q-71-64-67-85Q-57-80-37-57L-50-47L-56-54L-56-43Z" fill="#ff998c" stroke="#c86550" stroke-width="2.6"/>
+    </g>`).join('')}
+    <path d="${headShape}" fill="url(#fur)"/>
+    <clipPath id="profileFaceClip"><path d="${headShape}"/></clipPath>
+    <g clip-path="url(#profileFaceClip)" stroke="none">
+     <path d="M-86-12Q-60-10-60-2Q-62 3-86-2M-87 6Q-58 6-61 13Q-64 18-88 16M86-12Q60-10 60-2Q62 3 86-2M87 6Q58 6 61 13Q64 18 88 16" fill="${marks}"/>
+     ${skin==='calico'?'<path d="M-91 0L-80-75H-18Q-19 8-91 0" fill="#de7738"/><path d="M10-71Q38-7 78-14L86-70" fill="#463f4e"/>':''}
+     <g id="sideFeatures">
+      ${skin==='siam'?'<ellipse cy="9" rx="64" ry="48" fill="#835246"/>':''}
+      ${skin==='cosmos'?'<path d="M-12-52A14 14 0 1 0 12-52Q0-38-12-52" fill="#ffe480"/>':''}
+      <path d="M-31-68Q-24-40-17-40Q-11-40-20-70M-7-70Q-4-36 1-36Q7-36 7-70M20-69Q13-39 18-40Q25-41 31-70" fill="${marks}"/>
+      <path d="M-166 14Q-55 38-28 15C-10-11 11-11 26 14Q39 29 109 22V72H-166Z" fill="${muzzle}"/>
+     </g>
+     <g>
+      ${[false,true].map(right=>`<g id="sideEye${+right}">
+       <ellipse cx="${right?11:-11}" cy="19" rx="13" ry="6.5" fill="#ff8170" opacity=".8"/>
+       <path d="M${right?6:-16} 20l3-4m3 5 3-4" stroke="#ffce96" stroke-width="2.5"/>
+       <use href="#${eyeId(skin,right)}" transform="scale(${right?-1:1} 1)"/>
+      </g>`).join('')}
+     </g>
+    </g>
+    <g id="sideSmile" stroke="${dark?'#ffc9ac':'#693528'}" stroke-width="3.6">
+     <path d="M0 19Q-7 31-15 22M0 19Q7 31 14 22"/>
+     <path d="M-6 14Q-9 10 0 10Q9 10 6 14L0 20Z" fill="#b7584a" stroke-width="2.5"/>
+     <path d="M-3 13h3" stroke="#ffb5a3" stroke-width="1.8"/>
+    </g>
+    <path id="sideWhiskers" stroke-width="3"/>
    </g>`;
   cat.append(stage);cat.classList.add('profilePreview');
   const get=id=>stage.querySelector('#side'+id);
-  const [tail,spine,head,ear,eye,lid]=['Tail','Spine','Head','Ear','Eye','Lid'].map(get);
-  const facing=get('Turn'),bell=get('Bell');
+  const [tail,spine,head,features,smile,whiskers]=['Tail','Spine','Head','Features','Smile','Whiskers'].map(get);
+  const ears=[get('Ear0'),get('Ear1')],eyes=[get('Eye0'),get('Eye1')];
+  const facing=get('Turn'),bell=get('Bell'),farArm=get('FrontFar');
+  let frontal=false;
+  function look(t,bob,turn,weight){
+   // Foreshorten the far cheek and turn the gaze before the shoulders.
+   const yaw=(1-turn)*(.84+.16*weight);
+   const roll=2*Math.sin(t*2.15)-2+weight*3;
+   head.setAttribute('transform',`translate(${210+82*(1-turn)} ${216+bob*.72}) rotate(${roll})`);
+   const twitch=10*Math.max(0,Math.sin(t*1.94))**20;
+   ears[0].setAttribute('transform',`translate(${12*yaw} 0) rotate(${-twitch-6*yaw} -53 -52)`);
+   ears[1].setAttribute('transform',`translate(${4*yaw} ${7*yaw}) scale(${-1+.19*yaw} 1)`);
+   features.setAttribute('transform',`translate(${39*yaw} 0) scale(${1-.19*yaw} 1)`);
+   smile.setAttribute('transform',`translate(${43*yaw} 0) scale(${1-.19*yaw} 1)`);
+   const blink=Math.max(.06,1-Math.max(0,Math.cos((t-2.8)*1.71))**160);
+   for(let i=0;i<2;i++){
+    const x=i?34+33*yaw:-34+39*yaw;
+    eyes[i].setAttribute('transform',`translate(${x} 3) scale(${i?1-.40*yaw:1.04} 1)`);
+    eyes[i].lastElementChild.setAttribute('transform',`scale(${i?-1:1} ${blink})`);
+   }
+   const l=-66+28*yaw,r=66+9*yaw;
+   whiskers.setAttribute('d',`M${l} 13l-28 -5M${l+1} 22l-26 6M${r} 13l${28-9*yaw} -5M${r-1} 22l${26-9*yaw} 6`);
+  }
+  // Solve the elbow behind the shoulder-to-wrist line. The scapula glides
+  // forward as the paw reaches, while the carpus folds on the return.
+  function foreleg(path,sx,sy,wx,wy){
+   const dx=wx-sx,dy=wy-sy,d=Math.hypot(dx,dy);
+   const upper=37,lower=46;
+   const along=(upper*upper-lower*lower+d*d)/(2*d);
+   // Blend the joint into the shoulder mass, keeping the outer
+   // contour rounded even at maximum flexion.
+   const bend=.76*Math.sqrt(Math.max(0,upper*upper-along*along));
+   const ex=sx+(dx*along-dy*bend)/d,ey=sy+(dy*along+dx*bend)/d;
+   const mx=.48*sx+.52*ex,my=.48*sy+.52*ey;
+   path.setAttribute('d',`M${sx-18} ${sy-6}
+    C${sx-22} ${sy+6} ${ex-17} ${ey-12} ${ex-16} ${ey}
+    C${ex-15} ${ey+14} ${wx-15} ${wy-14} ${wx-14} ${wy+3}
+    L${wx+12} ${wy+3}
+    Q${wx+12} ${wy-12} ${ex+17} ${ey+5}
+    C${ex+15} ${ey-4} ${mx+24} ${my+4} ${sx+18} ${sy-3}`);
+  }
+  const stride=96,contacts=[.5,.75,0,.25];
   const legs=['BackFar','FrontFar','Back','Front'].map((name,i)=>{
    const group=get(name),front=i%2,far=i<2;
-   const hip=front?263:144;
+   const hip=front?(far?270:258):144;
    return (cycle,bob,weight,turn)=>{
-    // Pivot on the carpet. Both pairs fan out toward the front view.
-    const dest=210+(far?1:-1)*(front?25:32);
-    group.setAttribute('transform',`translate(${(dest-hip-(far?13:-9))*turn} ${(front?3:-10)*turn})`);
-    // Four staggered contacts. On the ground dx/dcycle cancels forward
-    // motion exactly. During swing the paw passes beneath the shoulder.
-    const u=(cycle+[.5,.75,0,.25][i])%1;
-    const swing=Math.max(0,(u-.6)/.4);
+    const dest=204+(far?1:-1)*(front?22:34);
+    group.setAttribute('transform',`translate(${(dest-hip-(far?13:-9))*turn} ${((front?2:-10)+(far?10:0))*turn})`);
+    // During stance the paw's horizontal velocity cancels body travel.
+    const u=(cycle+contacts[i])%1;
+    const swing=Math.max(0,(u-.60)/.40);
     const lift=weight*Math.sin(Math.PI*swing)**2;
-    const stride=72*(.3-u+swing*swing*(3-2*swing));
-    const x=hip+(far?13:-9)*(1-weight)+stride*weight;
-    const y=(far?383:393)-24*lift;
-    const top=(front?297:274)+bob;
-    const knee=.5*(x+hip)+(front?-9:16)-8*lift;
-    const hock=x+(front?-4:-12);
-    group.firstElementChild.setAttribute('d',front?
-     `M${hip-19} ${top}Q${knee-21} 330 ${x-14} ${y-13}H${x+13}Q${knee+17} 330 ${hip+19} ${top}`:
-     `M${hip-26} ${top}Q${hip-40} ${top+29} ${hock-14} ${y-49}L${x-14} ${y-13}H${x+13}L${hock+14} ${y-47}Q${knee+39} ${top+36} ${hip+20} ${top+3}`);
-    group.lastElementChild.setAttribute('transform',`translate(${x} ${y}) rotate(${-14*lift})`);
+    const reach=stride*(.30-u+swing*swing*(3-2*swing));
+    const x=hip+(far?13:-9)*(1-weight)+reach*weight;
+    const y=(far?383:393)-(front?22:19)*lift;
+    const wristY=y-15;
+    let angle=-12*lift;
+    if(front){
+     const sx=hip-3+weight*(.32*reach+6*lift)+(far?13:-9)*turn;
+     const sy=294+bob+(far?-6:0)-weight*3*Math.sin(u*tau)-5*lift;
+     foreleg(group.firstElementChild,sx,sy,x,wristY);
+     angle=lift*(55-80*swing);
+    }else{
+     const top=274+bob,knee=.5*(x+hip)+16-8*lift,hock=x-12;
+     group.firstElementChild.setAttribute('d',
+      `M${hip-26} ${top}Q${hip-40} ${top+29} ${hock-14} ${y-49}L${x-14} ${y-13}H${x+13}L${hock+14} ${y-47}Q${knee+39} ${top+36} ${hip+20} ${top+3}`);
+    }
+    group.lastElementChild.setAttribute('transform',`translate(${x} ${y}) rotate(${angle} 0 -15)`);
    };
   });
   const start=performance.now();
   function draw(now){
    const t=(now-start)/1000,lap=t/3.2,f=lap%1;
    const dir=walk&&Math.floor(lap)%2?-1:1;
-   const v=Math.max(0,Math.min(1,(f-.1)*1.25)),cycle=2*v;
+   // Ease body travel at each end. Use distance as the gait clock,
+   // so slowing down never drags a planted paw across the carpet.
+   const u=Math.max(0,Math.min(1,(f-.1)*1.25));
+   const ramp=.09;
+   const distance=u<ramp?u*u/(2*ramp):u>1-ramp?1-ramp-(1-u)**2/(2*ramp):u-ramp/2;
+   const cycle=144*distance/((1-ramp)*stride);
    const turn=walk?Math.max(0,Math.cos(Math.PI*5*Math.min(.1,f,1-f))):0;
-   const weight=walk?Math.min(1,cycle*5,(2-cycle)*5):0;
+   const weight=walk?1-turn:0;
    const scale=walk ? .76 : .96;
-   const cx=210+(walk?dir*(cycle-1)*72*scale:0);
+   const cx=210+(walk?dir*(cycle*stride-72)*scale:0);
    stage.setAttribute('transform',`translate(${cx} 394) scale(${dir*scale} ${scale}) translate(-210 -393)`);
    const bob=1.6*Math.sin(t*2.7)+weight*3.2*Math.cos(cycle*2*tau);
    for(const step of legs)step(cycle,bob,weight,turn);
    spine.setAttribute('transform',`translate(210 ${bob}) scale(${1-.46*turn} 1) translate(-210 0)`);
-   facing.style.display=turn>.61?'':'none';
+   // The far shoulder emerges from behind the chest during the turn.
+   if(frontal!==(turn>.61)){
+    frontal=!frontal;
+    stage.insertBefore(farArm,frontal?facing:spine);
+   }
+   facing.style.display=frontal?'':'none';
    facing.setAttribute('transform',`translate(${86*(1-turn)} ${bob})`);
-   bell.style.display=head.style.display=turn>.61?'none':'';
+   bell.style.display=frontal?'none':'';
    tail.setAttribute('transform',`translate(${137+73*turn} ${280+bob}) rotate(${Math.sin(t*2.9)*8+32*turn}) scale(1 ${1-.48*turn}) translate(-137 -280)`);
-   head.setAttribute('transform',`translate(${-86*turn} ${bob*.72}) rotate(${2.6*Math.sin(t*2.1)-5*(1-weight)} 297 246)`);
-   ear.setAttribute('transform',`rotate(${-13*Math.max(0,Math.sin(t*2))**16} 270 184)`);
-   const blink=t%3.2>2.7&&t%3.2<2.86;
-   eye.style.display=blink?'none':'';lid.style.display=blink?'':'none';
+   look(t,bob,turn,weight);
    frame=requestAnimationFrame(draw);
   }
   draw(start);
