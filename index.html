@@ -159,6 +159,13 @@
  <g id="trRibcage">
   <path id="trBack" fill="url(#fur)" d="M170 249C161 272 161 300 148 319C126 346 133 378 166 385C186 390 234 390 254 385C287 378 294 346 272 319C259 300 259 272 250 249Z"/>
   <path id="trBib" fill="url(#chest)" stroke="none" d="M175 260Q155 290 158 321L164 317Q165 363 192 371L228 371Q255 363 256 317L262 321Q265 290 245 260Z"/>
+  <clipPath id="shoulderClip"><use href="#trBack"/></clipPath>
+  <g clip-path="url(#shoulderClip)" stroke="var(--vest-ink)" stroke-width="3">
+   <g id="foldedVest" visibility="hidden">
+    <path d="M170 249H246Q220 289 255 335L185 349Z" fill="var(--vest)"/>
+    <path d="M236 249H246Q220 289 255 335L246 339Q211 289 236 249Z" fill="var(--vest-trim)"/>
+   </g>
+  </g>
  </g>
  <path id="trFarThigh" d="M147 372C130 351 145 313 166 326Q179 335 178 372" fill="#b87f63"/>
  <path id="trThigh" d="M273 372C290 351 275 313 254 326Q241 335 242 372" fill="#b87f63"/>

@@ -130,75 +130,87 @@ svgArt('crown',`
  <path d="M210 136L220 149L210 161L200 149Z" fill="#f35a68"/>
  <path d="M176 172H188M193 172H197" stroke="#fff5b5"/>`,'#854422')
 ];
-// Coordinates include the neck offset in trGear. Cuffs follow the two forelegs.
-const jacket=(cloth,trim,detail,ink,sleeve=cloth)=>{
- const arm=`<path d="M176 300Q152 313 162 372Q178 380 205 374L201 353Q184 338 185 318" fill="${sleeve}"/>
- <path d="M163 355Q172 364 201 360L203 374Q182 383 163 374Z" fill="${trim}" stroke-width="3"/>
- <path d="M168 362Q181 367 198 365" fill="none" stroke="#fff" opacity=".5" stroke-width="2"/>
- <path d="M169 326Q162 350 185 354L168 350Z" fill="#33182c" opacity=".17" stroke="none"/>`;
- return `<g stroke="${ink}" stroke-width="3.5">
- <path d="M164 333Q164 310 176 296H244Q256 310 256 333L231 365Q210 374 189 365Z" fill="${cloth}"/>
- ${arm}<g transform="translate(420 0) scale(-1 1)"><g style="transform-origin:180px 306px;transform:scaleY(var(--sleeve-height,1))">${arm}</g></g>
- <path d="M176 303Q210 322 244 303Q240 340 226 360Q210 367 194 360Q180 340 176 303" stroke="none" fill="${cloth}"/>
- <path d="M161 319Q210 346 259 319L243 299H177Z" fill="#381733" opacity=".16" stroke="none"/>
- <g transform="translate(0 5)">${detail}</g></g>`;
+// Short vests share their full embroidery across views. Coordinates are
+// relative to the centre of the chest, with the waist at y = 33.
+const fabrics={
+ bow:['#354569','#e7e8f7','#232944'],apron:['#dc575a','#ffdab2','#792f39'],
+ sailor:['#fff9e7','#4275b4','#263b60'],honey:['#ffce45','#75412b','#58342a'],
+ frog:['#55b583','#b4e690','#245440'],royal:['#b72853','#ffcd57','#652036'],
+ ranger:['#809c56','#eaca82','#453b28'],captain:['#253c63','#ffd064','#1a233d'],
+ loveTee:['#fff6eb','#e45772','#812543']
 };
+const embroidery={
+ bow:`<path d="M-32-26L0 22L32-26" fill="#fffaf0"/>
+  <path d="M-44-22L-32 1L-37 5L-6 23L-25-24M44-22L32 1L37 5L6 23L25-24" fill="#647ba7"/>
+  <path d="M-4-4Q-31-23-27 4T-3 6M4-4Q31-23 27 4T3 6" fill="#e43954"/>
+  <path d="M-16 0L-8 3M16 0L8 3" stroke="#a32141" stroke-width="2.5"/>
+  <rect x="-7" y="-6" width="14" height="15" rx="5" fill="#ff7465"/>
+  <circle cy="15" r="2.5" fill="#293249" stroke="none"/>`,
+ sailor:`<path d="M-51-17L-42 5L0 18L42 5L51-17Z" fill="#3968ad"/>
+  <path d="M-42-10L-37 0L0 12L37 0L42-10" fill="none" stroke="#fff9ee" stroke-width="3"/>
+  <path d="M-2 9L-17 20L-6 24L0 16L7 24L17 20L2 9" fill="#d53745"/>
+  <circle cy="10" r="7" fill="#ff665b"/>`,
+ honey:`<path d="M-50-12Q0 6 50-12M-49 6Q0 23 49 6" stroke-width="10" fill="none"/>
+  <g transform="translate(19 3) rotate(15)" stroke="#d88a34" stroke-width="1.5">
+  ${[0,72,144,216,288].map(a=>`<ellipse cy="-9" rx="6" ry="8" fill="#fffdef" transform="rotate(${a})"/>`).join('')}
+  <circle r="7" fill="#ffac29"/></g>`,
+ frog:`<path d="M-34 20Q0-17 34 20Q0 31-34 20" fill="#d3f396" stroke="none"/>
+  <path d="M-49-16Q-51 9 0 11Q51 9 49-16Z" fill="#96df7e"/>
+  <g fill="#ffffec"><circle cx="-28" cy="-6" r="11"/><circle cx="28" cy="-6" r="11"/></g>
+  <g fill="#234539" stroke="none"><circle cx="-26" cy="-6" r="5"/><circle cx="26" cy="-6" r="5"/></g>
+  <path d="M-9-2Q0 6 9-2" fill="none"/><path d="M-20 11L-22 20M20 11L22 20" stroke="#fff7cf" stroke-width="4"/>`,
+ royal:`<path d="M-49 14L-28-8L-35 22L-8 3M49 14L28-8L35 22L8 3" fill="#851940" stroke="none"/>
+  <path d="M-51-19C-63-5-51 6-40 3Q-34 14-22 8Q0 19 22 8Q34 14 40 3C51 6 63-5 51-19Z" fill="#fff3dc"/>
+  <path d="M0-12L16 3L0 21L-16 3Z" fill="#ffd559"/>
+  <path d="M0-5L9 3L0 13L-9 3Z" fill="#41c6cd" stroke-width="2"/><path d="M-3 3L0 0" stroke="#faffde" stroke-width="2"/>`,
+ ranger:`<path d="M-41-17L-34 17M41-17L34 17" stroke-width="10"/>
+  <path d="M-41-17L-34 17M41-17L34 17" stroke="#b57649" stroke-width="5"/>
+  <path d="M-42-26Q-34-1 0 10Q34-1 42-26Z" fill="#ffac39"/>
+  <path d="M-21-9L0 3L21-9" fill="#de6331" stroke-width="2"/>
+  <circle cy="11" r="12" fill="#fff3b1"/>
+  <path d="M5 3L3 14L-5 19L-3 8Z" fill="#d14538" stroke-width="1.8"/>`,
+ captain:`<path d="M-51-8L-31-3L-25-17L-46-22ZM51-8L31-3L25-17L46-22Z" fill="#ffcf60"/>
+  <path d="M-28-23L0 20L28-23Z" fill="#fff4dd"/>
+  <path d="M-11-16L-5-4L-9 5L0 18L9 5L5-4L11-16Z" fill="#f25750" stroke-width="2.4"/>
+  <g fill="#ffcf60" stroke-width="1.7">${[-24,24].map(x=>`<circle cx="${x}" cy="3" r="4.3"/><circle cx="${x}" cy="15" r="4.3"/>`).join('')}</g>`,
+ apron:`<path d="M-36-24L-39 17Q0 31 39 17L36-24H23V-7Q0-2-23-7V-24Z" fill="#fff2d6"/>
+  <path d="M-19 1Q0 5 19 1V14Q0 25-19 14Z" fill="#f4ad7f" stroke-width="2.2"/>
+  <path d="M0 16C-21 4-6-2 0 6C6-2 21 4 0 16" fill="#d84550" stroke="none"/>`,
+ loveTee:`<path d="M-40-26Q0-12 40-26" fill="none" stroke="#d43e5d" stroke-width="6"/>
+  <text text-anchor="middle" fill="#872140" stroke="none" font-family="Nunito,sans-serif" font-size="13.8" font-weight="1000">${shirtPrint.split(' ').map((word,i)=>`<tspan x="0" y="${-6+i*13}">${word}</tspan>`).join(' ')}</text>`
+};
+// Project the same hem and neckline around the shoulders as the cat turns.
+// The back edge stops halfway along the stomach, ahead of the haunch.
+function vestCut(front){
+ const side=1-front;
+ const l=-55-4*side,r=55-2*side;
+ const neck=-31-31*side;
+ const seam=`M${l} 13Q-4 38 ${r} 13`;
+ return {
+  cloth:`M${l} 13Q${l-3} ${-11-22*side} ${-40-9*side} ${neck}Q0 ${neck+10} 39 ${-31-22*side}Q${r+8} -15 ${r} 13L${r-3} 22Q0 46 ${l+3} 22Z`,
+  band:seam+`L${r-3} 22Q0 46 ${l+3} 22Z`
+ };
+}
+function vest(id){
+ const [cloth,trim,ink]=fabrics[id],cut=vestCut(1);
+ return `<g stroke="${ink}" stroke-width="3.8">
+  <path class="fabric" fill="${cloth}" d="${cut.cloth}"/>
+  <path class="hem" fill="${trim}" d="${cut.band}" stroke-width="2.7"/>
+  <path d="M-50-8Q-52 10-39 14L-48 12ZM50-8Q52 10 39 14L48 12Z" fill="#39152f" stroke="none" opacity=".21"/>
+  <path d="M-42 23Q0 38 42 23" stroke="white" opacity=".48" stroke-width="1.8" fill="none"/>
+  <g class="seam" opacity="0">
+   <path d="M-39-55Q-60-17-44 17L-36 19Q-54-16-30-55Z" fill="${trim}" stroke-width="2.6"/>
+   <path d="M-30-31Q-38-11-28 15" fill="none" stroke-width="2.2" stroke-dasharray="3 5" opacity=".54"/>
+  </g>
+  <use href="#stitch-${id}"/>
+ </g>`;
+}
 const outfitArt=[
-svgArt('classic','<path d="M151 312Q210 334 269 312L264 331Q210 355 156 331Z" fill="#38947d"/><circle cx="210" cy="343" r="19" fill="#ffca48"/><path d="M210 362V351M203 334L199 340"/>'),
-svgArt('bow',jacket('#32415b','#fef1d9',`
- <path d="M185 309L210 359L235 309" fill="#fffaf0"/>
- <path d="M175 310L184 327L178 331L206 355L188 310M245 310L236 327L242 331L214 355L232 310" fill="#50658a" stroke-width="2.4"/>
- <circle cx="210" cy="347" r="2.4" stroke="none" fill="#344156"/>
- <path d="M208 330C184 314 183 324 186 341Q189 348 208 336M212 330C236 314 237 324 234 341Q231 348 212 336" fill="#db3953"/>
- <path d="M197 332L204 334M223 332L216 334" stroke="#9e2542" stroke-width="2"/>
- <rect x="203" y="326" width="14" height="14" rx="5" fill="#ff7867"/>`,'#28293e')),
-svgArt('sailor',jacket('#fff9eb','#478cc1',`
- <path d="M164 308L171 332L210 346L249 332L256 308Z" fill="#3762a1"/>
- <path d="M173 317L177 327L210 339L243 327L247 317" fill="none" stroke="#f3fcff" stroke-width="3"/>
- <path d="M210 338L193 352L204 355L210 346L216 355L227 352Z" fill="#d53745" stroke-width="2"/>
- <circle cx="210" cy="338" r="6" fill="#ff6952"/>`,'#263b60')),
-svgArt('honey',jacket('#ffca35','#74402d',`
- <path d="M172 325Q210 341 248 325M173 343Q210 359 247 343" stroke-width="9" fill="none"/>
- <path d="M163 308Q210 334 257 308" stroke="#fff08a" stroke-width="6" fill="none"/>
- <g transform="translate(229 338) rotate(15)" stroke="none">
- ${[0,72,144,216,288].map(a=>`<ellipse cy="-8" rx="5.5" ry="7" fill="#fffdef" transform="rotate(${a})"/>`).join('')}
- <circle r="6" fill="#ff922c"/></g>`,'#58342a')),
-svgArt('frog',jacket('#55b380','#a3df88',`
- <path d="M182 352Q210 313 238 352Q210 361 182 352" fill="#d3f396" stroke="none"/>
- <path d="M161 311Q151 340 210 344Q269 340 259 311Z" fill="#8bda79"/>
- <g fill="#ffffe8"><circle cx="179" cy="326" r="10"/><circle cx="241" cy="326" r="10"/></g>
- <g fill="#234539" stroke="none"><circle cx="181" cy="326" r="4"/><circle cx="239" cy="326" r="4"/></g>
- <path d="M202 332Q210 339 218 332" fill="none" stroke-width="2.5"/>
- <path d="M188 339L186 350M232 339L234 350" stroke="#fff7cf" stroke-width="3"/>`,'#245440')),
-svgArt('royal',`
- <path d="M169 294Q130 318 134 389Q176 382 210 330Q244 382 286 389Q290 318 251 294Z" fill="#ad254d"/>
- <path d="M145 365L161 328L166 352L184 334M275 365L259 328L254 352L236 334" fill="#791e43" stroke="none"/>
- <path d="M137 381Q177 370 210 323Q243 370 283 381" stroke="#ffcf58" stroke-width="4" fill="none"/>
- <path d="M159 302C141 316 155 336 170 331Q179 342 195 335Q210 346 225 335Q241 342 250 331C265 336 279 316 261 302Z" fill="#fff3dc"/>
- <path d="M210 316L225 329L210 346L195 329Z" fill="#ffd559" stroke-width="3"/>
- <path d="M210 322L218 329L210 339L202 329Z" fill="#41c6cd" stroke-width="2"/>`,'#5e283a'),
-svgArt('ranger',jacket('#829956','#efcf87',`
- <path d="M173 311L182 356M247 311L238 356" stroke-width="9"/>
- <path d="M174 310L181 351M246 310L239 351" stroke="#b57649" stroke-width="4"/>
- <path d="M168 305Q176 334 210 344Q244 334 252 305Z" fill="#ffac39"/>
- <path d="M190 323L210 337L230 323" fill="#de6331" stroke-width="2"/>
- <circle cx="210" cy="345" r="12" fill="#fff3b1"/>
- <path d="M215 337L213 348L205 353L207 342Z" fill="#d14538" stroke-width="1.8"/>`,'#503b27')),
-svgArt('captain',jacket('#233757','#f9c757',`
- <path d="M156 323L179 328L185 312L166 309ZM264 323L241 328L235 312L254 309Z" fill="#fdd477"/>
- <path d="M180 307L210 350L240 307" fill="#fcf1d8"/>
- <path d="M201 319L206 329L202 338L210 349L218 338L214 329L219 319" fill="#ec5450" stroke-width="2.4"/>
- <g fill="#ffcf60" stroke-width="1.6"><circle cx="187" cy="336" r="4"/><circle cx="233" cy="336" r="4"/><circle cx="187" cy="347" r="4"/><circle cx="233" cy="347" r="4"/></g>`,'#222435')),
-svgArt('apron',jacket('#d75354','#fff2ca',`
- <path d="M181 308L176 359Q210 372 244 359L239 308H228V326Q210 331 192 326V308Z" fill="#fff2d6"/>
- <path d="M190 339Q210 343 230 339V352Q210 365 190 352Z" fill="#f4ad7f" stroke-width="2.4"/>
- <path d="M210 354C189 342 204 335 210 342C216 335 231 342 210 354" fill="#d84550" stroke="none"/>`,'#703638')),
-svgArt('loveTee',jacket('#fff6e8','#ffc4c2',`
- <path d="M170 310Q210 328 250 310L248 359Q210 373 172 359Z" fill="#fff6e8" stroke="none"/>
- <path d="M177 307Q210 332 243 307" fill="none" stroke="#d43e5d" stroke-width="6"/>
- <text text-anchor="middle" fill="#872140" stroke="none" font-family="Nunito,sans-serif" font-size="14" font-weight="1000">${shirtPrint.split(' ').map((word,i)=>`<tspan x="210" y="${334+i*14}">${word}</tspan>`).join(' ')}</text>`,'#7c3243','#e45772'))
+ svgArt('classic','<path d="M151 312Q210 334 269 312L264 331Q210 355 156 331Z" fill="#38947d"/><circle cx="210" cy="343" r="19" fill="#ffca48"/><path d="M210 362V351M203 334L199 340"/>'),
+ ...Object.keys(fabrics).map(id=>
+  `<g id="stitch-${id}" stroke="${fabrics[id][2]}" stroke-width="3">${embroidery[id]}</g>`+
+  svgArt(id,`<g transform="translate(210 333)">${vest(id)}</g>`))
 ];
-
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 const flyingLights=repeat(9,i=>`<g transform="translate(${i%2===0?22+i*10:410-i*13} ${262+i*17%101})" fill="#fff695">
  <g class="firefly" style="--flight:${7+i%5}s;--delay:-${i*1.87}s"><circle r="10" opacity=".12"/><circle r="6" opacity=".2"/><circle r="2.4" fill="#fffea6"/></g></g>`);
@@ -757,19 +769,11 @@ capArt.push(
 );
 document.getElementById('accessories').innerHTML=eyeArt+skyArt+capArt.join('')+outfitArt.join('')+scenery.join('');
 
-// Shared fabrics for seated and moving bodies, including friends' cats.
-const fabrics={
- bow:['#32415b','#fef1d9','#db3953'],apron:['#d75354','#fff2ca','#ffad9a'],
- sailor:['#fff9eb','#478cc1','#d53745'],honey:['#ffca35','#74402d','#fff3b1'],
- frog:['#55b380','#a3df88','#234539'],royal:['#ad254d','#ffcf58','#41c6cd'],
- ranger:['#829956','#efcf87','#b57649'],captain:['#233757','#f9c757','#ec5450'],
- loveTee:['#fff6e8','#e45772','#d43e5d']
-};
 function fitClothes(land,suit,hat){
  land.dataset.suit=suit;
  land.dataset.hat=hat;
  const fabric=fabrics[suit];
- for(const [i,name] of ['--cloth','--trim','--accent'].entries()){
+ for(const [i,name] of ['--vest','--vest-trim','--vest-ink'].entries()){
   if(fabric)land.style.setProperty(name,fabric[i]);else land.style.removeProperty(name);
  }
 }

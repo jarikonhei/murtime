@@ -104,7 +104,6 @@ const kittenMotion=(()=>{
   const wipe=pulse(t,2.09,2.69,3.42);
   const cheek=pulse(t,2.13,2.89,3.45);
   head(210-4*lift+5*lick+7*wipe,230+5*lift+11*lick+5*cheek,9*lift+4*lick+8*cheek);
-  el('wornSuit').style.setProperty('--sleeve-height',1-.41*lift-.15*wipe);
   arm(233-7*lift-25*arc-2*lick+39*cheek,377-77*lift-4*lick-60*wipe,
    -180+157*lift+37*wipe,237+3*lift+13*cheek,345-3*lift-34*wipe);
   el('tongue').style.transform='scaleY('+(1.93*lick)+')';
@@ -119,6 +118,8 @@ const kittenMotion=(()=>{
   const breath=(1-Math.cos(clock*2.1))*lower;
   for(const joint of joints)joint(turn,fold);
   move('nearBands',20*turn+11*fold,-6*turn-8*fold);
+  // As the chest rolls down, the back of the vest emerges behind the head.
+  transform('foldedVest',`translate(${205+16*fold} 305) scale(${fold}) translate(-205 -305)`);
   tail(curl);
   head(210-16*turn-29*lower,230+7*turn+85*lower-1.6*breath,-4*turn-8*lower+breath);
   // Only the ribcage expands. Feet and elbows stay on the blanket.
@@ -141,7 +142,6 @@ const kittenMotion=(()=>{
   transform('trBody','');
   transform('trForelegs','');
   transform('trTail','');
-  el('wornSuit').style.removeProperty('--sleeve-height');
   el('tongue').style.removeProperty('transform');
   active=false;
  }
@@ -183,21 +183,12 @@ const profileMotion=(()=>{
   const {suit,hat}=document.getElementById('land').dataset;
   const dressed=!!fabrics[suit];
   const [drop,width]=hatFit[hat]||[0,1];
-  const insignia={
-   royal:starPath,captain:'<path d="M0-12V12M-6-4H6M-11 3Q0 21 11 3" fill="none" stroke="var(--trim)" stroke-width="4"/>',
-   honey:'<path d="M-21-46Q-30-10-25 37M8-45Q-2-10 5 38" stroke-width="13" stroke="var(--trim)" fill="none"/>',
-   frog:'<circle r="14" fill="var(--trim)"/><path d="M-7-5v1m14-1v1m-12 8q5 5 10 0" fill="none" stroke="#226357" stroke-width="3"/>',
-   bow:'<path d="M0 0L-14-10V10L14-10V10Z"/>',
-   ranger:'<circle r="12" fill="var(--trim)"/><path d="M6-9L2 2L-6 9L-2-2Z" fill="#c65336"/>',
-   sailor:'<path d="M-15-9L0 3L15-9M-15 0L0 12L15 0" fill="none" stroke="var(--trim)" stroke-width="5"/>'
-  };
   const dark=['onyx','tabby','cosmos'].includes(skin);
   const muzzle=dark?'var(--light)':'#fff4db';
   const marks=['siam','truffle','calico','cosmos'].includes(skin)?'none':'var(--bands)';
   const headShape='M0-66C47-66 83-35 83 11C83 48 47 66 0 66S-83 48-83 11C-83-35-47-66 0-66Z';
   const leg=(name,far)=>`<g id="side${name}" fill="${far?'var(--shade)':'var(--coat)'}">
    <path/><g fill="var(--paws)">
-    ${dressed?'<path d="M-15-27Q0-22 13-27L14-17Q0-12-15-17Z" fill="var(--trim)" stroke-width="2.6"/>':''}
     <path d="M-15-16C-17-2-9 0 2 0H19C34 0 26-21 10-20Q-5-26-15-16Z"/>
     <path d="M10-1q-2-4 0-8m8 8q-2-3 0-6" fill="none" stroke-width="2.4" opacity=".58"/>
    </g></g>`;
@@ -218,8 +209,6 @@ const profileMotion=(()=>{
     <path d="M159 323Q199 302 233 303Q260 300 266 257L302 274Q310 321 262 334Q203 323 159 323" fill="${muzzle}" stroke="none"/>
     <path d="M152 241q8 20 24 27l-7-28m13 1q7 22 22 30l-5-28m13 1q4 15 14 20l3-22" fill="${marks}" stroke="none"/>
     ${skin==='calico'?'<ellipse cx="163" cy="270" rx="34" ry="30" fill="#d87a37" stroke="none"/>':''}
-    ${dressed?`<path d="M224 243Q235 295 296 299M173 243Q155 279 167 327" stroke="var(--trim)" stroke-width="8"/>
-    <g transform="translate(203 289)" fill="var(--accent)" stroke="none">${insignia[suit]||'<path d="M0 12C-32-8-10-21 0-8C10-21 32-8 0 12"/>'}</g>`:''}
     <g id="sideBell"><path d="M239 250Q256 287 302 282L303 294Q251 302 233 262Z" fill="#398975" stroke-width="3.5"/>
     <circle cx="296" cy="299" r="10" fill="#ffc440" stroke-width="3"/><path d="M293 296l1-2" stroke="#fff9cd" stroke-width="3"/></g>
    </g>
@@ -228,8 +217,8 @@ const profileMotion=(()=>{
     <path d="M169 258Q210 238 251 258Q249 312 210 337Q171 312 169 258Z" fill="${muzzle}"/>
     <path d="M171 279Q210 303 249 279" stroke="#358475" stroke-width="12"/>
     <circle cx="210" cy="298" r="10" fill="#ffca48" stroke="var(--outline)" stroke-width="3"/>
-    ${dressed?`<use href="#${suit}" transform="translate(210 302) scale(.8) translate(-210 -331)"/>`:''}
    </g>
+   ${dressed?`<g id="sideVest">${vest(suit)}</g>`:''}
    <g id="sideHead">
     ${[0,1].map(i=>`<g id="sideEar${i}">
      <path d="M-74-21C-81-49-81-99-70-100Q-57-102-20-62L-34-22Z" fill="var(--coat)"/>
@@ -267,6 +256,23 @@ const profileMotion=(()=>{
   const [tail,spine,head,features,smile,whiskers]=['Tail','Spine','Head','Features','Smile','Whiskers'].map(get);
   const ears=[get('Ear0'),get('Ear1')],eyes=[get('Eye0'),get('Eye1')];
   const facing=get('Turn'),bell=get('Bell'),farArm=get('FrontFar');
+  const jacket=get('Vest'),panel=jacket?.firstElementChild;
+  const fabric=panel?.querySelector('.fabric'),hem=panel?.querySelector('.hem'),seam=panel?.querySelector('.seam');
+  let lastTurn,lastDir;
+  function wear(turn,bob,dir){
+   if(!jacket)return;
+   jacket.setAttribute('transform',`translate(${253-43*turn} ${301+bob}) scale(${1-.14*turn} 1)`);
+   if(turn===lastTurn&&dir===lastDir)return;
+   const cut=vestCut(turn);
+   fabric.setAttribute('d',cut.cloth);
+   hem.setAttribute('d',cut.band);
+   seam.setAttribute('opacity',1-turn);
+   seam.setAttribute('transform',`translate(0 18) scale(1 ${1-.42*turn}) translate(0 -18)`);
+   // Wrap the chest print towards the leading shoulder, keeping text readable.
+   const width=(.77+.23*turn)*(suit==='loveTee'?dir:1);
+   panel.lastElementChild.setAttribute('transform',`translate(${10*(1-turn)} 0) scale(${width} 1)`);
+   lastDir=dir;lastTurn=turn;
+  }
   let frontal=false;
   function look(t,bob,turn,weight){
    // Foreshorten the far cheek and turn the gaze before the shoulders.
@@ -361,6 +367,7 @@ const profileMotion=(()=>{
    facing.setAttribute('transform',`translate(${86*(1-turn)} ${bob})`);
    bell.style.display=frontal?'none':'';
    tail.setAttribute('transform',`translate(${137+73*turn} ${280+bob}) rotate(${Math.sin(t*2.9)*8+32*turn}) scale(1 ${1-.48*turn}) translate(-137 -280)`);
+   wear(turn,bob,dir);
    look(t,bob,turn,weight);
    frame=requestAnimationFrame(draw);
   }

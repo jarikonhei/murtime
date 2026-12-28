@@ -1629,7 +1629,7 @@ function icon(id,type=category){
   <path d="M47 52L50 55L53 52ZM42 58Q47 63 50 56Q53 63 58 58" fill="none" stroke="${dark?'#ffbaac':outline}" stroke-width="3"/>
   </g></svg>`;
  }
- const box={hat:'127 88 166 106',suit:'110 284 200 102',place:'0 62 420 310'}[type];
+ const box={hat:'127 88 166 106',suit:'135 291 150 87',place:'0 62 420 310'}[type];
  return `<svg class="art" aria-hidden="true" viewBox="${box}" preserveAspectRatio="xMidYMid meet"><use href="#${id}"/>${id==='city'?'<use href="#stringLights"/>':''}</svg>`;
 }
 function priceMarkup([id,cost]){
