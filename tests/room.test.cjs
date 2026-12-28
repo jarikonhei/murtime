@@ -134,3 +134,24 @@ test('Guest rooms share furnishings alongside free placement within the existing
  assert.deepEqual(house.readDecor(shared.decor),house.readDecor(saved.decor));
  assert.equal(house.unpack({decor:'[["fixed","door","writingDesk"]]'}).door,undefined);
 });
+
+test('Alternate furniture supports loose items and swaps without losing the desk lamp',()=>{
+ for(const [slot,x,y,top] of [['writingDesk',210,242,296],['roundDesk',770,321,360],['lounge',860,260,343]]){
+  let room={deskKit:{id:'deskKit',at:1}};
+  for(const [id] of house.items.filter(row=>row[5]===slot)){
+   room=house.merge([room,house.move(room,slot,id)]);
+   const guest=house.unpack(house.shareLayout(room));
+   assert.equal(guest[slot],id);
+   assert.equal(guest.deskKit,'deskKit');
+   assert.equal(house.settle('cocoa',x,y,guest)[1],top);
+  }
+ }
+});
+
+test('All prints reach visitors using the existing wallpaper and decor fields',()=>{
+ for(const [id] of house.items.filter(row=>row[5]==='wallpaper')){
+  const home=house.shareLayout(house.move({},'wallpaper',id));
+  assert.ok(['fernPaper','berryPaper','moonPaper',undefined].includes(home.wallpaper));
+  assert.equal(house.unpack(home).wallpaper,id);
+ }
+});

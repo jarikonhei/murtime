@@ -29,6 +29,12 @@ const catalog={
   ['chef',12,'Chef','Повар','Chef'],
   ['straw',10,'Sun hat','Соломка','Pamela'],
   ['graduate',14,'Graduate','Выпускник','Birrete'],
+  ['berryCap',14,'Strawberry','Клубничка','Fresa'],
+  ['newsboy',13,'Newsboy cap','Восьмиклинка','Gorra clásica'],
+  ['frogCap',15,'Frog bucket hat','Панама-квакушка','Gorro de rana'],
+  ['stargazer',18,'Stargazer','Звездочёт','Astrónomo'],
+  ['bloomHat',16,'Blossom wreath','Венок','Corona floral'],
+  ['admiral',19,'Admiral','Адмирал','Almirante'],
   ['rabbit',17,'Bunny','Зайка','Conejito']
  ],
  suit:[
@@ -59,6 +65,7 @@ const catalog={
 const regularPrice={cabin:22};
 // Vertical offset and width relative to the center of the forehead.
 const hatFit={
+ berryCap:[9,1],newsboy:[10,1],frogCap:[9,1],stargazer:[9,1],bloomHat:[9,1],admiral:[9,1],
  sprout:[4,1],beret:[8,1],beanie:[9,.97],mage:[10,.92],crown:[9,1],
  explorer:[12,.9],pirate:[15,.93],chef:[11,.94],straw:[9,.91],graduate:[15,.95],rabbit:[13,.95]
 };
@@ -123,15 +130,18 @@ svgArt('crown',`
  <path d="M210 136L220 149L210 161L200 149Z" fill="#f35a68"/>
  <path d="M176 172H188M193 172H197" stroke="#fff5b5"/>`,'#854422')
 ];
-// The shoulder seams follow the forelegs. Both cuffs share the same curve.
-const jacket=(cloth,trim,detail,ink)=>{
- const sleeve=`<path d="M176 305Q155 308 151 341Q158 349 174 348L184 315Z" fill="${cloth}"/>
- <path d="M153 332Q162 339 176 338L174 348Q158 349 151 341Z" fill="${trim}" stroke-width="3"/>`;
- return `<g stroke="${ink}" stroke-width="3.4">${sleeve}<g transform="translate(420 0) scale(-1 1)">${sleeve}</g>
- <path d="M173 305Q165 323 169 356Q210 373 251 356Q255 323 247 305Z" fill="${cloth}"/>
- <path d="M170 348Q210 363 250 348L251 356Q210 373 169 356Z" fill="${trim}" stroke-width="2.6"/>
- <path d="M172 314Q210 338 248 314L247 302H173Z" fill="#281526" opacity=".15" stroke="none"/>
- ${detail}</g>`;
+// Coordinates include the neck offset in trGear. Cuffs follow the two forelegs.
+const jacket=(cloth,trim,detail,ink,sleeve=cloth)=>{
+ const arm=`<path d="M176 300Q152 313 162 372Q178 380 205 374L201 353Q184 338 185 318" fill="${sleeve}"/>
+ <path d="M163 355Q172 364 201 360L203 374Q182 383 163 374Z" fill="${trim}" stroke-width="3"/>
+ <path d="M168 362Q181 367 198 365" fill="none" stroke="#fff" opacity=".5" stroke-width="2"/>
+ <path d="M169 326Q162 350 185 354L168 350Z" fill="#33182c" opacity=".17" stroke="none"/>`;
+ return `<g stroke="${ink}" stroke-width="3.5">
+ <path d="M164 333Q164 310 176 296H244Q256 310 256 333L231 365Q210 374 189 365Z" fill="${cloth}"/>
+ ${arm}<g transform="translate(420 0) scale(-1 1)"><g style="transform-origin:180px 306px;transform:scaleY(var(--sleeve-height,1))">${arm}</g></g>
+ <path d="M176 303Q210 322 244 303Q240 340 226 360Q210 367 194 360Q180 340 176 303" stroke="none" fill="${cloth}"/>
+ <path d="M161 319Q210 346 259 319L243 299H177Z" fill="#381733" opacity=".16" stroke="none"/>
+ <g transform="translate(0 5)">${detail}</g></g>`;
 };
 const outfitArt=[
 svgArt('classic','<path d="M151 312Q210 334 269 312L264 331Q210 355 156 331Z" fill="#38947d"/><circle cx="210" cy="343" r="19" fill="#ffca48"/><path d="M210 362V351M203 334L199 340"/>'),
@@ -161,9 +171,9 @@ svgArt('frog',jacket('#55b380','#a3df88',`
  <path d="M202 332Q210 339 218 332" fill="none" stroke-width="2.5"/>
  <path d="M188 339L186 350M232 339L234 350" stroke="#fff7cf" stroke-width="3"/>`,'#245440')),
 svgArt('royal',`
- <path d="M165 302Q141 316 132 375Q179 369 210 330Q241 369 288 375Q279 316 255 302Z" fill="#ad254d"/>
+ <path d="M169 294Q130 318 134 389Q176 382 210 330Q244 382 286 389Q290 318 251 294Z" fill="#ad254d"/>
  <path d="M145 365L161 328L166 352L184 334M275 365L259 328L254 352L236 334" fill="#791e43" stroke="none"/>
- <path d="M137 368Q177 357 210 323Q243 357 283 368" stroke="#ffcf58" stroke-width="4" fill="none"/>
+ <path d="M137 381Q177 370 210 323Q243 370 283 381" stroke="#ffcf58" stroke-width="4" fill="none"/>
  <path d="M159 302C141 316 155 336 170 331Q179 342 195 335Q210 346 225 335Q241 342 250 331C265 336 279 316 261 302Z" fill="#fff3dc"/>
  <path d="M210 316L225 329L210 346L195 329Z" fill="#ffd559" stroke-width="3"/>
  <path d="M210 322L218 329L210 339L202 329Z" fill="#41c6cd" stroke-width="2"/>`,'#5e283a'),
@@ -183,13 +193,10 @@ svgArt('apron',jacket('#d75354','#fff2ca',`
  <path d="M181 308L176 359Q210 372 244 359L239 308H228V326Q210 331 192 326V308Z" fill="#fff2d6"/>
  <path d="M190 339Q210 343 230 339V352Q210 365 190 352Z" fill="#f4ad7f" stroke-width="2.4"/>
  <path d="M210 354C189 342 204 335 210 342C216 335 231 342 210 354" fill="#d84550" stroke="none"/>`,'#703638')),
-svgArt('loveTee',`
- <path d="M174 304Q153 307 146 341L164 350L168 345L166 365Q210 377 254 365L252 345L256 350L274 341Q267 307 246 304Z" fill="#fff6e8" stroke-width="3.4"/>
- <path d="M174 304Q153 307 146 341L164 350Q169 320 186 310M246 304Q267 307 274 341L256 350Q251 320 234 310" fill="#e45772" stroke-width="3.4"/>
- <path d="M150 335L164 342M270 335L256 342" stroke="#ffc4c2" stroke-width="3"/>
- <path d="M170 361Q210 372 250 361" fill="none" stroke="#f49699" stroke-width="2.5"/>
+svgArt('loveTee',jacket('#fff6e8','#ffc4c2',`
+ <path d="M170 310Q210 328 250 310L248 359Q210 373 172 359Z" fill="#fff6e8" stroke="none"/>
  <path d="M177 307Q210 332 243 307" fill="none" stroke="#d43e5d" stroke-width="6"/>
- <text text-anchor="middle" fill="#872140" stroke="none" font-family="Nunito,sans-serif" font-size="14" font-weight="1000">${shirtPrint.split(' ').map((word,i)=>`<tspan x="210" y="${334+i*14}">${word}</tspan>`).join(' ')}</text>`,'#7c3243')
+ <text text-anchor="middle" fill="#872140" stroke="none" font-family="Nunito,sans-serif" font-size="14" font-weight="1000">${shirtPrint.split(' ').map((word,i)=>`<tspan x="210" y="${334+i*14}">${word}</tspan>`).join(' ')}</text>`,'#7c3243','#e45772'))
 ];
 
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -707,6 +714,40 @@ capArt.push(
  <path d="M210 136L267 146V171" fill="none" stroke="#ffca50"/>
  <circle cx="210" cy="136" r="5" fill="#ffcf57"/>
  <path d="M267 164Q257 172 260 187H274Q277 172 267 164" fill="#ffca50" stroke-width="3"/>`,'#22203d'),
+ svgArt('berryCap',`
+ <path d="M153 180Q154 122 210 123T267 180Q210 167 153 180Z" fill="#ec4d60"/>
+ <path d="M210 126Q195 114 170 129L195 132L184 145L209 136L227 146L224 133L247 129Q230 116 215 124L218 109H208Z" fill="#83b94a" stroke="#416731"/>
+ <path d="M173 151l2 4m20-5 1 4m17 5v4m20-14-1 4m17 4-2 4" stroke="#fff1aa"/>
+ <path d="M155 175Q210 164 265 175" stroke="#a42a45" fill="none"/>`,'#872637'),
+ svgArt('newsboy',`<g transform="rotate(-7 210 171)">
+ <path d="M166 168Q130 158 166 135Q213 109 251 139Q272 154 253 173Z" fill="#ad613f"/>
+ <path d="M206 127Q179 144 181 165M206 127Q233 134 234 164" fill="none" stroke="#70352b" stroke-width="3"/>
+ <ellipse cx="206" cy="127" rx="8" ry="5" fill="#f3a761"/>
+ <path d="M164 167Q210 156 255 166L251 178Q205 170 168 181Z" fill="#703927"/>
+ <path d="M161 167Q209 156 254 166Q212 191 144 180Q136 175 161 167" fill="#d08a50"/>
+ <path d="M151 176Q190 181 226 170" stroke="#ffe0a6" stroke-dasharray="4 5" stroke-width="2" fill="none"/></g>`,'#57332c'),
+ svgArt('frogCap',`
+ <path d="M160 170L174 132Q210 117 246 132L260 170Z" fill="#91ce74"/>
+ ${[183,237].map(x=>`<circle cx="${x}" cy="130" r="15" fill="#c6ef94"/><circle cx="${x}" cy="131" r="7" stroke="none" fill="#224437"/><circle cx="${x-2}" cy="128" r="2.5" stroke="none" fill="#fff"/>`).join('')}
+ <path d="M201 146q9 9 18 0" fill="none"/>
+ <path d="M161 160Q210 150 259 160L278 185Q210 171 142 185Z" fill="#64b690"/>
+ <path d="M156 178Q210 166 264 178" stroke="#d3feb0" stroke-dasharray="4 5" stroke-width="2" fill="none"/>`,'#305946'),
+ svgArt('stargazer',`
+ <path d="M161 173C167 98 246 83 274 137Q245 124 249 174Z" fill="#5f579c"/>
+ <path d="M194 127a18 18 0 1 0 29 18q-30 6-29-18" fill="#ffd575" stroke="none"/>
+ <path d="M169 160Q210 151 251 160Q265 166 259 182Q210 171 161 182Q156 171 169 160Z" fill="#958be3"/>
+ <path d="M273 134v18" stroke="#ffda74"/><g transform="translate(273 156)">${starPath}</g>
+ <path d="M232 129v8m-4-4h8m-50 13v6m-3-3h6" stroke="#fff2b0" stroke-width="3"/>`,'#3b3062'),
+ svgArt('bloomHat',`<path d="M146 186Q209 130 274 186" fill="none" stroke="#568447" stroke-width="14"/>
+ ${repeat(5,i=>`<g transform="translate(${154+i*28} ${151+6*(i-2)**2}) rotate(${i*23})" stroke-width="2">
+ ${repeat(5,j=>`<ellipse cy="-10" rx="7.5" ry="10" transform="rotate(${j*72})" fill="${i%2?'#fff5cd':'#ff9b9e'}"/>`)}
+ <circle r="7.5" fill="#ffb332"/></g>`)}`,'#8e4838'),
+ svgArt('admiral',`
+ <path d="M169 170Q131 139 172 131L210 117L253 130Q286 144 250 170Z" fill="#fff7df"/>
+ <path d="M161 160Q210 150 259 160L255 174H165Z" fill="#436690"/>
+ <path d="M163 173Q210 164 257 173Q210 198 163 173Z" fill="#263951"/>
+ <circle cx="210" cy="150" r="18" fill="#ffc15e"/>
+ <path d="M210 141V161M202 148H218M199 154Q210 168 221 154" fill="none" stroke-width="3"/>`,'#253450'),
  svgArt('rabbit',`
  <path d="M174 160C139 98 179 63 199 150M246 160C281 98 241 63 221 150" fill="#fff6ec"/>
  <path d="M183 149Q168 90 191 149M237 149Q252 90 229 149" stroke="#f49aaa" stroke-width="7"/>

@@ -614,6 +614,7 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const actions=['wash','stretch','nap'];
 let nextAct=0,actEnd=0,actIndex=0;
 function stopAct(){
+ profileMotion.stop();
  kittenMotion.stop();
  delete $('pet').dataset.act;
  actEnd=0;
@@ -840,6 +841,7 @@ function stopDuo(){
  if(!testing)friends.finish(id);
 }
 function start(){
+ profileMotion.stop();
  closeSheet();setRoomControls(false);
  document.body.classList.remove('fall');
  effect('start');
@@ -1550,7 +1552,7 @@ function dress(outfit){
   if(preview&&id&&!placed(profile,selection)){
    if(catHouse.fixed(id)){
     layout[selection[5]]=id;
-    if(id==='deskKit')layout.writingDesk='writingDesk';
+    if(id==='deskKit')layout.writingDesk||='writingDesk';
    }
    else{
     const point=drafts.get(id)||catHouse.suggest(profile.room,id);
@@ -1647,7 +1649,7 @@ function showSection(key,keepPosition=false){
  const profile=progress();
  const gift=(profile.giftUnlocked||(profile.pairUnlocked&&key!=='suit'))&&giftSet[key];
  const slot=$('roomFilter').value;
- const items=key==='interior'?catHouse.items.filter(i=>!slot||(slot==='furniture'?i[0]===i[5]&&Object.hasOwn(catHouse.fittings,i[5]):slot==='objects'?!catHouse.fixed(i[0])&&i[5]!=='wall':slot===i[5])).flatMap(item=>{
+ const items=key==='interior'?catHouse.items.filter(i=>!slot||(slot==='furniture'?Object.hasOwn(catHouse.fittings,i[5])&&!['frame','door','mat'].includes(i[5]):slot==='objects'?!catHouse.fixed(i[0])&&i[5]!=='wall':slot===i[5])).flatMap(item=>{
   const id=item[0],base=catHouse.baseId[id];
   if(!base)return [item];
   if(base!==id)return [];
@@ -1729,7 +1731,7 @@ $('purchase').onclick=()=>{
  if(decor){
   const changes=catHouse.fixed(id)?catHouse.move(profile.room,selection[5],id):
    catHouse.arrange(profile.room,id,placed(profile,selection)?null:drafts.get(id)||catHouse.suggest(profile.room,id));
-  if(id==='writingDesk'&&placed(profile,selection)&&profile.room.deskKit?.id)
+  if(selection[5]==='writingDesk'&&placed(profile,selection)&&profile.room.deskKit?.id)
    Object.assign(changes,catHouse.move(profile.room,'deskKit','deskKit'));
   drafts.delete(id);
   s={...s,room:{...s.room,...changes}};
@@ -1747,6 +1749,8 @@ $('purchase').onclick=()=>{
 };
 
 const demos={
+ sideStand:['Standing · side','Стоит боком','De pie · perfil'],
+ sideWalk:['Walking · side','Идёт боком','Caminando · perfil'],
  duo:['Study together','Совместная учёба','Estudiar juntos'],
  shop:['Shop','Магазин','Tienda'],night:['Day / night','День / ночь','Día / noche'],
  speech:['Speech bubble','Реплика','Mensaje'],
@@ -1815,6 +1819,7 @@ function demo(id){
   }
  }
  save();update();
+ if(id==='sideStand'||id==='sideWalk')profileMotion.show(id==='sideWalk');
  if(id==='meow'||id==='sneeze'||id==='purr')touchKitten(id);
 }
 $('adminButton').onclick=$('miniAdmin').onclick=showTests;

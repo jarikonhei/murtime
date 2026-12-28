@@ -614,3 +614,6 @@ body:has(dialog[open]) #speech,.recovering #speech,.resting #speech,.shopping #s
  --campus:#465787;--chapel:#afb3a2;
 }
 #land:has(#newScene[data-place="belgorod2"]) #butterfly{display:none}
+/* Side views use a separate skeleton, with no seated paws or book underneath. */
+#catStage.profilePreview :is(#kitten,#butterfly,#wornHat){display:none}
+#sideKitten{pointer-events:none}

@@ -13,6 +13,13 @@ const catHouse=(()=>{
   mat:[260,365,470,130],frame:[332,96,228,207],door:[615,149,116,218]
  };
  const items=[
+  ['fjordDesk',18,'Nordic desk','Сканди','Escritorio nórdico','writingDesk'],
+  ['jadeDesk',22,'Jade bureau','Нефритовое бюро','Escritorio de jade','writingDesk'],
+  ['shellSeat',19,'Seashell chair','Ракушка','Sillón concha','lounge'],
+  ['bearSeat',21,'Bear chair','Мишка','Sillón de oso','lounge'],
+  ['cloudSeat',18,'Cloud chair','Облачко','Sillón nube','lounge'],
+  ['bistro',13,'Bistro table','Бистро','Mesa de café','roundDesk'],
+  ['stump',14,'Forest stump','Лесной пенёк','Tocón del bosque','roundDesk'],
   ["writingDesk",16,"Writing desk","Письменный стол","Escritorio","writingDesk"],
   ["oakSeat",8,"Oak chair","Дубовый стул","Silla de roble","oakSeat"],
   ["lounge",15,"Reading chair","Кресло","Sillón","lounge"],
@@ -51,6 +58,11 @@ const catHouse=(()=>{
   ['roseLights',12,'Berry lights','Ягодные','Frutos rojos','garland'],
   ['mintLights',12,'Mint lights','Мятные','Menta','garland'],
   ['rainbowLights',15,'Rainbow lights','Радужные','Arcoíris','garland'],
+  ['sailPaper',16,'Little sails','Парусники','Veleros','wallpaper'],
+  ['citronPaper',15,'Lemon grove','Лимоны','Limonero','wallpaper'],
+  ['sakuraPaper',17,'Cherry blossom','Цветение','Cerezos','wallpaper'],
+  ['peakPaper',16,'Alpine dawn','Вершины','Cumbres','wallpaper'],
+  ['pawPaper',13,'Paw prints','Лапки','Huellitas','wallpaper'],
   ['fernPaper',14,'Herbarium','Гербарий','Herbario','wallpaper'],
   ['berryPaper',15,'Wild berries','Земляника','Fresas','wallpaper'],
   ['moonPaper',18,'Midnight','Полночь','Medianoche','wallpaper']
@@ -83,7 +95,7 @@ const catHouse=(()=>{
    return [clamp(x,739+w/2,978-w/2),clamp(y,45+h,176)];
   }
   if(!['corner','sill'].includes(item[5])){
-   const support=surfaces.filter(([l,r,b],i)=>(!home||!supports[i]||home[supports[i]]===supports[i])&&x>=l&&x<=r&&y<=b+22).sort((a,b)=>a[2]-b[2])[0];
+   const support=surfaces.filter(([l,r,b],i)=>(!home||!supports[i]||allowed(supports[i],home[supports[i]]))&&x>=l&&x<=r&&y<=b+22).sort((a,b)=>a[2]-b[2])[0];
    if(support)return [clamp(x,support[0]+18,support[1]-18),support[2]];
   }
   return [x,clamp(y,430,535)];
@@ -95,6 +107,11 @@ const catHouse=(()=>{
    if(home[key])entries.push(['fixed',key,home[key]]);
    delete home[key];
   }
+  // The legacy wallpaper field only accepts the three original prints.
+  if(home.wallpaper&&!['fernPaper','berryPaper','moonPaper'].includes(home.wallpaper)){
+   entries.push(['fixed','wallpaper',home.wallpaper]);
+   delete home.wallpaper;
+  }
   if(entries.length)home.decor=JSON.stringify(entries);
   return home;
  }
@@ -105,7 +122,7 @@ const catHouse=(()=>{
    for(const row of JSON.parse(home.decor)){
     if(!Array.isArray(row))continue;
     const [tag,key,id]=row;
-    if(tag==='fixed'&&typeof key==='string'&&Object.hasOwn(fittings,key)&&allowed(key,id))result[key]=id;
+    if(tag==='fixed'&&typeof key==='string'&&(key==='wallpaper'||Object.hasOwn(fittings,key))&&allowed(key,id))result[key]=id;
    }
   }catch{}
   return result;
@@ -344,6 +361,12 @@ const catHouse=(()=>{
   })}`;
  }
  const papers={
+  sailPaper:['#5093b4','#a5dce1',`<path d="M6 29h37l-8 9H13Z" fill="#bf5846"/><path d="M22 4V26H7Z" fill="#fff9df"/><path d="M25 10V26H40Z" fill="#ffe59e"/><path d="M4 40q5-4 10 0t10 0t10 0t10 0" fill="none" stroke="#dcffff" stroke-width="2"/>`],
+  citronPaper:['#faf0c1','#ffd58d',`<path d="M23 13Q2 14 6 33Q4 42 13 40C32 45 39 22 29 16Z" fill="#eda420"/><path d="M10 28q2-9 10-10" stroke="#fff4aa" stroke-width="4"/><path d="M27 15Q31-1 44 6Q40 18 27 15Q15 16 15 3Q28 4 27 15" fill="#488a56"/>`],
+  sakuraPaper:['#b17b99','#e7adc0',`<g transform="translate(24 22)">${repeat(5,i=>`<path transform="rotate(${i*72})" d="M0 2Q-16-12-4-19L0-15L4-19Q16-12 0 2" fill="#ffe3e5"/>`)}<circle r="5" fill="#f3a448"/></g>`],
+  peakPaper:['#657b99','#9babba',`<circle cx="34" cy="12" r="8" fill="#ffbe86"/><path d="M1 36L18 6L28 21L34 16L46 36Z" fill="#35486b"/><path d="M9 22L18 6L28 21L20 18L16 23L14 18Z" fill="#fff9de"/>`],
+  pawPaper:['#ac93ba','#e3bed8',`<g fill="#744e83" transform="rotate(-18 24 22)"><path d="M9 32Q24 6 39 32Q43 43 24 38Q5 43 9 32"/>${repeat(4,i=>`<ellipse cx="${8+i*10}" cy="${i===0||i===3?18:10}" rx="4" ry="6"/>`)}</g>`],
+
   fernPaper:['#69988a','#95b59a',`<path d="M24 39V11" stroke="#b4d0a9" stroke-width="2"/><path d="M24 17Q13 7 24 2Q35 9 24 17M24 26Q8 25 9 12Q22 14 24 26M24 35Q41 33 39 20Q28 22 24 35"/>`],
   berryPaper:['#e99b8a','#ffa88b',`<path d="M23 16Q4 14 6 24T22 42Q38 33 37 22T23 16" fill="#bd514a"/><path d="M22 17Q11 17 11 7L22 13 26 4 28 11 38 7Q35 19 22 17" fill="#577b52"/><path d="M15 24h1m6 6h1m5-8h1" stroke="#ffd795" stroke-width="3"/>`],
   moonPaper:['#374265','#71638c',`<path d="M26 5A17 17 0 1 0 41 29Q15 33 26 5" fill="#ffdc83"/><path d="M41 3l2 6 5 2-5 2-2 6-2-6-6-2 6-2Z" fill="#fff4be"/>`]
@@ -469,7 +492,39 @@ const catHouse=(()=>{
   return `<g transform="translate(${x} ${y})"><path d="M18 8v25L42 8M${w-17} 8v25l-24-25" fill="#874032"/>
    <rect width="${w}" height="14" fill="#83392c" rx="4"/><rect y="-2" width="${w}" height="8" fill="#f7b06e" rx="4"/></g>`
  }
+ function softChair(style,base,shade,rim){
+  const bear=style==='bear',shell=style==='shell';
+  return `<g transform="translate(880 343)" stroke="${shade}" stroke-width="4">
+   <ellipse cy="55" rx="97" ry="13" fill="#582843" stroke="none" opacity=".3"/>
+   <path d="M-59 27l-6 28M59 27l6 28" stroke="#794037" stroke-width="15"/>
+   ${bear?[-1,1].map(k=>`<circle cx="${k*61}" cy="-100" r="24" fill="${base}"/><circle cx="${k*61}" cy="-100" r="13" fill="${rim}" stroke="none"/>`).join(''):''}
+   <path fill="${base}" d="M-78 15L-88-58${bear?'Q-88-121 0-121T88-58':shell?'Q-100-106-56-97Q-46-125-22-111Q0-144 22-111Q46-125 56-97Q100-106 88-58':'C-104-90-77-111-44-99C-30-137 30-137 44-99C77-111 104-90 88-58'}L78 15Z"/>
+   ${bear?`<ellipse cy="-55" rx="30" ry="22" stroke="none" fill="${rim}"/><path d="M-9-67Q0-73 9-67Q0-47-9-67" fill="${shade}"/><path d="M0-61v9q10 10 15 0M0-52q-10 10-15 0" fill="none"/><path d="M-40-77v4m80-4v4" stroke-width="10"/>`:
+    shell?`<path d="M-56-95L-24-2M-22-110L-9-2M22-110L9-2M56-95L24-2" opacity=".6"/>`:
+    `<path d="M-51-80Q-57-57-42-32M51-80Q57-57 42-32" stroke="${rim}" stroke-width="10"/><g transform="translate(0 -61) scale(2)" fill="#ffdf81"><path d="M0-14L4-5L14-4L7 3L9 13L0 8L-9 13L-7 3L-14-4L-4-5Z"/></g>`}
+   <rect x="-88" y="-7" width="176" height="46" rx="19" fill="${shade}"/>
+   <rect x="-75" y="-12" width="150" height="35" rx="17" fill="${base}"/>
+   <path d="M-57-4H57" stroke="${rim}"/>
+   ${[-1,1].map(k=>`<g transform="translate(${k*78} 0)"><rect x="-18" y="-42" width="36" height="78" rx="17" fill="${base}"/><circle cy="-24" r="12" stroke="none" fill="${rim}"/></g>`).join('')}
+  </g>`;
+ }
  const furniture={
+  shellSeat:softChair('shell','#ef8b99','#943e60','#ffd3bf'),
+  bearSeat:softChair('bear','#cd8351','#663533','#ffdb9c'),
+  cloudSeat:softChair('cloud','#a5d7ed','#526293','#f2fdff'),
+  fjordDesk:`<path d="M72 313L43 397M251 313L279 397M72 313L98 389M251 313L225 389" stroke="#805043" stroke-width="14"/>
+   <rect x="52" y="303" width="216" height="34" rx="5" fill="#d79a5a" stroke="#865645" stroke-width="4"/>
+   ${repeat(2,i=>`<g transform="translate(${57+105*i} 309)"><rect width="100" height="24" rx="4" fill="#fff6d8"/><rect x="38" width="24" height="7" rx="3" fill="#845448"/></g>`)}
+   <rect x="32" y="291" width="258" height="16" rx="8" fill="#fff2cf" stroke="#965937" stroke-width="4"/>`,
+  jadeDesk:`<g fill="#265656" stroke="#1b3640" stroke-width="4">
+   <path d="M49 304H272V393H243Q221 382 225 335H94Q98 382 76 393H49Z"/>
+   <rect x="34" y="296" width="253" height="31" rx="5"/>
+   <rect x="27" y="289" width="267" height="15" rx="6" fill="#48958b"/>
+   <path d="M35 294H285M54 383H78M244 383H268" stroke="#ffd889"/>
+   ${repeat(3,i=>`<rect x="${47+i*76}" y="308" width="72" height="16" rx="4" fill="#41847c"/><circle cx="${83+i*76}" cy="316" r="5" fill="#ffd889" stroke-width="2"/>`)}</g>`,
+  bistro:`<ellipse cx="782" cy="411" rx="39" ry="9" fill="#57405d"/><path d="M782 369V407" stroke="#57405d" stroke-width="18"/><path d="M780 373V403M757 409H807" stroke="#ffc77a" stroke-width="6"/><ellipse cx="782" cy="363" rx="63" ry="15" fill="#cc8a4c"/><ellipse cx="782" cy="357" rx="63" ry="13" fill="#fff1d2" stroke="#8f674c" stroke-width="3"/>`,
+  stump:`<path d="M730 362Q737 399 719 411Q787 427 844 411Q822 394 833 362Z" fill="#b3613b" stroke="#652f30" stroke-width="4"/><path d="M753 374l-5 27M781 389v21M809 377l6 26" stroke="#83402e" stroke-width="6"/>${repeat(3,i=>`<ellipse cx="782" cy="360" rx="${61-19*i}" ry="${15-i*5}" fill="#ffce78" stroke="#a7542b" stroke-width="3"/>`)}`,
+
   writingDesk:`  <ellipse cx="160" cy="399" rx="146" ry="21" fill="#612c32" opacity=".38"/>
   <path d="M58 307v85M265 309v83" stroke="#67332c" stroke-width="17"/>
   <path d="M55 308v78M262 309v78" stroke="#ba6440" stroke-width="7"/>
@@ -564,7 +619,11 @@ const catHouse=(()=>{
   return doorway;
  }
  function fixtures(home){
-  const pieces=Object.entries(furniture).filter(([id])=>home[id]===id&&(id!=='deskKit'||home.writingDesk==='writingDesk'));
+  const pieces=Object.keys(fittings).flatMap(slot=>{
+   const id=home[slot];
+   if(!allowed(slot,id)||!Object.hasOwn(furniture,id)||id==='deskKit'&&!home.writingDesk)return [];
+   return [[id,furniture[id]]];
+  });
   return `<g id="roomDoor" transform="translate(620 154) scale(.81)">${doorArt(home.door)}</g>
    <g transform="translate(292 48)">${frameArt(16,home.frame)}</g>`+
    pieces.map(([id,svg])=>`<g data-fitting="${id}">${svg}</g>`).join('');
