@@ -10,7 +10,7 @@ function createFriends(t,ui){
  function openPeer(id){
   selected=id;$('visitError').hidden=true;detail(id,friendName(id));ui.show('friendProfile');
  }
- const duo=createDuo(t,{name:friendName,open:openPeer,start:pair=>ui.start({...pair,dead:!!profiles.get(pair.uid)?.remaining}),available:ui.available});
+ const duo=createDuo(t,{watch:ui.watch,name:friendName,open:openPeer,start:pair=>ui.start({...pair,dead:!!profiles.get(pair.uid)?.remaining}),available:ui.available});
  function shareHome(data){
   if(!session)return;
   const fingerprint=JSON.stringify(data);
@@ -96,6 +96,15 @@ function createFriends(t,ui){
  const notice=k=>{$('friendStatus').textContent=k?t(k):''};
  const peer=x=>x.members.find(id=>id!==session.uid);
  const accepted=()=>links.filter(x=>x.accepted);
+ function drawerPeers(show){
+  $('drawerFriends').setAttribute('aria-pressed',String(show));
+  $('drawerTasks').setAttribute('aria-pressed',String(!show));
+  $('homeTasks').classList.toggle('showPeers',show);
+  $('studyPeers').hidden=!show;
+  if(show)render();
+ }
+ $('drawerTasks').onclick=()=>drawerPeers(false);
+ $('drawerFriends').onclick=()=>drawerPeers(true);
  function render(){
   $('friendCode').placeholder=t('friendCode');
   const {uid,status}=ui.account();
@@ -113,6 +122,14 @@ function createFriends(t,ui){
   notice(error||(!session&&uid?status:''));
   if(ui.view()==='friendProfile'&&!accepted().some(l=>peer(l)===selected))ui.show('friends');
   $('friendList').replaceChildren();
+  const peers=$('studyPeers');
+  peers.replaceChildren();
+  if(!count){
+   const add=document.createElement('button');
+   add.textContent='+ '+t('friends');
+   add.onclick=()=>$('friendsButton').click();
+   peers.append(add);
+  }
   if(!session)return;
   $('myCode').textContent=session.uid;
   // Incoming invitations first, then friends studying now and online friends.
@@ -151,6 +168,13 @@ function createFriends(t,ui){
     label.textContent=activity(uid);
     text.append(name,label);open.append(pic,text);
     open.onclick=()=>openPeer(uid);
+    const quick=open.cloneNode(true),invite=document.createElement('span');
+    const d=link.duo;
+    invite.textContent=d&&!d.running&&d.at?.toMillis()>Date.now()-120000?
+     t(d.host===session.uid?'duoWaiting':'duoJoin'):t('duoSend');
+    quick.append(invite);
+    quick.onclick=()=>{ui.closeDrawer();openPeer(uid)};
+    peers.append(quick);
     if(data){
      const score=document.createElement('small');
      score.className='friendScore';

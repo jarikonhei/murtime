@@ -166,7 +166,7 @@ const kittenMotion=(()=>{
  return {play,stop};
 })();
 
-// The profile rig belongs to the admin preview only. It never replaces the
+// Shared profile rig for the room, admin preview and desktop companion. It never replaces the
 // normal pose or mutates the selected outfit, timer or shared profile.
 const profileMotion=(()=>{
  let frame=0,stage;
@@ -177,15 +177,27 @@ const profileMotion=(()=>{
   stage=null;
   document.getElementById('catStage').classList.remove('profilePreview');
  }
- function show(walk){
+ function show(walk,route=null){
   stop();
   const cat=document.getElementById('catStage'),skin=document.getElementById('land').dataset.skin;
+  const {suit,hat}=document.getElementById('land').dataset;
+  const dressed=!!fabrics[suit];
+  const [drop,width]=hatFit[hat]||[0,1];
+  const insignia={
+   royal:starPath,captain:'<path d="M0-12V12M-6-4H6M-11 3Q0 21 11 3" fill="none" stroke="var(--trim)" stroke-width="4"/>',
+   honey:'<path d="M-21-46Q-30-10-25 37M8-45Q-2-10 5 38" stroke-width="13" stroke="var(--trim)" fill="none"/>',
+   frog:'<circle r="14" fill="var(--trim)"/><path d="M-7-5v1m14-1v1m-12 8q5 5 10 0" fill="none" stroke="#226357" stroke-width="3"/>',
+   bow:'<path d="M0 0L-14-10V10L14-10V10Z"/>',
+   ranger:'<circle r="12" fill="var(--trim)"/><path d="M6-9L2 2L-6 9L-2-2Z" fill="#c65336"/>',
+   sailor:'<path d="M-15-9L0 3L15-9M-15 0L0 12L15 0" fill="none" stroke="var(--trim)" stroke-width="5"/>'
+  };
   const dark=['onyx','tabby','cosmos'].includes(skin);
   const muzzle=dark?'var(--light)':'#fff4db';
   const marks=['siam','truffle','calico','cosmos'].includes(skin)?'none':'var(--bands)';
   const headShape='M0-66C47-66 83-35 83 11C83 48 47 66 0 66S-83 48-83 11C-83-35-47-66 0-66Z';
   const leg=(name,far)=>`<g id="side${name}" fill="${far?'var(--shade)':'var(--coat)'}">
    <path/><g fill="var(--paws)">
+    ${dressed?'<path d="M-15-27Q0-22 13-27L14-17Q0-12-15-17Z" fill="var(--trim)" stroke-width="2.6"/>':''}
     <path d="M-15-16C-17-2-9 0 2 0H19C34 0 26-21 10-20Q-5-26-15-16Z"/>
     <path d="M10-1q-2-4 0-8m8 8q-2-3 0-6" fill="none" stroke-width="2.4" opacity=".58"/>
    </g></g>`;
@@ -206,6 +218,8 @@ const profileMotion=(()=>{
     <path d="M159 323Q199 302 233 303Q260 300 266 257L302 274Q310 321 262 334Q203 323 159 323" fill="${muzzle}" stroke="none"/>
     <path d="M152 241q8 20 24 27l-7-28m13 1q7 22 22 30l-5-28m13 1q4 15 14 20l3-22" fill="${marks}" stroke="none"/>
     ${skin==='calico'?'<ellipse cx="163" cy="270" rx="34" ry="30" fill="#d87a37" stroke="none"/>':''}
+    ${dressed?`<path d="M224 243Q235 295 296 299M173 243Q155 279 167 327" stroke="var(--trim)" stroke-width="8"/>
+    <g transform="translate(203 289)" fill="var(--accent)" stroke="none">${insignia[suit]||'<path d="M0 12C-32-8-10-21 0-8C10-21 32-8 0 12"/>'}</g>`:''}
     <g id="sideBell"><path d="M239 250Q256 287 302 282L303 294Q251 302 233 262Z" fill="#398975" stroke-width="3.5"/>
     <circle cx="296" cy="299" r="10" fill="#ffc440" stroke-width="3"/><path d="M293 296l1-2" stroke="#fff9cd" stroke-width="3"/></g>
    </g>
@@ -214,6 +228,7 @@ const profileMotion=(()=>{
     <path d="M169 258Q210 238 251 258Q249 312 210 337Q171 312 169 258Z" fill="${muzzle}"/>
     <path d="M171 279Q210 303 249 279" stroke="#358475" stroke-width="12"/>
     <circle cx="210" cy="298" r="10" fill="#ffca48" stroke="var(--outline)" stroke-width="3"/>
+    ${dressed?`<use href="#${suit}" transform="translate(210 302) scale(.8) translate(-210 -331)"/>`:''}
    </g>
    <g id="sideHead">
     ${[0,1].map(i=>`<g id="sideEar${i}">
@@ -245,6 +260,7 @@ const profileMotion=(()=>{
      <path d="M-3 13h3" stroke="#ffb5a3" stroke-width="1.8"/>
     </g>
     <path id="sideWhiskers" stroke-width="3"/>
+    ${hat&&hat!=='bare'?`<use id="profileHat" href="#${hat}" transform="scale(${width*.85} .87) translate(-210 ${drop-250})"/>`:''}
    </g>`;
   cat.append(stage);cat.classList.add('profilePreview');
   const get=id=>stage.querySelector('#side'+id);
@@ -321,17 +337,17 @@ const profileMotion=(()=>{
   const start=performance.now();
   function draw(now){
    const t=(now-start)/1000,lap=t/3.2,f=lap%1;
-   const dir=walk&&Math.floor(lap)%2?-1:1;
+   const dir=route?route.direction:walk&&Math.floor(lap)%2?-1:1;
    // Ease body travel at each end. Use distance as the gait clock,
    // so slowing down never drags a planted paw across the carpet.
    const u=Math.max(0,Math.min(1,(f-.1)*1.25));
    const ramp=.09;
    const distance=u<ramp?u*u/(2*ramp):u>1-ramp?1-ramp-(1-u)**2/(2*ramp):u-ramp/2;
-   const cycle=144*distance/((1-ramp)*stride);
-   const turn=walk?Math.max(0,Math.cos(Math.PI*5*Math.min(.1,f,1-f))):0;
+   const cycle=route?route.distance/stride:144*distance/((1-ramp)*stride);
+   const turn=route?route.turn:walk?Math.max(0,Math.cos(Math.PI*5*Math.min(.1,f,1-f))):0;
    const weight=walk?1-turn:0;
-   const scale=walk ? .76 : .96;
-   const cx=210+(walk?dir*(cycle*stride-72)*scale:0);
+   const scale=route?1:walk ? .76 : .96;
+   const cx=210+(walk&&!route?dir*(cycle*stride-72)*scale:0);
    stage.setAttribute('transform',`translate(${cx} 394) scale(${dir*scale} ${scale}) translate(-210 -393)`);
    const bob=1.6*Math.sin(t*2.7)+weight*3.2*Math.cos(cycle*2*tau);
    for(const step of legs)step(cycle,bob,weight,turn);

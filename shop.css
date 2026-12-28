@@ -617,3 +617,12 @@ body:has(dialog[open]) #speech,.recovering #speech,.resting #speech,.shopping #s
 /* Side views use a separate skeleton, with no seated paws or book underneath. */
 #catStage.profilePreview :is(#kitten,#butterfly,#wornHat){display:none}
 #sideKitten{pointer-events:none}
+.dressed #land :is(#trBack,#trThigh,#trFarThigh,#trShoulder,#trLeftLeg,#trRightLeg,#trArm,#trBib){fill:var(--cloth)!important}
+.dressed #land :is(#haunchBands,.legMarks){display:none}
+.dressed #land #trGear{filter:drop-shadow(0 2px 0 #36192c2b)}
+.dressed #land :is(#sideSpine>path:nth-child(-n+2),#sideTurn>path:first-child,#sideBack,#sideBackFar,#sideFront,#sideFrontFar){fill:var(--cloth)}
+.dressed #land :is(#sideBell,#sideTurn>circle,#sideTurn>path:nth-child(2),#sideSpine>path:nth-child(3),#sideSpine>ellipse){opacity:0}
+.dressed :is(#sideBackFar,#sideFrontFar){filter:brightness(.84)}
+#catStage.roaming #book{display:none}
+#catStage.roaming #pet{transform:none}
+#land #catStage.roaming #trForelegs{display:inline}

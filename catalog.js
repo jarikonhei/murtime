@@ -756,3 +756,20 @@ capArt.push(
  <path d="M206 161L210 165L214 161Z" fill="#f498aa" stroke="#cd627a" stroke-width="2"/>`,'#75404d')
 );
 document.getElementById('accessories').innerHTML=eyeArt+skyArt+capArt.join('')+outfitArt.join('')+scenery.join('');
+
+// Shared fabrics for seated and moving bodies, including friends' cats.
+const fabrics={
+ bow:['#32415b','#fef1d9','#db3953'],apron:['#d75354','#fff2ca','#ffad9a'],
+ sailor:['#fff9eb','#478cc1','#d53745'],honey:['#ffca35','#74402d','#fff3b1'],
+ frog:['#55b380','#a3df88','#234539'],royal:['#ad254d','#ffcf58','#41c6cd'],
+ ranger:['#829956','#efcf87','#b57649'],captain:['#233757','#f9c757','#ec5450'],
+ loveTee:['#fff6e8','#e45772','#d43e5d']
+};
+function fitClothes(land,suit,hat){
+ land.dataset.suit=suit;
+ land.dataset.hat=hat;
+ const fabric=fabrics[suit];
+ for(const [i,name] of ['--cloth','--trim','--accent'].entries()){
+  if(fabric)land.style.setProperty(name,fabric[i]);else land.style.removeProperty(name);
+ }
+}

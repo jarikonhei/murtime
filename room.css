@@ -235,3 +235,21 @@ body:not(.atHome) .controls #status{max-width:calc(100% - 100px);text-align:cent
  #roomTime{font-size:18px}
  .atHome #status{font-size:14px}
 }
+/* The compact controls float above the scene. The SVG retains its aspect ratio. */
+.atHome:not(.visiting) main{background:var(--faint)}
+.atHome:not(.visiting) .panel{border-radius:26px;box-shadow:0 4px 0 #25163025,0 9px 22px #25163021}
+#houseBar #sceneZoom{font-size:13px;font-variant-numeric:tabular-nums;padding-inline:10px}
+.visiting #sceneZoom,.atHome.together #sceneZoom{display:none}
+.atHome.outdoors #flowers{display:none}
+@media(orientation:landscape){
+ .atHome:not(.visiting) .panel{height:calc(100% - 24px);margin:12px max(12px,env(safe-area-inset-right)) 12px 10px;padding-inline:12px}
+ .atHome.roomExpanded #scene,.atHome:not([data-mode=run],.visiting) #scene{border-radius:0 26px 26px 0}
+ .atHome .panel .controls{flex:none}
+}
+@media(orientation:portrait){
+ .atHome:not(.visiting) .panel{width:calc(100% - 24px);margin:-28px auto calc(10px + var(--safe-bottom));padding:12px 4% 16px}
+ .atHome #houseBar{gap:5px}
+ .atHome #houseBar #decorate{font-size:13px;padding:0 9px}
+ .atHome:has(#miniAdmin:not([hidden])) #decorate span{display:none}
+ .atHome.roomExpanded #houseTimer{margin-bottom:28px}
+}

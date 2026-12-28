@@ -155,3 +155,11 @@ test('All prints reach visitors using the existing wallpaper and decor fields',(
   assert.equal(house.unpack(home).wallpaper,id);
  }
 });
+
+test('A cat only naps on installed furniture with an unoccupied surface',()=>{
+ const room={writingDesk:'fjordDesk',lounge:'shellSeat',roundDesk:'bistro'};
+ assert.equal(house.restSpots({}).length,0);
+ assert.equal(house.restSpots(room).length,3);
+ assert.equal(house.restSpots({...room,deskKit:'deskKit'}).length,2);
+ assert.equal(house.restSpots({...room,deskKit:'deskKit',decor:'[["bearToy",880,343],["cocoa",780,360]]'}).length,0);
+});

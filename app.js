@@ -241,11 +241,24 @@ function left(){return s.end-Date.now()}
 const two=n=>('0'+n).slice(-2);
 const key=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
 const duration=n=>n<60?n+' '+t('min'):Math.floor(n/60)+' '+t('hour')+(n%60?' '+n%60+' '+t('min'):'');
+// Both the desktop companion and Android chronometer use wall time so
+// their clocks keep ticking while the browser is suspended.
+let publishedClock='';
+function syncClock(){
+ const host=window.studyAlerts||window.murDesktop;
+ if(!host?.timer||(testing&&!window.murDesktop))return;
+ const active=s.mode==='run'&&!s.interrupted;
+ const state={active,watch:!!s.watch,start:s.startedAt||0,end:s.end||0,
+  ...progress().wearing,dead:!!recovery().left,lang:s.lang};
+ const value=JSON.stringify(state);
+ if(value!==publishedClock){publishedClock=value;host.timer(state)}
+}
 function save(){
  if(testing){screen();return true}
  let ok=true;
  try{localStorage.setItem('mur',JSON.stringify(s.mode==='win'?{...s,mode:'idle',gained:0}:s))}catch(e){ok=false}
  if(ok&&syncHistory)queueMicrotask(syncHistory);
+ queueMicrotask(syncClock);
  screen();return ok;
 }
 // Keep the local ledger intact for offline use and shop accounting.
@@ -614,12 +627,14 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const actions=['wash','stretch','nap'];
 let nextAct=0,actEnd=0,actIndex=0;
 function stopAct(){
+ roaming.stop();
  profileMotion.stop();
  kittenMotion.stop();
  delete $('pet').dataset.act;
  actEnd=0;
 }
 function activity(now,rest){
+ if(roaming.active){if(!rest)return;roaming.stop()}
  const pet=$('pet');
  if(recovery().left||!s.playful||reducedMotion.matches||shopping||s.interrupted||$('kitten').dataset.reaction){
   if(pet.dataset.act)stopAct();
@@ -793,6 +808,7 @@ function showStatus(){
  }
 }
 function update(){
+ syncClock();
  const run=s.mode==='run';
  renderRecovery();
  document.body.classList.toggle('watch',s.watch);
@@ -823,8 +839,8 @@ function startDuo(pair){
  if(shopping)exitShop();
  const previous=s;
  const plan={watch:s.watch,minutes:s.minutes,breaks:s.breaks};
- s={...s,duo:{id:pair.id,plan},watch:false,breaks:false,minutes:pair.minutes,
-    startedAt:pair.at,end:pair.at+pair.minutes*minute,extensions:{},awayUntil:0,mode:'run',interrupted:false};
+ s={...s,duo:{id:pair.id,plan},watch:!!pair.watch,breaks:false,minutes:pair.minutes,
+    startedAt:pair.at,end:pair.watch?null:pair.at+pair.minutes*minute,extensions:{},awayUntil:0,mode:'run',interrupted:false};
  if(!save()){s=previous;throw Error('save')}
  document.body.classList.remove('fall');
  partner=pair;
@@ -841,7 +857,7 @@ function stopDuo(){
  if(!testing)friends.finish(id);
 }
 function start(){
- profileMotion.stop();
+ stopAct();
  closeSheet();setRoomControls(false);
  document.body.classList.remove('fall');
  effect('start');
@@ -887,7 +903,7 @@ function win(){
 
 }
 function tick(){
- if(s.mode!=='run'||document.hidden)return;
+ if(s.mode!=='run'||document.hidden&&!window.murDesktop)return;
  if(s.awayUntil){
   s.end+=Math.max(0,Date.now()-s.awayUntil);
   s.awayUntil=0;save();
@@ -1252,7 +1268,7 @@ function resume(){
 function leave(){
  mix(audio,null,false,0);
  const ms=left();
- if(s.mode==='run'&&s.strict&&(s.watch||ms>0)&&!s.awayUntil&&!s.interrupted){
+ if(!window.murDesktop&&s.mode==='run'&&s.strict&&(s.watch||ms>0)&&!s.awayUntil&&!s.interrupted){
   const phase=s.watch?{}:phaseAt(ms);
   if(phase.rest)s.awayUntil=s.end-ms+phase.remaining;
   else s.interrupted=true;
@@ -1347,6 +1363,14 @@ let inside=true,compact=false,visitor=null,partner=null;
 let editingRoom=false;
 const drafts=new Map();
 const room=catHouse.create({edit:editPiece,leave:()=>leaveRoom(),t,sound:playGuitar,change:syncAudio});
+const roaming=createRoaming({
+ eligible:force=>inside&&!visitor&&!shopping&&!s.interrupted&&!recovery().left&&
+  (force||!testing&&s.playful&&!reducedMotion.matches)&&
+  (s.mode==='idle'||s.mode==='run'&&!document.body.classList.contains('resting'))&&
+  !$('kitten').dataset.reaction,
+ home:()=>catHouse.layout(progress().room),
+ quiet:()=>speech.dismiss()
+});
 function setRoomControls(expanded){
  document.body.classList.toggle('roomExpanded',expanded);
  $('houseTimer').setAttribute('aria-expanded',String(expanded));
@@ -1386,6 +1410,17 @@ function selectDecor(item,center=true){
 function decorateRoom(){
  if(!visitor&&!shopping)openShop(true);
 }
+let zoomIndex=0;
+function scaleScene(){
+ const factor=compact&&!shopping?[1,1.15,1.3][zoomIndex]:1;
+ $('sceneZoom').querySelector('span').textContent=factor+'×';
+ if(inside||shopping){room.setZoom(factor);return}
+ for(const el of [$('vista'),$('flowers')]){
+  el.setAttribute('preserveAspectRatio',compact?'xMidYMid slice':'none');
+  el.setAttribute('viewBox',[(420-420/factor)/2,(480-480/factor)/2,420/factor,480/factor].join(' '));
+ }
+}
+$('sceneZoom').onclick=()=>{zoomIndex=(zoomIndex+1)%3;scaleScene();placePair()};
 function toggleCompact(){
  if(shopping||visitor&&!visitor.id)return;
  compact=!compact;
@@ -1458,6 +1493,7 @@ function placePair(){
 const pairObserver=new ResizeObserver(placePair);
 pairObserver.observe($('housePan'));pairObserver.observe($('scene'));
 function renderPartner(inRoom){
+ if(roaming.active)return;
  if(!visitor||shopping){
   otherCat.remove();
   if(!inRoom)for(const [k,v] of Object.entries({x:0,y:0,width:'100%',height:'100%'}))$('catStage').setAttribute(k,v);
@@ -1512,6 +1548,7 @@ function applyLook(root,land,container,{skin,hat,suit}){
  const byId=id=>root.getElementById(id);
  container.classList.toggle('dressed',suit!=='classic');
  land.dataset.skin=skin;
+ fitClothes(land,suit,hat);
  for(const side of ['leftEye','rightEye'])byId(side).setAttribute('href','#'+eyeId(skin,side==='rightEye'));
  const colors=coats[skin];
  ['light','coat','shade','stripe','outline'].forEach((c,i)=>land.style.setProperty('--'+c,colors[i]));
@@ -1522,6 +1559,7 @@ function applyLook(root,land,container,{skin,hat,suit}){
  byId('collar').style.display=suit==='classic'?'':'none';
 }
 function dress(outfit){
+ if(roaming.active&&(!inside||shopping||visitor))roaming.stop();
  const preview=shopping&&category==='interior',inRoom=inside&&!shopping;
  document.body.classList.toggle('atHome',!shopping&&(compact||!!visitor&&!visitor.id));
  document.body.classList.toggle('outdoors',!inside&&!shopping);
@@ -1533,7 +1571,7 @@ function dress(outfit){
  document.body.classList.toggle('together',!!visitor?.id);
  $('togetherBar').hidden=!visitor?.id||shopping;
  $('miniAdmin').hidden=!testing;
- if(visitor?.id)$('duoName').textContent=t('duoTitle')+' · '+visitor.name;
+ if(visitor?.id)$('duoName').textContent=(s.watch?'⏱ ':'')+t('duoTitle')+' · '+visitor.name;
  if(visitor?.id)$('houseLabel').textContent=t('leaveHouse');
  if(inRoom&&visitor&&!visitor.host){
   const local=outfit;outfit={};
@@ -1565,7 +1603,7 @@ function dress(outfit){
 
  applyLook(document,$('land'),document.body,{skin,hat,suit});
  renderPartner(inRoom||preview);
- setScene(place);syncAudio();
+ setScene(place);scaleScene();syncAudio();
 }
 function icon(id,type=category){
  if(type==='skin'){
@@ -1749,8 +1787,10 @@ $('purchase').onclick=()=>{
 };
 
 const demos={
+ roam:['Walk around the room','Прогулка по дому','Paseo por la casa'],
  sideStand:['Standing · side','Стоит боком','De pie · perfil'],
  sideWalk:['Walking · side','Идёт боком','Caminando · perfil'],
+ duoWatch:['Together · stopwatch','Вместе · секундомер','Juntos · cronómetro'],
  duo:['Study together','Совместная учёба','Estudiar juntos'],
  shop:['Shop','Магазин','Tienda'],night:['Day / night','День / ночь','Día / noche'],
  speech:['Speech bubble','Реплика','Mensaje'],
@@ -1801,7 +1841,7 @@ function demo(id){
  document.body.classList.remove('fall','resting');
  $('skipRest').hidden=true;
  s.watch=false;s.mode='idle';s.extensions={};s.awayUntil=0;s.interrupted=false;s.recovery=null;
- if(id==='duo')return startDuo({demo:true,id:'demo',name:['Milo','Мило','Milo'][languages.indexOf(s.lang)],
+ if(id==='duo'||id==='duoWatch')return startDuo({watch:id==='duoWatch',demo:true,id:'demo',name:['Milo','Мило','Milo'][languages.indexOf(s.lang)],
   host:true,at:Date.now(),minutes:25,home:{skin:s.wearing.skin==='snow'?'ginger':'snow',hat:'bare',suit:'classic'}});
  if(id==='dead')return lose();
  if(id==='win'){s.end=Date.now();return win()}
@@ -1819,6 +1859,7 @@ function demo(id){
   }
  }
  save();update();
+ if(id==='roam'){if(!inside)enterRoom();roaming.begin(true)}
  if(id==='sideStand'||id==='sideWalk')profileMotion.show(id==='sideWalk');
  if(id==='meow'||id==='sneeze'||id==='purr')touchKitten(id);
 }
@@ -1852,7 +1893,7 @@ const friends=createFriends(t,{
  account:()=>({uid:testing?'':accountUid,status:cloudStatus}),
  retry:()=>{if(!testing&&accountUid&&cloudStatus!=='wrongProfile')cloudAction?.retry()},
  avatar,identity,duration,palette,
- visit:enterRoom,
+ visit:enterRoom,watch:()=>s.watch,closeDrawer:()=>planner.close(),
  available:()=>!testing&&s.mode!=='run'&&!$('intro')?.open&&!$('pEditor').open,
  start:startDuo,stats:profileStats,streak:liveStreak,
  checkVisit:(ids,profiles,links)=>{
@@ -1920,7 +1961,7 @@ function createSpeech(){
  function say(){
   if(!mode)return;
   schedule(false);
-  if(document.hidden||shopping||compact||visitor||currentSheet||s.interrupted||document.querySelector('dialog[open]')||
+  if(roaming.active||document.hidden||shopping||compact||visitor||currentSheet||s.interrupted||document.querySelector('dialog[open]')||
      document.body.matches('.resting,.recovering')||['nap','relax','wake'].includes($('pet').dataset.act))return;
   const titles=mode==='idle'?planner.todayTitles():[];
   let line='';

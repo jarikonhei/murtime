@@ -2,7 +2,8 @@
 const languages = ['en','ru','es'];
 const words = {
  duoTitle:['Study together','Учимся вместе','Estudiar juntos'],
- duoHint:['Minutes without breaks · invitation valid for 2 min. Keep Murtime open.','Минуты без перерывов · приглашение на 2 мин. Оставьте Муртайм открытым.','Minutos sin pausas · invitación válida 2 min. Mantén Murtime abierto.'],
+ sceneZoom:['Zoom background','Масштаб фона','Ampliar fondo'],
+ duoHint:['Timer or stopwatch · invitation valid for 2 min. Keep Murtime open.','Таймер или секундомер · приглашение на 2 мин. Оставьте Муртайм открытым.','Temporizador o cronómetro · invitación válida 2 min. Mantén Murtime abierto.'],
  duoSend:['Invite','Пригласить','Invitar'],
  duoJoin:['Join','Принять','Unirme'],
  duoDecline:['Decline','Отклонить','Rechazar'],

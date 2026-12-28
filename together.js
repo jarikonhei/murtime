@@ -3,6 +3,10 @@
 function createDuo(t,ui){
  const $=id=>document.getElementById(id);
  let owner=null,links=[],selected='',armed='',pending=false,nextExpiry=0,joining='';
+ // Keep the 36-character invitation schema. A stopwatch has a one-hour
+ // stale invitation lease, independent of how long both clocks run.
+ const watch=d=>d.id.startsWith('sw-');
+ const label=d=>watch(d)?t('watch'):d.minutes+' '+t('min');
  const live=l=>{
   const d=l?.duo,at=d?.at?.toMillis();
   return at&&Date.now()<at+60000*(d.running?d.minutes:2)?d:null;
@@ -20,13 +24,13 @@ function createDuo(t,ui){
   alert.hidden=!incoming.length;
   if(incoming.length){
    const sender=peer(incoming[0]);
-   alert.textContent='✉ '+ui.name(sender)+' · '+t('duoTitle')+' · '+incoming[0].duo.minutes+' '+t('min');
+   alert.textContent='✉ '+ui.name(sender)+' · '+t('duoTitle')+' · '+label(incoming[0].duo);
    alert.onclick=()=>ui.open(sender);
   }
   $('duoInbox').replaceChildren();
   for(const l of [...incoming,...(waiting?[waiting]:[])]){
    const b=document.createElement('button');
-   b.textContent=(mine(l)?t('duoWaiting'):t('duoJoin'))+' · '+ui.name(peer(l))+' · '+l.duo.minutes+' '+t('min');
+   b.textContent=(mine(l)?t('duoWaiting'):t('duoJoin'))+' · '+ui.name(peer(l))+' · '+label(l.duo);
    b.onclick=()=>ui.open(peer(l));
    $('duoInbox').append(b);
   }
@@ -41,14 +45,15 @@ function createDuo(t,ui){
   $('duoSend').disabled=pending||busy||!!waiting||!!joining;
   $('duoAccept').disabled=pending||busy||!!waiting||!!joining;
   $('duoCancel').disabled=pending;
-  $('duoInfo').textContent=d?(d.running?t('duoStarted'):mine(link)?t('duoWaiting'):t('duoIncoming'))+' · '+d.minutes+' '+t('min'):busy?t('finishFirst'):waiting?t('duoWaiting'):t('duoHint');
+  $('duoInfo').textContent=d?(d.running?t('duoStarted'):mine(link)?t('duoWaiting'):t('duoIncoming'))+' · '+label(d):busy?t('finishFirst'):waiting?t('duoWaiting'):t('duoHint');
  }
  async function change(action){
   const pair=find(selected),client=owner;
   if(!client||!pair||pending||action!=='cancel'&&!ui.available())return;
   const {db,api,uid}=client;
-  const id=action==='send'?crypto.randomUUID():pair.duo?.id;
-  const minutes=Number($('duoLength').value);
+  const clock=$('duoLength').value==='watch';
+  const id=action!=='send'?pair.duo?.id:clock?'sw-'+crypto.randomUUID().slice(3):crypto.randomUUID();
+  const minutes=clock?60:Number($('duoLength').value);
   if(!id)return;
   pending=true;note('');render();
   try{
@@ -77,7 +82,7 @@ function createDuo(t,ui){
   try{
    const home=(await api.getDocFromServer(api.doc(db,'homes',uid))).data();
    if(owner!==client||!home||document.hidden||!ui.available()||find(uid)?.duo?.id!==id||!live(link)||Date.now()-d.at.toMillis()>30000)throw Error();
-   ui.start({uid,name:ui.name(uid),home,host:d.host===client.uid,id,minutes:d.minutes,at:d.at.toMillis()});
+   ui.start({uid,name:ui.name(uid),home,host:d.host===client.uid,id,watch:watch(d),minutes:d.minutes,at:d.at.toMillis()});
   }catch{note('duoError')}
   finally{joining='';render()}
  }
@@ -101,5 +106,5 @@ function createDuo(t,ui){
  $('duoAccept').onclick=()=>change('accept');
  $('duoCancel').onclick=()=>change('cancel');
  document.addEventListener('visibilitychange',check);
- return {sync,finish,select(id){if(id!==selected)note('');selected=id;render()}};
+ return {sync,finish,select(id){if(id!==selected){note('');$('duoLength').value=ui.watch()?'watch':'25'}selected=id;render()}};
 }

@@ -644,6 +644,7 @@ const catHouse=(()=>{
    front.querySelector('.hourHand')?.setAttribute('transform','rotate('+(date.getHours()*30+m/2)+')');
    front.querySelector('.minuteHand')?.setAttribute('transform','rotate('+m*6+')');
   }
+  let magnification=1;
   function resize(){
    if(!shown)return;
    const width=pan.clientWidth,height=pan.clientHeight;
@@ -651,8 +652,8 @@ const catHouse=(()=>{
    const editor=mode==='edit'||mode==='preview';
    const wide=width>=700||width/height>=1.45||editor&&width>=630&&width/height>=1;
 
-   const w=wide?width:Math.max(width,height*1000/560);
-   zoom=Math.min(w/1000,height/560);
+   const w=(wide?width:Math.max(width,height*1000/560))*magnification;
+   zoom=Math.min(w/1000,height*magnification/560);
    // Put the additional height of a tall editor below the floor instead of cropping the desk.
    const top=Math.max(-120,(560-height/zoom)/2);
    stage.style.width=w+'px';
@@ -837,7 +838,109 @@ const catHouse=(()=>{
    clock(new Date());
    if(entering&&(mode==='owner'||mode==='guest'))focus('');
   }
-  return {show,hide,focus,clock,burning:()=>shown&&lit()&&!!slots.querySelector('[data-piece=hearth]')};
+  return {show,hide,focus,clock,setZoom(n){if(n!==magnification){magnification=n;resize()}},burning:()=>shown&&lit()&&!!slots.querySelector('[data-piece=hearth]')};
  }
- return {shareLayout,unpack,fittings,fixed,position,arrange,suggest,settle,readDecor,items,variants,baseId,spaces,allowed,findSlot,merge,layout,move,thumb,create};
+ // Avoid legacy items, freely placed objects and the fixed desk lamp.
+ function restSpots(home){
+  const points=readDecor(home.decor);
+  const beds=[];
+  for(const [slot,legacy,x,y,w] of [
+   ['lounge','armchair',881,349,224],['writingDesk','desk',171,296,262],['roundDesk','teaTable',782,360,182]
+  ]){
+   if(!home[slot]||home[legacy]||slot==='writingDesk'&&home.deskKit)continue;
+   if([...points].some(([id,pt])=>{
+    const [cx,foot]=settle(id,...pt,home);
+    const [, ,iw,ih]=spaces[items.find(i=>i[0]===id)[5]];
+    return Math.abs(x-cx)<w*.30+iw/2&&foot>y-w*.29&&foot-ih<y+3;
+   }))continue;
+   beds.push({x,y,w});
+  }
+  return beds;
+ }
+ return {restSpots,shareLayout,unpack,fittings,fixed,position,arrange,suggest,settle,readDecor,items,variants,baseId,spaces,allowed,findSlot,merge,layout,move,thumb,create};
 })();
+// Floor and furniture anchors share the room's 1000 x 560 coordinate system.
+function createRoaming({eligible,home,quiet}){
+ const cat=document.getElementById('catStage'),pan=document.getElementById('housePan');
+ const pet=document.getElementById('pet');
+ let active=false,frame=0,follow=true,next;
+ const later=()=>{next=Date.now()+35000+Math.random()*75000};
+ later();
+ const start={x:493,y:439,w:346};
+ const mix=(a,b,f)=>a+(b-a)*f;
+ const ease=v=>v*v*(3-2*v);
+ function place({x,y,w}){
+  const k=w/420;
+  for(const [name,value] of Object.entries({x:x-w/2,y:y-393*k,width:w,height:480*k}))cat.setAttribute(name,value);
+  if(follow&&pan.scrollWidth>pan.clientWidth+1){
+   const pixel=pan.scrollWidth*x/1000;
+   pan.scrollLeft=pixel-pan.clientWidth/2;
+  }
+ }
+ pan.addEventListener('pointerdown',()=>{follow=false});
+ function stop(){
+  if(!active)return;
+  active=false;cancelAnimationFrame(frame);
+  profileMotion.stop();kittenMotion.stop();delete pet.dataset.act;
+  cat.classList.remove('roaming');place(start);
+  later();
+ }
+ function begin(force=false){
+  if(active||!eligible(force))return;
+  const beds=catHouse.restSpots(home());
+  const bed=beds.length&&(force||Math.random()<.66)?beds[Math.floor(Math.random()*beds.length)]:null;
+  const end=bed||{x:Math.random()<.5?185:813,y:464,w:273};
+  const sign=Math.sign(end.x-start.x);
+  const approach={x:end.x-sign*(bed?72:0),y:464,w:263};
+  const steps=Math.abs(approach.x-start.x)/81;
+  const travel=steps*1050,leap=bed?660:0;
+  const stay=bed?12500+Math.random()*9000:1400;
+  const route={distance:0,direction:sign,turn:1};
+  let phase='',epoch=performance.now();
+  function change(name){
+   if(phase===name)return;
+   phase=name;
+   if(name==='out'||name==='back'){
+    kittenMotion.stop();delete pet.dataset.act;
+    route.direction=name==='out'?sign:-sign;
+    profileMotion.show(true,route);
+   }else if(name==='sleep'||name==='wake'){
+    profileMotion.stop();
+    pet.dataset.act=name==='sleep'?'relax':'wake';
+    kittenMotion.play(pet.dataset.act);
+   }
+  }
+  function draw(now){
+   if(!eligible(force)){stop();return}
+   const elapsed=now-epoch,atBed=travel+leap,remaining=2*atBed+stay-elapsed;
+   if(remaining<=0){stop();return}
+   const returning=remaining<atBed;
+   const t=Math.max(0,Math.min(elapsed,remaining));
+   if(t<atBed){
+    change(returning?'back':'out');
+    const f=Math.min(1,t/travel);
+    const jump=leap?Math.max(0,(t-travel)/leap):0;
+    const k=ease(f);
+    route.turn=1-ease(Math.min(1,f*5));
+    route.distance=(returning?1-k:k)*steps*96;
+    place({x:mix(mix(start.x,approach.x,k),end.x,jump),
+     y:mix(mix(start.y,approach.y,k),end.y,jump)-80*4*jump*(1-jump),
+     w:mix(mix(start.w,approach.w,k),end.w,ease(jump))});
+   }else if(bed){
+    change(remaining-atBed<2300?'wake':'sleep');
+    place(end);
+   }else{
+    const u=(elapsed-travel)/stay;
+    route.direction=u<.5?sign:-sign;
+    route.turn=Math.sin(u*Math.PI)**2;
+   }
+   frame=requestAnimationFrame(draw);
+  }
+  active=true;follow=true;quiet();cat.classList.add('roaming');
+  draw(epoch);
+ }
+ setInterval(()=>{
+  if(!active&&Date.now()>next&&eligible(false)&&!pet.dataset.act&&!document.hidden)begin();
+ },1200);
+ return {begin,stop,get active(){return active}};
+}

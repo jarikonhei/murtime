@@ -289,3 +289,17 @@ body[data-page=planner] #navigation:before{
 #friends #invite button{background:var(--green);color:white}
 #friends #invite button:disabled{opacity:.55}
 #friendRetry{margin:8px auto}
+#drawerTabs{display:flex;flex:none;gap:4px;padding:4px;background:var(--faint);border-radius:16px}
+#drawerTabs button{flex:1;min-height:36px;font-size:14px;border-radius:12px;color:var(--muted)}
+#drawerTabs [aria-pressed=true]{background:var(--paper);color:var(--active);box-shadow:0 2px 3px #2416281c}
+#homeTasks.showPeers :is(#homeTaskBar,#homeRows){display:none}
+#studyPeers{overflow-y:auto;overscroll-behavior:contain;padding:7px 0;min-height:0}
+#studyPeers button{width:100%;min-height:54px;font-size:16px}
+#studyPeers .friendOpen{display:flex;gap:8px;align-items:center;text-align:left;border-bottom:1px solid var(--line);border-radius:0;padding:7px 2px}
+#studyPeers .friendOpen div:first-child{width:40px;height:40px;border-radius:14px;flex:none;overflow:hidden}
+#studyPeers .friendOpen svg{width:100%;height:100%}
+#studyPeers .friendOpen div:nth-child(2){min-width:0;flex:1}
+#studyPeers :is(b,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#studyPeers small{color:var(--muted);font-size:12px}
+#studyPeers button>span{padding:9px 10px;background:var(--selected);color:var(--active);font-size:13px;border-radius:13px}
+#duoBox select{max-width:52%;width:auto}

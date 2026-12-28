@@ -321,6 +321,7 @@
 <div id="spotCaption" role="status"></div>
 <div id="togetherBar" hidden><span class="duoMark"><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg></span><span id="duoName"></span></div><div id="houseBar">
  <button id="fullHome" data-label="fullHome"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+ <button id="sceneZoom" data-label="sceneZoom"><svg viewBox="0 0 24 24" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg><span>1×</span></button>
  <button id="miniAdmin" hidden data-text="adminButton"></button>
  <button id="leaveHouse"  data-label="leaveHouse"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><strong id="houseLabel"></strong></button>
  <button id="decorate" data-label="editRoom"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="15" height="8" rx="2" fill="currentColor" stroke="none"/><path d="M18 7h3v6l-10 2v4"/><path d="M11 18v3" stroke-width="4"/></svg><span data-text="editRoom"></span></button>
@@ -352,6 +353,11 @@
  <div id="taskDrawer">
   <button id="taskToggle" data-label="toggleTasks" aria-controls="homeTasks" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
 <section id="homeTasks" inert data-label="planner">
+ <div id="drawerTabs">
+  <button id="drawerTasks" aria-pressed="true" data-text="planner"></button>
+  <button id="drawerFriends" aria-pressed="false" data-text="duoTitle"></button>
+ </div>
+ <div id="studyPeers" hidden></div>
  <div id="homeTaskBar">
   <button id="homeOpen" data-icon="tasks" data-label="planner"></button>
   <select id="homeList" data-label="taskLists"></select>
@@ -587,7 +593,7 @@
 
  <section id="duoBox" hidden>
  <strong data-text="duoTitle"></strong><small id="duoInfo"></small>
- <div><select id="duoLength" data-label="duoTitle"><option>5</option><option>15</option><option selected>25</option><option>45</option><option>60</option></select>
+ <div><select id="duoLength" data-label="duoTitle"><option>5</option><option>15</option><option selected>25</option><option>45</option><option>60</option><option value="watch" data-text="watch"></option></select>
  <button id="duoSend" data-text="duoSend"></button><button id="duoAccept" data-text="duoJoin"></button><button id="duoCancel"></button></div>
  <small id="duoNote" role="status"></small>
  </section>
