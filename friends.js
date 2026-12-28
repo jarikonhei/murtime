@@ -92,14 +92,19 @@ function createFriends(t,ui){
  const accepted=()=>links.filter(x=>x.accepted);
  function render(){
   $('friendCode').placeholder=t('friendCode');
-  $('friendTools').hidden=!session||!!error;
-  $('friendLogin').hidden=!!session;
+  const {uid,status}=ui.account();
+  const signed=!!(session||uid);
+  $('friendTools').hidden=!signed;
+  $('friendLogin').hidden=signed;
+  $('friendRetry').hidden=!signed||(!error&&!!session)||status==='wrongProfile';
+  $('myCode').textContent=session?.uid||uid||'';
+  $('invite').querySelector('button').disabled=!session;
   ui.checkVisit(accepted().map(peer),profiles,links);
   duo.sync(session,accepted());
   const count=accepted().length;
   $('friendsTotal').textContent=count;
   $('friendCount').textContent=count||'';
-  notice(error);
+  notice(error||(!session&&uid?status:''));
   if(ui.view()==='friendProfile'&&!accepted().some(l=>peer(l)===selected))ui.show('friends');
   $('friendList').replaceChildren();
   if(!session)return;
@@ -171,9 +176,15 @@ function createFriends(t,ui){
  function nickname(){
   return ui.name()||prompt(t('nickname'))?.trim().slice(0,30);
  }
+ $('friendRetry').onclick=()=>{
+  if(session&&error)bind({uid:session.uid,db:session.db,api:session.api});
+  else ui.retry();
+ };
  $('myCode').onclick=async()=>{
-  try{await navigator.clipboard.writeText(session.uid);notice('copied')}
-  catch{prompt(t('friendCode'),session.uid)}
+  const uid=session?.uid||ui.account().uid;
+  if(!uid)return;
+  try{await navigator.clipboard.writeText(uid);notice('copied')}
+  catch{prompt(t('friendCode'),uid)}
  };
  $('invite').onsubmit=async e=>{
   e.preventDefault();

@@ -285,3 +285,7 @@ body[data-page=planner] #navigation:before{
 #friendProfile .catDays{margin:10px 0}
 #friendProfile .catStats{margin:10px 0}
 #friendProfile #duoBox{margin-top:10px}
+#profile #addFriend{width:100%;margin-bottom:14px;min-height:44px}
+#friends #invite button{background:var(--green);color:white}
+#friends #invite button:disabled{opacity:.55}
+#friendRetry{margin:8px auto}

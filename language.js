@@ -80,6 +80,7 @@ const words = {
  deleteLink:['Request account deletion','Запросить удаление аккаунта','Solicitar eliminación de cuenta'],
  shareTask:['Show friends my current task','Показывать друзьям текущую задачу','Mostrar mi tarea actual a mis amigos'],
  shareTaskInfo:['Share the selected task title from this device while Murtime is open. Focus status stays visible.','Показывать название выбранной задачи с этого устройства, пока открыт Муртайм. Статус занятия остаётся виден.','Comparte el título desde este dispositivo mientras Murtime esté abierto. El estado de estudio sigue visible.'],
+ addFriend:['＋ Add friend','＋ Добавить друга','＋ Añadir amigo'],
  friendCode:['Friend code','Код друга','Código de amigo'],
  sendInvite:['Invite','Пригласить','Invitar'],
  copied:['Copied','Код скопирован','Copiado'],

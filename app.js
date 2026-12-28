@@ -421,6 +421,7 @@ async function connectAccount(){
     cacheTasks(null);planner.refresh();renderRecovery();showStatus();
    }
    renderAccount();syncProfile();
+   if(currentSheet==='friends')friends.render();
    if(status==='signedOut'||status==='synced'||status==='syncError')onboarding();
    if(accountEmail&&intro.open&&!$('welcome').hidden&&['syncError','cloudBlocked','wrongProfile','confirmSync'].includes(status)){
     intro.close();openSheet('profile');
@@ -1158,6 +1159,10 @@ function onboarding(){
  }
 }
 $('friendsButton').onclick=$('openFriends').onclick=()=>navigate('friends');
+$('addFriend').onclick=()=>{
+ navigate('friends');
+ if(!$('friendTools').hidden)$('friendCode').focus();
+};
 $('friendsBack').onclick=()=>openSheet('profile');
 $('peerBack').onclick=()=>openSheet('friends');
 $('friendLogin').onclick=()=>{openSheet('profile');if(!accountEmail)$('googleButton').click()};
@@ -1778,7 +1783,10 @@ $('gtReminder').onclick=()=>{
  planner.close();openSheet('options');
  $('gtPanel').scrollIntoView({block:'center'});
 };
-const friends=createFriends(t,{avatar,identity,duration,palette,
+const friends=createFriends(t,{
+ account:()=>({uid:testing?'':accountUid,status:cloudStatus}),
+ retry:()=>{if(!testing&&accountUid&&cloudStatus!=='wrongProfile')cloudAction?.retry()},
+ avatar,identity,duration,palette,
  visit:enterRoom,
  available:()=>!testing&&s.mode!=='run'&&!$('intro')?.open&&!$('pEditor').open,
  start:startDuo,stats:profileStats,streak:liveStreak,
