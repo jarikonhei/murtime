@@ -21,10 +21,12 @@ const house=d=>api.doc(d,'homes',a);
 const furniture={skin:'ginger',hat:'bare',suit:'classic',place:'cabin',corner:'hearth',sill:'guitar',wall:'hills',floor:''};
 await api.setDoc(house(A),furniture);
 Object.assign(furniture,{desk:'cocoa',seat:'bearToy',armchair:'starPillow',teaTable:'daisyPot',shelf:'candleJar',
- deskArt:'starsArt',garland:'mintLights',wallpaper:'fernPaper'});
+ curtain:'velvet',decor:JSON.stringify([['lanternMint',884,343]]),deskArt:'starsArt',garland:'mintLights',wallpaper:'fernPaper'});
 await api.setDoc(house(A),furniture);
 await deny(api.updateDoc(house(A),{desk:'guitar'}));
 await deny(api.updateDoc(house(A),{wallpaper:'invalid'}));
+await deny(api.updateDoc(house(A),{curtain:'invalid'}));
+await deny(api.updateDoc(house(A),{decor:'x'.repeat(2401)}));
 await deny(api.updateDoc(house(A),{floor:'hearth'}));
 await deny(api.updateDoc(house(A),{history:{}}));
 await deny(api.getDocFromServer(house(B)));

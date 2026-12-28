@@ -64,3 +64,38 @@ test('Color families keep distinct purchases, art and valid placement',()=>{
   assert.equal(pictures.size,ids.length);
  }
 });
+
+test('Free placement accepts different colors on the same surface and survives a reload',()=>{
+ const first=house.arrange({},'lantern',[860,255]);
+ const second=house.arrange(first,'lanternMint',[915,303]);
+ const merged=house.merge([second,first]);
+ const layout=house.layout(JSON.parse(JSON.stringify(merged)));
+ const points=house.readDecor(layout.decor);
+ assert.deepEqual(points.get('lanternMint'),[915,343]);
+ assert.deepEqual(points.get('lantern'),[860,343]);
+ assert.deepEqual(house.settle('bearToy',110,350),[110,373]);
+ assert.deepEqual(house.settle('yarnBall',350,410),[350,430]);
+ assert.equal(house.settle('hearth',882,210)[1],430);
+ assert.ok(house.settle('moonClock',500,500)[1]<200);
+ assert.equal(house.readDecor('[["fake",3,4],["hills","oops",4],null]').size,0);
+ assert.equal(house.readDecor('not json').size,0);
+});
+test('Legacy furniture can be dragged, then put away without an old device restoring it',()=>{
+ const legacy={desk:{id:'cocoa',at:10}};
+ const moved=house.arrange(legacy,'cocoa',[293,470]);
+ const merged=house.merge([legacy,moved]);
+ assert.deepEqual(house.position(merged,'cocoa'),[293,470]);
+ assert.equal(house.layout(merged).desk,'');
+ const removed=house.arrange(merged,'cocoa',null);
+ assert.equal(house.position(house.merge([removed,moved,legacy]),'cocoa'),null);
+});
+test('Curtains are optional and wallpaper designs remain standalone items',()=>{
+ assert.equal(house.layout({}).curtain,'');
+ assert.equal(house.layout(house.move({},'curtain','velvet')).curtain,'velvet');
+ for(const [id,,,,,kind] of house.items){
+  if(kind==='wallpaper')assert.equal(house.baseId[id],undefined);
+  if(house.fixed(id))continue;
+  const point=house.suggest({},id);
+  assert.deepEqual(house.settle(id,...point),point);
+ }
+});

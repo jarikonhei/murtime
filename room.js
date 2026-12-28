@@ -1,6 +1,7 @@
 // The room is drawn in a single 1000 × 560 coordinate system, including shop previews.
 const catHouse=(()=>{
  const items=[
+  ['velvet',12,'Velvet curtains','Бархатные шторы','Cortinas de terciopelo','curtain'],
   ['moonClock',14,'Moon clock','Лунные часы','Reloj lunar','wall','deskArt'],
   ['lantern',11,'Lantern','Фонарик','Farol','desk','teaTable','shelf'],
   ['hearth',20,'Fireplace','Камин','Chimenea','corner'],
@@ -26,13 +27,80 @@ const catHouse=(()=>{
   ['moonPaper',18,'Midnight','Полночь','Medianoche','wallpaper']
  ];
  const spaces={
-  corner:[598,236,166,146],sill:[285,249,91,155],wall:[606,100,144,116],floor:[623,392,112,65],
+  curtain:[305,90,286,225],corner:[598,236,166,146],sill:[285,249,91,155],wall:[606,100,144,116],floor:[623,392,112,65],
   deskArt:[158,91,127,102],desk:[167,225,90,76],seat:[67,315,91,75],
   shelf:[844,101,89,77],armchair:[833,268,100,85],teaTable:[739,289,86,76],
   garland:[442,52,116,56],wallpaper:[274,94,54,94]
  };
  const allowed=(slot,id)=>items.some(x=>x[0]===id&&x.slice(5).includes(slot));
  const findSlot=(layout,id)=>Object.keys(spaces).find(k=>layout[k]===id);
+ // Position uses the horizontal centre and bottom edge in room coordinates.
+ const fixed=id=>['curtain','garland','wallpaper'].includes(items.find(i=>i[0]===id)?.[5]);
+ const clamp=(n,min,max)=>Math.round(Math.max(min,Math.min(max,n)));
+ const surfaces=[
+  [818,942,343],[60,164,373],[730,833,360],[155,277,296],
+  [847,943,177],[104,270,198],[348,530,301]
+ ];
+ function settle(id,x,y){
+  const item=portable.find(i=>i[0]===id);
+  if(!item||!Number.isFinite(x)||!Number.isFinite(y))return null;
+  const [,,w,h]=spaces[item[5]];
+  x=clamp(x,w/2+8,992-w/2);
+  if(item[5]==='wall'){
+   // Neither the window nor the arched doorway is a wall.
+   if(x>510&&x<740&&y<126)return [clamp(x,581+w/2,756-w/2),122];
+   if(x<513)return [clamp(x,30+w/2,305-w/2),clamp(y,48+h,197)];
+   return [clamp(x,739+w/2,978-w/2),clamp(y,45+h,176)];
+  }
+  if(!['corner','sill'].includes(item[5])){
+   const support=surfaces.filter(([l,r,b])=>x>=l&&x<=r&&y<=b+22).sort((a,b)=>a[2]-b[2])[0];
+   if(support)return [clamp(x,support[0]+18,support[1]-18),support[2]];
+  }
+  return [x,clamp(y,430,535)];
+ }
+ function readDecor(value){
+  const result=new Map();
+  if(typeof value!=='string'||value.length>2400)return result;
+  try{
+   const data=JSON.parse(value);
+   if(!Array.isArray(data))return result;
+   for(const row of data){
+    if(!Array.isArray(row))continue;
+    const [id,x,y]=row,pt=settle(id,x,y);
+    if(pt)result.set(id,pt);
+   }
+  }catch{}
+  return result;
+ }
+ function position(records,id){
+  const free=records['@'+id];
+  if(free?.id===id)return settle(id,free.x,free.y);
+  const old=Object.keys(spaces).find(k=>records[k]?.id===id);
+  if(!old)return null;
+  const [x,y,w,h]=spaces[old];
+  return settle(id,x+w/2,y+h);
+ }
+ function arrange(records,id,point){
+  const key='@'+id,slot=Object.keys(spaces).find(k=>records[k]?.id===id);
+  const at=Math.max(Date.now(),(records[key]?.at||0)+1,(records[slot]?.at||0)+1);
+  const changes={};
+  if(slot)changes[slot]={id:'',at};
+  if(point){
+   const [x,y]=settle(id,...point);
+   changes[key]={id,x,y,at};
+  }else changes[key]={id:'',at};
+  return changes;
+ }
+ function suggest(records,id){
+  const item=portable.find(i=>i[0]===id);
+  const used=portable.map(i=>position(records,i[0])).filter(Boolean);
+  const candidates=item.slice(5).map(k=>{
+   const [x,y,w,h]=spaces[k];return [x+w/2,y+h];
+  });
+  candidates.push([190,185],[870,170],[674,470],[284,490],[885,501],[109,506],[762,514],[608,521],[380,525]);
+  const points=candidates.map(pt=>settle(id,...pt));
+  return points.find(([x,y])=>!used.some(([a,b])=>Math.abs(a-x)<78&&Math.abs(b-y)<65))||points[0];
+ }
  // Each purchase is a single movable object. Resolve simultaneous moves identically on all devices.
  function merge(rows){
   const out={},byId=new Map();
@@ -49,10 +117,30 @@ const catHouse=(()=>{
    if(other)out[other]={id:'',at:out[other].at};
    byId.set(piece.id,slot);
   }
+  for(const [id] of portable){
+   const key='@'+id;
+   for(const row of rows){
+    const r=row?.[key],prev=out[key];
+    if(!r||!Number.isSafeInteger(r.at)||r.at<0||!(r.id===''||r.id===id&&settle(id,r.x,r.y)))continue;
+    if(!prev||r.at>prev.at||r.at===prev.at&&JSON.stringify(r)>JSON.stringify(prev))out[key]=r;
+   }
+   const old=byId.get(id);
+   if(old&&out[key]){
+    if(out[key].at>=out[old].at)out[old]={id:'',at:out[key].at};
+    else delete out[key];
+   }
+  }
   return out;
  }
  function layout(records){
-  return Object.fromEntries(Object.keys(spaces).map(k=>[k,records[k]?.id||'']));
+  const home=Object.fromEntries(Object.keys(spaces).map(k=>[k,records[k]?.id||'']));
+  const free=[];
+  for(const [id] of portable){
+   const r=records['@'+id];
+   if(r?.id===id)free.push([id,r.x,r.y]);
+  }
+  if(free.length)home.decor=JSON.stringify(free);
+  return home;
  }
  function move(records,slot,id){
   if(!allowed(slot,id))throw new Error('Invalid placement');
@@ -169,7 +257,8 @@ const catHouse=(()=>{
   for(const id of ids)baseId[id]=ids[0];
  }
  group(['amberLights','roseLights','mintLights','rainbowLights']);
- group(['fernPaper','berryPaper','moonPaper']);
+ art.velvet=`<path d="M6 8H86" stroke="#723837" stroke-width="6"/>`+
+  repeat(2,i=>`<g transform="translate(${i?92:0} 0) scale(${i?-1:1} 1)"><path d="M8 9H41Q39 31 22 46L30 71Q18 76 6 71L12 46Z" fill="#ae3751"/><path d="M22 11L16 43L17 69" stroke="#e66466" stroke-width="6"/><path d="M10 45L23 47" stroke="#ffc660" stroke-width="5"/></g>`);
  for(const id of ['starPillow','cocoa','yarnBall','bearToy','candleJar','lantern']){
   const original=items.find(i=>i[0]===id);
   const family=[id];
@@ -185,6 +274,7 @@ const catHouse=(()=>{
   }
   group(family);
  }
+ const portable=items.filter(i=>!fixed(i[0]));
  const lights={
   amberLights:['#ffcf58','#fff4af'],roseLights:['#ff7197','#fee2dd','#ffac69'],
   mintLights:['#83ffdd','#8bdafa','#f0ffb8'],rainbowLights:['#ff8383','#ffe578','#82f3bf','#7dcdff','#e995ff']
@@ -227,6 +317,12 @@ const catHouse=(()=>{
   <linearGradient id="roomPaper" x2="0" y2="1"><stop stop-color="${base}"/><stop offset=".65" stop-color="${light}"/><stop offset="1" stop-color="${base}"/></linearGradient>
   <linearGradient id="floorboards" x2=".1" y2="1"><stop stop-color="#864332"/><stop offset=".48" stop-color="#e09a5f"/><stop offset="1" stop-color="#f6c17f"/></linearGradient>
   <linearGradient id="roomEdge"><stop stop-color="#522633" stop-opacity=".48"/><stop offset=".16" stop-color="#903a27" stop-opacity="0"/><stop offset=".83" stop-color="#903a27" stop-opacity="0"/><stop offset="1" stop-color="#522633" stop-opacity=".48"/></linearGradient>
+  <pattern id="ceilingBoards" width="146" height="52" patternUnits="userSpaceOnUse">
+   <rect width="146" height="52" fill="#955034"/>
+   <path d="M0 4H146" stroke="#d58048" stroke-width="4"/>
+   <path d="M0 0H146M0 52H146" stroke="#653632" stroke-width="4"/>
+   <path d="M15 27q24-8 43-2t71 3M5 38h35m57-26h34" stroke="#7f4330" stroke-width="3"/>
+  </pattern>
   <pattern id="wallPrint" width="96" height="90" patternUnits="userSpaceOnUse" fill="#b4d0a9">
    ${motif?`<g>${motif}</g><g transform="translate(48 45)">${motif}</g><path d="M72 17v8m-4-4h8M26 62v8m-4-4h8" stroke="#fff6b9" stroke-width="2"/>`:
    `<path d="M0 0h96M0 45h96M20 0v45m50 0v45" stroke="#af5e37" opacity=".45" stroke-width="3"/>
@@ -237,6 +333,8 @@ const catHouse=(()=>{
   <path d="M-1500-800h4000V370h-4000Z" fill="#683330"/>
   <path d="M-800-100h2600V370H-800Z" fill="url(#roomPaper)"/>
   <path d="M-800-100h2600V370H-800Z" fill="url(#wallPrint)" opacity=".77"/>
+  <path d="M-800-800h2600V0H-800Z" fill="url(#ceilingBoards)"/>
+  ${repeat(6,i=>`<path d="M${i*200} 0l${(i-2.5)*400} -800" stroke="#693333" stroke-width="18"/>`)}
   <path d="M-800 0h2600M-800 368h2600" stroke="#72372f" stroke-width="30"/>
   <path d="M-800 15h2600M-800 29h2600" stroke="#a35137" stroke-width="12"/>
   <path d="M-800 23h2600" stroke="#f7b776" stroke-width="5"/>
@@ -273,14 +371,14 @@ const catHouse=(()=>{
   <path d="M152 ${top}V255M40 ${top+53+extra*.35}H267" stroke="#ffd491" stroke-width="2.5"/>
   <path d="M64 ${top+6}h42l-53 86V${top+21}Zm57 0h14l-70 118H51Z" fill="white" opacity=".14"/>
   <path d="M16 ${top-8}H294" stroke="#643033" stroke-width="9"/>
-  ${repeat(2,i=>`<g transform="translate(${i?308:0} ${top-7}) scale(${i?-1:1} ${1+extra/198})">
+  <g class="drapes">${repeat(2,i=>`<g transform="translate(${i?308:0} ${top-7}) scale(${i?-1:1} ${1+extra/198})">
    <path d="M13 2Q46-6 87 1Q88 46 47 126L67 194Q46 207 12 197L22 122Q-1 50 13 2" fill="#992f45"/>
    <path d="M24 1Q7 48 32 121L21 195H40L38 121Q41 60 65 0" fill="#c74b4f"/>
    <path d="M40 4Q27 56 34 84" stroke="#f47c5f" stroke-width="5"/>
    <path d="M18 122l30 3" stroke="#fbd184" stroke-width="10"/>
    <path d="M47 127l6 16" stroke="#db984b" stroke-width="4"/><circle cx="54" cy="144" r="5" fill="#f9c576"/>
   </g>`)}
-  <rect x="11" y="253" width="283" height="17" rx="5" fill="#74382f"/>
+  </g><rect x="11" y="253" width="283" height="17" rx="5" fill="#74382f"/>
   <rect x="7" y="249" width="291" height="10" rx="4" fill="#ffc079"/>
   <g transform="translate(81 249) scale(.87)">${books(5)}</g>
   <g transform="translate(244 232)">${plant}</g>
@@ -365,8 +463,21 @@ const catHouse=(()=>{
   <path d="M751 366l-10 39m70-39 12 39" stroke="#d88946" stroke-width="5"/>
   <ellipse cx="782" cy="366" rx="59" ry="13" fill="#87382a"/>
   <ellipse cx="782" cy="360" rx="59" ry="12" fill="#ec9c56" stroke="#ffcb81" stroke-width="3"/>`;
- const fixtures=`<g transform="translate(292 48)">${frameArt(16)}</g>${studyNook}${readingNook}`;
- function create({edit,t,sound,change}){
+ const doorway=`<g id="roomDoor" transform="translate(610 104)">
+  <path d="M-5 263V72A68 68 0 0 1 131 72V263Z" fill="#723737" stroke="#632d32" stroke-width="9"/>
+  <path d="M0 260V72A63 63 0 0 1 126 72V260" fill="#843d32" stroke="#ed9854" stroke-width="8"/>
+  <path d="M8 257V72A55 55 0 0 1 118 72V257Z" fill="#39756b"/>
+  ${repeat(5,i=>`<path d="M${18+22*i} 61V249" stroke="#295959" stroke-width="2"/><path d="M${21+22*i} 61V248" stroke="#528e77" stroke-width="2"/>`)}
+  <path d="M23 70A40 40 0 0 1 103 70Z" fill="#ffe5a0" stroke="#844432" stroke-width="7"/>
+  <path d="M63 32V70M32 46L63 70L93 46" stroke="#aa583a" stroke-width="4"/>
+  <rect x="22" y="90" width="82" height="58" rx="8" fill="#275953" stroke="#77a17e" stroke-width="3"/>
+  <path d="M46 118L63 102L80 118M51 116V134H75V116M63 133V124" stroke="#ffd889" stroke-width="5"/>
+  <rect x="23" y="185" width="80" height="56" rx="5" fill="#32645c" stroke="#78a283" stroke-width="4"/>
+  <circle cx="100" cy="167" r="13" fill="#74352e"/><circle cx="100" cy="165" r="10" fill="#ffb550"/><circle cx="97" cy="161" r="4" fill="#fff2b0"/>
+  <path d="M-8 263H134" stroke="#612e31" stroke-width="10"/>
+ </g>`;
+ const fixtures=`${doorway}<g transform="translate(292 48)">${frameArt(16)}</g>${studyNook}${readingNook}`;
+ function create({edit,t,sound,change,leave}){
   const $=id=>document.getElementById(id);
   const stage=$('land'),pan=$('housePan'),vista=$('vista'),cat=$('catStage'),back=$('houseBack'),front=$('houseFront'),slots=$('furniture');
   const attr=(el,props)=>Object.entries(props).forEach(([name,value])=>el.setAttribute(name,value));
@@ -387,30 +498,23 @@ const catHouse=(()=>{
    const width=pan.clientWidth,height=pan.clientHeight;
    if(!width||!height)return;
    const editor=mode==='edit'||mode==='preview';
-   const wide=width>=980||width/height>=1.45||editor&&width>=630&&width/height>=1;
+   const wide=width>=700||width/height>=1.45||editor&&width>=630&&width/height>=1;
 
    const w=wide?width:Math.max(width,height*1000/560);
    zoom=Math.min(w/1000,height/560);
    // Put the additional height of a tall editor below the floor instead of cropping the desk.
-   const top=Math.max(-70,(560-height/zoom)/2);
+   const top=Math.max(-120,(560-height/zoom)/2);
    stage.style.width=w+'px';
    stage.setAttribute('viewBox',[(1000-w/zoom)/2,top,w/zoom,height/zoom].join(' '));
    pan.scrollLeft=center*w-width/2;
    pan.classList.toggle('pannable',w>width+2);
    pan.classList.toggle('hasCaption',editor&&height-(503-top)*zoom>105);
-   for(const button of slots.querySelectorAll('.roomBadge')){
-    button.setAttribute('transform',badgeTransform(button.dataset.slot));
-   }
   }
-  function badgeTransform(slot){
-   const [x,y,w,h]=spaces[slot];
-   const size=Math.min(2.2,Math.max(.65,1/zoom));
-   return 'translate('+(x+w/2)+' '+(y+h/2)+') scale('+size+')';
-  }
-  function focus(slot){
+  function focus(id){
    if(!shown)return;
-   const [x,,w]=spaces[slot]||[0,0,1000];
-   center=(x+w/2)/1000;
+   const node=Array.from(slots.children).find(g=>g.dataset.piece===id);
+   if(node?.dataset.center)center=Number(node.dataset.center)/1000;
+   else center=.5;
    pan.scrollLeft=center*stage.clientWidth-pan.clientWidth/2;
   }
   new ResizeObserver(resize).observe(pan);
@@ -432,9 +536,67 @@ const catHouse=(()=>{
   });
   pan.addEventListener('click',e=>{if(dragged&&e.detail){e.preventDefault();e.stopPropagation()}},true);
   for(const type of ['pointerup','pointercancel','lostpointercapture'])pan.addEventListener(type,()=>{drag=null});
+  // Convert screen motion through the SVG transform, including scrolling and letterboxing.
+  let held=null,raf=0;
+  function local(x,y){return new DOMPoint(x,y).matrixTransform(stage.getScreenCTM().inverse())}
+  function track(){
+   if(!held)return;
+   const {node,cx,cy,dx,dy,w,h}=held;
+   const rect=pan.getBoundingClientRect();
+   const step=cx<rect.left+30?-7:cx>rect.right-30?7:0;
+   if(step)pan.scrollLeft+=step;
+   const p=local(cx,cy);
+   held.x=clamp(p.x+dx,w/2+8,992-w/2);
+   held.y=clamp(p.y+dy,h+12,535);
+   node.setAttribute('transform',`translate(${held.x-w/2} ${held.y-h})`);
+   if(step)raf=requestAnimationFrame(track);
+  }
+  function finish(e){
+   if(!held||held.pid!==e.pointerId)return;
+   cancelAnimationFrame(raf);
+   const {id,x,y,node,original,w,h}=held;
+   held=null;
+   node.classList.remove('moving');
+   if(e.type!=='pointerup'||!dragged){
+    node.setAttribute('transform',original);
+    if(e.type==='pointerup')edit(id);
+    return;
+   }
+   previous='';
+   const pt=settle(id,x,y);
+   edit(id,pt);
+   const after=slots.querySelector('[data-piece="'+id+'"]');
+   if(after&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const art=after.querySelector('svg');
+    art?.animate([{transform:`translate(${x-pt[0]}px,${y-pt[1]}px)`},{transform:'translate(0,0)'}],
+     {duration:Math.min(460,160+Math.abs(y-pt[1])),easing:'cubic-bezier(.36,.03,.77,1.17)'});
+   }
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])pan.addEventListener(name,finish);
+  function movable(node,id,x,y,w,h){
+   node.classList.add('movable');
+   node.innerHTML+='<rect fill="transparent" width="'+w+'" height="'+h+'"/>';
+   node.onpointerdown=e=>{
+    if(held||!e.isPrimary||e.button!==0)return;
+    e.stopPropagation();
+    const p=local(e.clientX,e.clientY);
+    drag=null;dragged=false;
+    held={node,id,pid:e.pointerId,w,h,x:x+w/2,y:y+h,original:node.getAttribute('transform'),
+     dx:x+w/2-p.x,dy:y+h-p.y,cx:e.clientX,cy:e.clientY};
+    slots.append(node);node.classList.add('moving');
+    pan.setPointerCapture(e.pointerId);
+   };
+  }
+  pan.addEventListener('pointermove',e=>{
+   if(!held||held.pid!==e.pointerId)return;
+   if(!dragged&&Math.hypot(e.clientX-held.cx,e.clientY-held.cy)<4)return;
+   dragged=true;held.cx=e.clientX;held.cy=e.clientY;
+   cancelAnimationFrame(raf);track();
+  });
   function hide(){
    if(!shown)return;
    document.body.classList.remove('houseScene');
+   held=null;cancelAnimationFrame(raf);
    drag=null;dragged=false;shown=false;previous='';guestFire=true;center=.5;
    stage.removeAttribute('viewBox');stage.style.removeProperty('width');
    pan.scrollLeft=0;pan.classList.remove('pannable');
@@ -448,6 +610,7 @@ const catHouse=(()=>{
    if(!shown){
     document.body.classList.add('houseScene');
     shown=true;front.innerHTML=fixtures;
+    $('roomDoor').onclick=()=>{if(mode==='owner'||mode==='guest')leave()};
     attr(vista,{x:332,y:96,width:228,height:207,viewBox:'0 25 420 365',preserveAspectRatio:'xMidYMid slice'});
     attr(cat,{x:320,y:115,width:346,height:396});
     resize();clock(new Date());
@@ -456,38 +619,44 @@ const catHouse=(()=>{
    if(previous===signature)return;
    previous=signature;slots.replaceChildren();
    back.innerHTML=cabin(allowed('wallpaper',layout.wallpaper)?layout.wallpaper:'');
-   const badges=[];
+   front.querySelector('.drapes').style.display=layout.curtain==='velvet'?'':'none';
+   front.querySelector('#roomDoor').style.cursor=['owner','guest'].includes(mode)?'pointer':'default';
+   slots.classList.toggle('editing',mode==='edit');
+   const points=readDecor(layout.decor);
    for(const [slot,[x,y,w,h]] of Object.entries(spaces)){
-    const id=allowed(slot,layout[slot])?layout[slot]:'';
+    const id=layout[slot];
+    if(!allowed(slot,id)||points.has(id)||fixed(id))continue;
+    points.set(id,settle(id,x+w/2,y+h));
+   }
+   if(allowed('garland',layout.garland))points.set(layout.garland,[500,0]);
+   for(const [id,[cx,foot]] of [...points].sort((a,b)=>a[1][1]-b[1][1])){
     const item=items.find(i=>i[0]===id);
-    const label=item?item[2+languages.indexOf(document.documentElement.lang)]:t(slot);
+    const slot=item[5],[,,w,h]=spaces[slot],x=cx-w/2,y=foot-h;
+    const label=item[2+languages.indexOf(document.documentElement.lang)];
     const group=document.createElementNS(stage.namespaceURI,'g');
-    attr(group,{transform:`translate(${x} ${y})`,'data-space':slot,'data-piece':id});
+    attr(group,{transform:`translate(${x} ${y})`,'data-center':cx,'data-space':slot,'data-piece':id});
     slots.append(group);
     if(id&&slot==='garland'){
      group.removeAttribute('transform');
      group.innerHTML=repeat(4,i=>`<g transform="translate(${i*250} 34) scale(.977 1)">${stringOfLights(lights[id],8,36)}</g>`);
-    }else if(id&&slot!=='wallpaper'){
+    }else{
      const [iw,ih]=artSize(item);
-     group.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${iw} ${ih}" preserveAspectRatio="xMidYMax meet" overflow="visible">${art[id]}</svg>`;
+     const shadow=slot==='wall'?'':`<ellipse cx="${w/2}" cy="${h-3}" rx="${w*.4}" ry="6" fill="#462026" opacity=".26"/>`;
+     group.innerHTML=shadow+`<svg width="${w}" height="${h}" viewBox="0 0 ${iw} ${ih}" preserveAspectRatio="xMidYMax meet" overflow="visible">${art[id]}</svg>`;
     }
-    function button(action,title,badge){
+    function button(action,title){
      const b=document.createElementNS(stage.namespaceURI,'g');
-     attr(b,{role:'button',tabindex:0,'aria-label':title,class:badge?'roomBadge':'roomPlay'});
-     if(badge){
-      attr(b,{'data-slot':slot,transform:badgeTransform(slot),'aria-pressed':String(slot===target)});
-      b.innerHTML=`<circle r="22" fill="transparent"/><circle r="15" fill="var(--paper)" stroke="var(--active)" stroke-width="2"/>
-       <path d="${id?'M-6 6l1-4L4-7l3 3L-2 5Z':'M-6 0H6M0 -6V6'}" stroke="var(--active)" stroke-width="2.8"/>`;
-      badges.push(b);
-     }else{
-      b.innerHTML=`<rect width="${w}" height="${h}" fill="transparent"/>`;
-      group.append(b);
-     }
+     attr(b,{role:'button',tabindex:0,'aria-label':title,class:'roomPlay'});
+     b.innerHTML=`<rect width="${w}" height="${h}" fill="transparent"/>`;
+     group.append(b);
      const hint=document.createElementNS(stage.namespaceURI,'title');
      hint.textContent=title;b.prepend(hint);
      b.onclick=action;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}};
     }
-    if(mode==='edit')button(()=>edit(slot),t(slot)+(id?' · '+label:''),true);
+    if(mode==='edit'&&!fixed(id)){
+     movable(group,id,x,y,w,h);
+     group.classList.toggle('selectedPiece',id===target);
+    }
     const kind=baseId[id]||id;
     if((mode==='owner'||mode==='guest')&&['guitar','hearth','yarnBall','bearToy','mouseToy','lantern','candleJar','starPillow','moonClock'].includes(kind)){
      if(id==='hearth')group.classList.toggle('unlit',!lit());
@@ -501,13 +670,13 @@ const catHouse=(()=>{
        if(kind==='lantern'||kind==='candleJar')group.classList.toggle('dimmed');
        if(kind==='guitar'||kind==='moonClock')sound();
       }
-     },label,false);
+     },label);
     }
    }
-   slots.append(...badges);clock(new Date());
+   clock(new Date());
    if(entering&&(mode==='owner'||mode==='guest'))focus('');
   }
   return {show,hide,focus,clock,burning:()=>shown&&lit()&&!!slots.querySelector('[data-piece=hearth]')};
  }
- return {items,variants,baseId,spaces,allowed,findSlot,merge,layout,move,thumb,create};
+ return {fixed,position,arrange,suggest,settle,readDecor,items,variants,baseId,spaces,allowed,findSlot,merge,layout,move,thumb,create};
 })();

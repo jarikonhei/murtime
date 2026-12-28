@@ -22,6 +22,12 @@ function createFriends(t,ui){
    if(e.code!=='permission-denied')throw e;
    // Legacy rules can still receive a room without new furniture.
    const old={...data};
+   delete old.decor;delete old.curtain;
+   // Show a compatible approximation until the room rules have been upgraded.
+   for(const [id] of catHouse.readDecor(data.decor)){
+    const slot=catHouse.items.find(i=>i[0]===id)?.slice(5).find(k=>!old[k]);
+    if(slot)old[slot]=id;
+   }
    for(const [slot,item] of Object.entries(data)){
     if(/^(moonClock|lantern|lanternMint|lanternLilac)$/.test(item))old[slot]='';
     else if(/^(yarnBall|starPillow|cocoa|candleJar|bearToy)(Mint|Lilac)$/.test(item))old[slot]=item.replace(/(Mint|Lilac)$/,'');

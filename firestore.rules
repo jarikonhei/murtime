@@ -81,7 +81,9 @@ service cloud.firestore {
       }
       function validHome(d) {
         return d.keys().hasOnly(['skin','hat','suit','place','corner','sill','wall','floor',
-          'deskArt','desk','seat','shelf','armchair','teaTable','garland','wallpaper'])
+          'deskArt','desk','seat','shelf','armchair','teaTable','garland','wallpaper','curtain','decor'])
+          && d.get('curtain','') in ['', 'velvet']
+          && d.get('decor','') is string && d.get('decor','').size() <= 2400
           && item(d.skin) && item(d.hat) && item(d.suit) && item(d.place)
           && d.corner in ['', 'hearth', 'library']
           && d.sill in ['', 'guitar', 'figTree']

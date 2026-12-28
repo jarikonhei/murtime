@@ -315,9 +315,14 @@
 <g fill="#ffcc46"><circle cx="38" cy="416" r="6"/><circle cx="27" cy="411" r="4"/><circle cx="380" cy="417" r="5"/><circle cx="363" cy="425" r="4"/></g>
 </svg></svg>
 </div>
+<div id="homeTools">
+ <button id="compactHome" data-label="compactHome"><svg viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></svg></button>
+ <button id="quickDecor" data-label="editRoom"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="15" height="8" rx="2" fill="currentColor" stroke="none"/><path d="M17 7h4v6l-11 2v5"/></svg></button>
+</div>
 <div id="spotCaption" role="status"></div>
 <div id="togetherBar" hidden></div><div id="houseBar">
- <button id="leaveHouse" data-label="leaveHouse"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><strong id="houseLabel"></strong></button>
+ <button id="fullHome" data-label="fullHome"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+ <button id="leaveHouse"  data-label="leaveHouse"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><strong id="houseLabel"></strong></button>
  <button id="decorate" data-label="editRoom"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="15" height="8" rx="2" fill="currentColor" stroke="none"/><path d="M18 7h3v6l-10 2v4"/><path d="M11 18v3" stroke-width="4"/></svg><span data-text="editRoom"></span></button>
 </div>
 <button id="houseTimer" aria-expanded="false" aria-controls="houseControls" data-label="expandTimer">
@@ -358,7 +363,7 @@
  </div>
 </div>
 <section class="panel">
-<button id="enterHouse" data-label="enterHouse"><svg viewBox="0 0 36 36" aria-hidden="true" stroke="#94442d" stroke-width="2.1">
+<button id="enterHouse"  data-label="enterHouse"><svg class="doorIcon" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 24H15M5 24V4h13v6M10 5v18" stroke="currentColor" stroke-width="2.5"/><path d="M6 4l8 3v19l-8-2Z" fill="#ec9958" stroke="#984a34"/><path d="M16 17h10m-4-4 4 4-4 4" stroke-width="2.6"/></svg><svg viewBox="0 0 36 36" aria-hidden="true" stroke="#94442d" stroke-width="2.1">
  <path d="M6 16v13q0 3 3 3h18q3 0 3-3V16L18 6Z" fill="#ffcf83"/>
  <path d="M6 13V4q0-1 2 0l5 4m10 0 5-4q2-1 2 0v9" fill="#f88e60"/>
  <path d="M2 16 15 5q3-2 6 0l13 11q1 5-4 4L18 10 6 20q-5 1-4-4Z" fill="#f88154"/>
@@ -383,16 +388,9 @@
  <option value="" data-text="allDecor"></option>
  <option value="wallpaper" data-text="wallpaper"></option>
  <option value="garland" data-text="garland"></option>
- <option value="deskArt" data-text="deskArt"></option>
- <option value="desk" data-text="desk"></option>
- <option value="seat" data-text="seat"></option>
+ <option value="curtain" data-text="curtain"></option>
  <option value="wall" data-text="wall"></option>
- <option value="corner" data-text="corner"></option>
- <option value="sill" data-text="sill"></option>
- <option value="floor" data-text="floor"></option>
- <option value="armchair" data-text="armchair"></option>
- <option value="teaTable" data-text="teaTable"></option>
- <option value="shelf" data-text="shelf"></option>
+ <option value="objects" data-text="objects"></option>
 </select>
 <button id="editDecor" aria-pressed="false" data-label="editRoom"><svg viewBox="0 0 24 24"><path d="M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1Z M14 6l4 4"/></svg><span data-text="editing"></span></button>
 </div>
