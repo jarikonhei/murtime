@@ -1,11 +1,11 @@
 .panel{position:relative}
-#enterHouse{
+#compactHome,#enterHouse{
  position:absolute;right:calc(3.5% + env(safe-area-inset-right));top:10px;z-index:1;
  width:42px;height:42px;background:var(--selected);border-radius:15px;box-shadow:0 3px var(--line)
 }
 #enterHouse svg{width:31px;height:31px}
 #enterHouse:active,#leaveHouse:active{transform:translateY(2px);box-shadow:none}
-body:not(.atHome) .controls #status{max-width:calc(100% - 66px);text-align:center;justify-content:center;line-height:1.16}
+body:not(.atHome) .controls #status{max-width:calc(100% - 100px);text-align:center;justify-content:center;line-height:1.16}
 #visitHouse{margin:20px auto 8px}
 #visitError{color:var(--muted)}
 #store{container-type:inline-size}
@@ -30,7 +30,7 @@ body:not(.atHome) .controls #status{max-width:calc(100% - 66px);text-align:cente
 .houseScene :is(#flowers,#rug,#butterfly){display:none!important}
 .houseScene #scene,.atHome main{background:#813e2b}
 .night.houseScene #scene,.night.atHome main{background:#402339}
-#houseBar,#houseTimer,.shopping #enterHouse,.atHome :is(header,#navigation,#drawerClip,#enterHouse,#working,#speech,#progress),
+#houseBar,#houseTimer,.shopping :is(#enterHouse,#compactHome),.atHome :is(#compactHome,header,#navigation,#drawerClip,#enterHouse,#working,#speech,#progress),
 .visiting .panel,.visiting #decorate,.atHome[data-mode=run]:not(.roomExpanded) .panel{display:none}
 .atHome main{display:flex;flex-direction:column;padding:0}
 .atHome #scene{flex:1;min-height:0;width:100%;margin:0}
@@ -74,34 +74,15 @@ body:not(.atHome) .controls #status{max-width:calc(100% - 66px);text-align:cente
 .resting #elapsedArc{stroke:#e4a444}
 #roomTime{font-size:23px;font-weight:950;letter-spacing:-.9px;font-variant-numeric:tabular-nums}
 .watch #roomTime{font-size:15px}
-@media(min-width:761px){
- .atHome.roomExpanded[data-mode=run] .panel{width:min(700px,calc(100% - 170px));left:calc(50% - 60px)}
-}
-@media(max-width:760px) and (orientation:portrait){
+@media(orientation:portrait){
  .atHome .panel{position:relative;left:0;bottom:auto;transform:none;width:100%;border-radius:28px 28px 0 0;flex:none;margin-top:-17px;padding:11px 6% calc(17px + var(--safe-bottom))}
- .atHome .panel .controls{display:flex;flex-direction:column;gap:6px;max-width:450px}
+ .atHome .panel .controls{display:flex;flex-direction:column;gap:6px;max-width:450px;margin:auto}
  .atHome .controls #status{font-size:clamp(14px,4.2vw,18px)}
  .atHome .panel .controls #digits{font-size:clamp(38px,6.8dvh,60px)}
  .atHome #choices button{height:36px}
  .atHome .controls #choices{margin-bottom:6px}
  .atHome.roomExpanded #houseTimer{margin-bottom:18px}
  .atHome #houseBar button{font-size:14px;padding-right:12px}
-}
-@media(max-height:540px) and (orientation:landscape){
- .atHome #houseBar{top:calc(6px + var(--safe-top))}
- .atHome #houseBar button{font-size:13px;min-height:34px}
- .atHome .panel{padding:7px 15px 10px;bottom:calc(6px + var(--safe-bottom));width:min(94vw,620px);border-radius:19px}
- .atHome .panel .controls{display:flex;flex-direction:row;gap:14px}
- .atHome .controls .timeRow{width:auto;margin-right:18px}
- .atHome .controls #status,.atHome .controls #choices{display:none}
- .atHome .controls #go{height:39px;font-size:15px}
- .atHome .controls #planButton{height:39px}
- .atHome .panel .controls #digits{font-size:30px}
- .atHome[data-mode=run]:not(.visiting) #houseTimer{width:79px;height:79px;border-radius:23px;bottom:calc(9px + var(--safe-bottom))}
- #houseTimer svg{width:70px;height:70px}
- #roomTime{font-size:18px}
- .watch #roomTime{font-size:12px}
- .atHome.roomExpanded[data-mode=run] .panel{width:min(650px,calc(100% - 125px));left:calc(50% - 44px)}
 }
 @media(max-width:599px) and (orientation:portrait){
  .shopping.houseScene #housePan{top:64px;bottom:31px}
@@ -129,24 +110,11 @@ body:not(.atHome) .controls #status{max-width:calc(100% - 66px);text-align:cente
 @media(min-width:1060px){
  .shopping.houseScene{--rail:clamp(395px,35vw,535px)}
 }
-@media(orientation:landscape) and (max-height:700px) and (min-height:541px){
- .atHome .panel{padding-block:8px 12px;bottom:8px}
- .atHome .panel .controls{row-gap:4px}
- .atHome .panel .controls #digits{font-size:38px}
- .atHome .controls #go{height:40px}
- .atHome .controls #choices button{height:29px}
-}
-@media(max-width:760px) and (orientation:landscape){
- .atHome.roomExpanded[data-mode=run] .panel{width:calc(100% - 130px);left:calc(50% - 50px)}
-}
 #spotCaption{display:none}
 .shopping.houseScene #housePan.hasCaption~#spotCaption{
  display:block;position:absolute;bottom:9%;left:50%;transform:translateX(-50%);background:var(--float);
  border-radius:18px;padding:12px 20px;font-size:18px;font-weight:900;pointer-events:none;
  box-shadow:0 3px 0 #51232e47,0 5px 13px #51232e28;white-space:nowrap
-}
-@media(orientation:landscape) and (max-height:460px){
- .atHome:not([data-mode=run]):not(.visiting) #housePan{bottom:26px}
 }
 @media(max-width:370px){
  #houseBar #houseLabel{font-size:15px}
@@ -170,7 +138,7 @@ body:not(.atHome) .controls #status{max-width:calc(100% - 66px);text-align:cente
  @keyframes swingClock{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
  @keyframes toyHop{35%{transform:translateY(-13px) rotate(12deg)}75%{transform:rotate(-8deg)}}
 }
-#homeTools,#enterHouse .doorIcon,.fullRoom #enterHouse svg:not(.doorIcon),.visiting #fullHome,.together #fullHome{display:none}
+#homeTools,#enterHouse .doorIcon,.fullRoom #enterHouse svg:not(.doorIcon),.visiting #fullHome{display:none}
 .fullRoom #enterHouse .doorIcon{display:block;width:28px;height:28px}
 .fullRoom #homeTools{
  position:absolute;display:flex;flex-direction:column;gap:9px;left:max(12px,env(safe-area-inset-left));bottom:50px;z-index:2
@@ -192,4 +160,78 @@ body:not(.atHome) .controls #status{max-width:calc(100% - 66px);text-align:cente
 @media(max-width:760px) and (orientation:portrait){
  .fullRoom header .brand{filter:drop-shadow(0 1px 3px #fff3cc)}
  .fullRoom header .brand span{text-shadow:0 0 6px #fff6db}
+}
+/* Paired controls remain available with either backdrop. */
+#compactHome{right:calc(3.5% + env(safe-area-inset-right) + 50px)}
+#compactHome svg{stroke-width:2.6}
+.atHome:not(.visiting) #leaveHouse,.outdoors #decorate,.together #quickDecor{display:none}
+#houseBar{justify-content:flex-start;gap:8px}
+#houseBar #decorate{margin-left:auto}
+.visiting #houseBar{top:auto;bottom:calc(var(--safe-bottom) + 12px)}
+.visiting #houseBar #leaveHouse{margin:auto}
+.atHome .panel{border:2px solid var(--float)}
+.atHome .panel .controls #planButton{height:46px}
+#togetherBar{
+ display:flex;align-items:center;gap:9px;max-width:min(76%,355px);padding:6px 15px 6px 7px;
+ box-shadow:0 3px 0 #46213538,0 4px 16px #39282a23;color:var(--ink);border:2px solid var(--paper);
+ top:calc(12px + var(--safe-top));font-size:15px;z-index:1
+}
+#duoName{overflow:hidden;text-overflow:ellipsis}
+.duoMark{display:flex}
+.duoMark svg{width:28px;height:28px;border-radius:50%;background:#ffcb8c;color:#954825;fill:currentColor;padding:5px;transform:rotate(-16deg)}
+.duoMark svg+svg{background:#96e0cb;color:#215d54;margin-left:-6px;transform:rotate(15deg)}
+.together #catStage{transform:none!important}
+.together:not(.atHome) #working:not([hidden])~#togetherBar{top:calc(clamp(8px,4vh,45px) + 60px + var(--safe-top))}
+.together.atHome #togetherBar{left:50%;max-width:72%}
+.together.atHome:has(#miniAdmin:not([hidden])) #togetherBar{top:calc(67px + var(--safe-top))}
+.together.atHome #houseBar{justify-content:flex-start}
+@media(max-width:599px) and (orientation:portrait){
+ body:not(.atHome) .controls #status{align-self:flex-start;justify-content:flex-start;max-width:calc(100% - 84px);text-align:left;min-height:36px}
+ #compactHome,#enterHouse{height:36px;width:36px;border-radius:12px}
+ #compactHome{right:calc(3.5% + env(safe-area-inset-right) + 42px)}
+ .together:not(.atHome) #togetherBar{top:calc(67px + var(--safe-top));font-size:13px}
+ .together:not(.atHome) #working:not([hidden])~#togetherBar{top:calc(128px + var(--safe-top))}
+}
+@media(orientation:landscape){
+ .atHome main{flex-direction:row;align-items:center;position:relative}
+ .atHome #scene{height:100%;width:auto;min-width:0}
+ .atHome .panel{
+  position:relative;bottom:auto;left:auto;transform:none;width:clamp(224px,27vw,316px);
+  flex:none;height:100%;overflow-y:auto;border-radius:0;box-shadow:none;justify-content:safe center;
+  padding:clamp(12px,2.4vh,24px) max(15px,env(safe-area-inset-right)) clamp(12px,2.4vh,24px) 15px
+ }
+ body.atHome main{background:var(--paper)}
+ .atHome .panel .controls{display:flex;flex-direction:column;gap:clamp(6px,1.8vh,16px);height:auto;min-height:0;max-height:none;justify-content:center}
+ .atHome #choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ .atHome.watch #choices,.atHome[data-mode=run] #choices{display:none}
+ .atHome .panel .controls #digits{font-size:clamp(34px,4.2vw,56px)}
+ .atHome.watch .panel .controls #digits{font-size:clamp(28px,3vw,42px)}
+ .atHome .controls .timeRow{width:100%;flex-wrap:wrap;justify-content:center;row-gap:5px}
+ .atHome #choices button{height:clamp(31px,5.6vh,42px);font-size:15px}
+ .atHome .controls #go{font-size:15px;line-height:1.04;gap:5px;padding:0 6px}
+ .atHome #go svg{flex:none;width:16px}
+ .atHome .focusActions{gap:7px}
+ .atHome[data-mode=run]:not(.visiting) #houseTimer{top:50%;bottom:auto;transform:translateY(-50%)}
+ .atHome.roomExpanded[data-mode=run]:not(.visiting) #houseTimer{top:auto;bottom:14px;transform:none}
+ .atHome.roomExpanded .panel{margin-left:0}
+ .atHome #houseBar{right:auto;gap:8px}
+ .atHome #decorate{font-size:14px}
+ .atHome:not([data-mode=run],.visiting) #scene,.atHome.roomExpanded #scene{border-radius:0 24px 24px 0}
+ .visiting #houseBar{right:12px}
+ .together.atHome #togetherBar{top:calc(14px + var(--safe-top))}
+ .together.atHome:has(#miniAdmin:not([hidden])) #togetherBar{top:calc(10px + var(--safe-top));left:auto;right:10px;transform:none;max-width:45%}
+}
+@media(orientation:landscape) and (max-height:580px){
+ body:not(.atHome) .controls #status{margin-right:92px;max-width:calc(100% - 92px)}
+ #compactHome,#enterHouse{width:37px;height:37px;top:7px;border-radius:12px}
+ #compactHome{right:calc(3.5% + env(safe-area-inset-right) + 44px)}
+}
+@media(orientation:landscape) and (max-height:480px){
+ .atHome #houseBar{top:6px}
+ .atHome.visiting #houseBar{top:auto}
+ .atHome #houseBar button{min-height:36px}
+ .atHome[data-mode=run]:not(.visiting) #houseTimer{width:79px;height:79px;border-radius:23px}
+ #houseTimer svg{width:70px;height:70px}
+ #roomTime{font-size:18px}
+ .atHome #status{font-size:14px}
 }

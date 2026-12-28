@@ -99,3 +99,38 @@ test('Curtains are optional and wallpaper designs remain standalone items',()=>{
   assert.deepEqual(house.settle(id,...point),point);
  }
 });
+
+test('An unfurnished room has no invisible furniture supporting loose items',()=>{
+ const empty=house.layout({});
+ for(const key of Object.keys(house.fittings))assert.equal(empty[key],'');
+ for(const [fixture,x,y,bottom] of [
+  ['writingDesk',205,262,296],['oakSeat',110,350,373],['lounge',860,260,343],
+  ['roundDesk',782,300,360],['bookLedge',192,140,198],['greenLedge',900,130,177]
+ ]){
+  assert.equal(house.fixed(fixture),true);
+  const added=house.move({},fixture,fixture);
+  assert.equal(house.settle('cocoa',x,y,empty)[1],430);
+  assert.equal(house.settle('cocoa',x,y,house.layout(added))[1],bottom);
+  const removed=house.merge([added,house.move(added,fixture,fixture)]);
+  assert.equal(house.settle('cocoa',x,y,house.layout(removed))[1],430);
+ }
+});
+
+test('Guest rooms share furnishings alongside free placement within the existing decor limit',()=>{
+ let records={};
+ for(const [id,,,,,slot] of house.items){
+  if(house.fixed(id))Object.assign(records,house.move(records,slot,id));
+  else Object.assign(records,house.arrange(records,id,[190,450]));
+ }
+ const saved=house.layout(records);
+ const shared=house.shareLayout(records);
+ assert.ok(shared.decor.length<=2400);
+ const guest=house.unpack(shared);
+ for(const key of Object.keys(house.fittings)){
+  assert.ok(!(key in shared));
+  assert.ok(saved[key]);
+  assert.equal(guest[key],saved[key]);
+ }
+ assert.deepEqual(house.readDecor(shared.decor),house.readDecor(saved.decor));
+ assert.equal(house.unpack({decor:'[["fixed","door","writingDesk"]]'}).door,undefined);
+});
