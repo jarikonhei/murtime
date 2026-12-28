@@ -119,6 +119,7 @@ const kittenMotion=(()=>{
   for(const joint of joints)joint(turn,fold);
   move('nearBands',20*turn+11*fold,-6*turn-8*fold);
   // As the chest rolls down, the back of the vest emerges behind the head.
+  transform('wornSuit',`translate(${-3*turn-30*lower**3} ${11*fold*(1-lower)})`);
   transform('foldedVest',`translate(${205+16*fold} 305) scale(${fold}) translate(-205 -305)`);
   tail(curl);
   head(210-16*turn-29*lower,230+7*turn+85*lower-1.6*breath,-4*turn-8*lower+breath);
@@ -257,20 +258,25 @@ const profileMotion=(()=>{
   const ears=[get('Ear0'),get('Ear1')],eyes=[get('Eye0'),get('Eye1')];
   const facing=get('Turn'),bell=get('Bell'),farArm=get('FrontFar');
   const jacket=get('Vest'),panel=jacket?.firstElementChild;
-  const fabric=panel?.querySelector('.fabric'),hem=panel?.querySelector('.hem'),seam=panel?.querySelector('.seam');
+  const part=selector=>panel?.querySelector(selector);
+  const fabric=part('.fabric'),folds=part('.folds'),hem=part('.hem'),seam=part('.backSeam');
+  const print=part('.chestPrint'),near=part('.nearSleeve'),far=part('.farSleeve');
   let lastTurn,lastDir;
-  function wear(turn,bob,dir){
+  function wear(turn,bob,dir,cycle,weight){
    if(!jacket)return;
+   const side=1-turn;
    jacket.setAttribute('transform',`translate(${253-43*turn} ${301+bob}) scale(${1-.14*turn} 1)`);
+   const pose=tailor(suit,turn,dir,weight*strideOffset((cycle+contacts[3])%1));
+   if(near)near.setAttribute('transform',pose.near);
    if(turn===lastTurn&&dir===lastDir)return;
-   const cut=vestCut(turn);
+   far?.setAttribute('transform',pose.far);
+   print.setAttribute('transform',pose.print);
+   const cut=vestCut(turn,suit);
    fabric.setAttribute('d',cut.cloth);
+   folds.setAttribute('d',cut.cloth);
    hem.setAttribute('d',cut.band);
-   seam.setAttribute('opacity',1-turn);
-   seam.setAttribute('transform',`translate(0 18) scale(1 ${1-.42*turn}) translate(0 -18)`);
-   // Wrap the chest print towards the leading shoulder, keeping text readable.
-   const width=(.77+.23*turn)*(suit==='loveTee'?dir:1);
-   panel.lastElementChild.setAttribute('transform',`translate(${10*(1-turn)} 0) scale(${width} 1)`);
+   seam.setAttribute('opacity',side);
+   seam.setAttribute('transform',`translate(${7*turn} 14) scale(1 ${1-.5*turn}) translate(0 -14)`);
    lastDir=dir;lastTurn=turn;
   }
   let frontal=false;
@@ -312,6 +318,11 @@ const profileMotion=(()=>{
     C${ex+15} ${ey-4} ${mx+24} ${my+4} ${sx+18} ${sy-3}`);
   }
   const stride=96,contacts=[.5,.75,0,.25];
+  // Sleeve and paw share the same easing and the same contact phase.
+  function strideOffset(u){
+   const f=Math.max(0,(u-.60)/.40);
+   return .30-u+f*f*(3-2*f);
+  }
   const legs=['BackFar','FrontFar','Back','Front'].map((name,i)=>{
    const group=get(name),front=i%2,far=i<2;
    const hip=front?(far?270:258):144;
@@ -322,7 +333,7 @@ const profileMotion=(()=>{
     const u=(cycle+contacts[i])%1;
     const swing=Math.max(0,(u-.60)/.40);
     const lift=weight*Math.sin(Math.PI*swing)**2;
-    const reach=stride*(.30-u+swing*swing*(3-2*swing));
+    const reach=stride*strideOffset(u);
     const x=hip+(far?13:-9)*(1-weight)+reach*weight;
     const y=(far?383:393)-(front?22:19)*lift;
     const wristY=y-15;
@@ -367,7 +378,7 @@ const profileMotion=(()=>{
    facing.setAttribute('transform',`translate(${86*(1-turn)} ${bob})`);
    bell.style.display=frontal?'none':'';
    tail.setAttribute('transform',`translate(${137+73*turn} ${280+bob}) rotate(${Math.sin(t*2.9)*8+32*turn}) scale(1 ${1-.48*turn}) translate(-137 -280)`);
-   wear(turn,bob,dir);
+   wear(turn,bob,dir,cycle,weight);
    look(t,bob,turn,weight);
    frame=requestAnimationFrame(draw);
   }

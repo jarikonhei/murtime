@@ -176,39 +176,101 @@ const embroidery={
  apron:`<path d="M-36-24L-39 17Q0 31 39 17L36-24H23V-7Q0-2-23-7V-24Z" fill="#fff2d6"/>
   <path d="M-19 1Q0 5 19 1V14Q0 25-19 14Z" fill="#f4ad7f" stroke-width="2.2"/>
   <path d="M0 16C-21 4-6-2 0 6C6-2 21 4 0 16" fill="#d84550" stroke="none"/>`,
- loveTee:`<path d="M-40-26Q0-12 40-26" fill="none" stroke="#d43e5d" stroke-width="6"/>
+ loveTee:`<rect x="-33" y="-16" width="66" height="39" rx="8" fill="#fff6eb" stroke="none"/>
+  <path d="M-40-26Q0-12 40-26" fill="none" stroke="#d43e5d" stroke-width="6"/>
   <text text-anchor="middle" fill="#872140" stroke="none" font-family="Nunito,sans-serif" font-size="13.8" font-weight="1000">${shirtPrint.split(' ').map((word,i)=>`<tspan x="0" y="${-6+i*13}">${word}</tspan>`).join(' ')}</text>`
 };
-// Project the same hem and neckline around the shoulders as the cat turns.
-// The back edge stops halfway along the stomach, ahead of the haunch.
-function vestCut(front){
- const side=1-front;
- const l=-55-4*side,r=55-2*side;
- const neck=-31-31*side;
- const seam=`M${l} 13Q-4 38 ${r} 13`;
+// The near shoulder moves in front of the chest when the cat turns.
+// The two sides of the binding share one lower curve in every pose.
+function vestCut(front,id){
+ const side=1-front,cape=id==='royal',formal=id==='bow'||id==='captain';
+ const flare=cape?12:id==='frog'?5:0;
+ const left=-51-flare-(cape?2:11)*side,right=51+flare+(6-flare)*side;
+ const tip=cape?35:formal?28:23;
+ const l=tip-(cape?7:4)*side,r=tip-14*side;
+ const mid=cape?14:formal?23:34;
+ const curve=(x,y)=>`C${x-6} ${y-22} ${-51-side*6} ${-33-side*23} ${-35-side*15} ${-36-side*28}
+   Q0 ${-28-side*25} 36 ${-36-side*20}Q${right+5} -15 ${right} ${r-9}`;
+ const waist=mid+side*4;
+ const lower=`L${right} ${r}C${right-6} ${r+5} ${32+side*9} ${mid+6+side*8} ${side*17} ${waist}
+  Q-30 ${mid+5-side*6} ${left} ${l}Z`;
+ const start=`M${left} ${l-9}`;
  return {
-  cloth:`M${l} 13Q${l-3} ${-11-22*side} ${-40-9*side} ${neck}Q0 ${neck+10} 39 ${-31-22*side}Q${r+8} -15 ${r} 13L${r-3} 22Q0 46 ${l+3} 22Z`,
-  band:seam+`L${r-3} 22Q0 46 ${l+3} 22Z`
+  cloth:start+curve(left,l)+lower,
+  band:start+`Q-30 ${mid-4-side*6} ${side*17} ${waist-9}
+   C${32+side*9} ${mid-3+side*8} ${right-6} ${r-4} ${right} ${r-9}`+lower
+ };
+}
+const sleeveMarks={
+ bow:'<circle cx="-11" cy="24" r="3" fill="#222e49" stroke="none"/>',
+ captain:'<path d="M-21 11Q0 19 21 11" stroke="#ffd064" stroke-width="3"/><path d="M0-12L3-6L10-5L5 0L6 6L0 3L-6 6L-5 0L-10-5L-3-6Z" fill="#ffe38d" stroke-width="1.6"/>',
+ sailor:'<path d="M-21 13Q0 21 21 13" stroke="#3968ad" stroke-width="4"/><g stroke="#325a98" fill="none" stroke-width="3"><circle cy="-7" r="3"/><path d="M0-4V9M-6 0H6M-10 4Q0 15 10 4"/></g>',
+ honey:'<path d="M-20 1Q0 10 20 1" stroke-width="9"/>',
+ frog:'<path d="M-15 0Q-1-18 12-1Q1 14-15 0Z" fill="#c6f18c" stroke-width="2"/><path d="M-14 0L3-2" stroke-width="2"/>',
+ ranger:'<path d="M-13-9H13V7L0 14L-13 7Z" fill="#ffdd84" stroke-width="2"/><path d="M-8 6L0-6L8 6Z" fill="#446749" stroke="none"/>',
+ apron:'<path d="M-16-5Q0 2 16-5M-19 7Q0 14 19 7" stroke-width="4" stroke="#ffa4a0"/>',
+ loveTee:'<path d="M0 10C-26-5-8-16 0-5C8-16 26-5 0 10" fill="#e45772" stroke="none"/>'
+};
+function cuff(id){
+ const [cloth,trim,ink]=fabrics[id];
+ return `<g stroke="${ink}" stroke-width="3.3">
+  <path d="M-21 18Q-22-6-12-16Q1-25 13-16Q22-6 21 18Q0 27-21 18Z" fill="${cloth}"/>
+  <path d="M-20 15Q-22-5-12-16Q-15-1-10 18" fill="#32172e" opacity=".16" stroke="none"/>
+  <path d="M-21 17Q0 25 21 17L22 26Q3 35-22 26Z" fill="${trim}" stroke-width="2.7"/>
+  <path d="M-14 23Q0 28 15 23" stroke="white" opacity=".46" stroke-width="2" fill="none"/>
+  ${sleeveMarks[id]}
+ </g>`;
+}
+// Distinct details on the part of the back visible when curled up or walking.
+const backDetails={
+ bow:'<path d="M-12-19V18M-6-19V18" stroke="#8495b5" stroke-width="3"/><circle cy="3" cx="4" r="4" fill="#ffdb90"/>',
+ captain:'<path d="M-9-24V27M-2-24V27" stroke="#ffd064" stroke-width="3"/>',
+ sailor:'<path d="M-7-21L13-15V21L-9 13Z" fill="#3464a2"/><path d="M-2-16V8L11 14" stroke="#fff9ed" stroke-width="3"/>',
+ honey:'<path d="M-8-27V24M8-26V25" stroke-width="8"/>',
+ frog:'<path d="M12-20Q-19-19-11 0Q-1 16 13 16" fill="#99dc76"/>',
+ royal:'<path d="M-12-25V24" stroke="#ffcd57" stroke-width="4"/><g transform="translate(2 1) scale(.8)">'+starPath+'</g>',
+ ranger:'<path d="M-5-24V22" stroke-width="9"/><path d="M-5-24V22" stroke-width="5" stroke="#bd7345"/><rect x="-12" y="-3" width="14" height="9" rx="2" fill="#ffe49b"/>',
+ apron:'<path d="M-6-22V24" stroke="#fff1d2" stroke-width="7"/><path d="M-6 0Q-22-19-19 2Q-17 11-6 4Q13 15 9-5Q7-13-6 0" fill="#fff1d2" stroke-width="2"/>',
+ loveTee:sleeveMarks.loveTee
+};
+// Shared by shop icons, the seated cat and every frame of the walking rig.
+function tailor(id,front,dir=1,reach=0){
+ const side=1-front,tee=id==='loveTee',cape=id==='royal';
+ const spread=tee?44:40,sw=tee ? .68 : .84;
+ const nearX=-spread*front-(tee?16:10)*side+17*reach;
+ const width=(cape?1:.86)*front+(cape ? .69 : tee ? .61 : .50)*side;
+ const x=(cape?15:tee?24:28)*side;
+ return {
+  near:`translate(${nearX} ${3-6*side}) rotate(${12-37*reach}) scale(${sw+.24*side} ${1+.14*side})`,
+  far:`translate(${spread-3*side} 3) rotate(-12) scale(${-sw*front} 1)`,
+  // Keep the text readable even when the entire skeleton faces left.
+  print:`translate(${x} ${side*2}) rotate(${-6*side}) scale(${tee?width*dir:width} 1)`
  };
 }
 function vest(id){
- const [cloth,trim,ink]=fabrics[id],cut=vestCut(1);
- return `<g stroke="${ink}" stroke-width="3.8">
+ const pose=tailor(id,1);
+ const [cloth,trim,ink]=fabrics[id],cut=vestCut(1,id),cape=id==='royal';
+ return `<g stroke="${ink}" stroke-width="3.7" fill="none">
   <path class="fabric" fill="${cloth}" d="${cut.cloth}"/>
-  <path class="hem" fill="${trim}" d="${cut.band}" stroke-width="2.7"/>
-  <path d="M-50-8Q-52 10-39 14L-48 12ZM50-8Q52 10 39 14L48 12Z" fill="#39152f" stroke="none" opacity=".21"/>
-  <path d="M-42 23Q0 38 42 23" stroke="white" opacity=".48" stroke-width="1.8" fill="none"/>
-  <g class="seam" opacity="0">
-   <path d="M-39-55Q-60-17-44 17L-36 19Q-54-16-30-55Z" fill="${trim}" stroke-width="2.6"/>
-   <path d="M-30-31Q-38-11-28 15" fill="none" stroke-width="2.2" stroke-dasharray="3 5" opacity=".54"/>
+  <path class="folds" fill="url(#clothLight)" d="${cut.cloth}" stroke="none"/>
+  <path class="hem" fill="${trim}" d="${cut.band}" stroke-width="2.5"/>
+  <g class="backSeam" opacity="0">
+   <path d="M-49-58Q-65-29-57 18L-50 20Q-59-18-42-57Z" fill="${trim}" stroke-width="2.5"/>
+   <use href="#back-${id}" transform="translate(-39 -24) rotate(6)"/>
   </g>
-  <use href="#stitch-${id}"/>
+  ${cape?`<path d="M-59 24L-39-5L-41 19L-19 9M58 16L37-5L41 14L24 9" fill="#841936" stroke="none"/>`:
+   `<use class="farSleeve" href="#sleeve-${id}" transform="${pose.far}"/>
+    <use class="nearSleeve" href="#sleeve-${id}" transform="${pose.near}"/>`}
+  <use class="chestPrint" href="#stitch-${id}" transform="${pose.print}"/>
  </g>`;
 }
 const outfitArt=[
+ '<linearGradient id="clothLight"><stop stop-color="#241534" stop-opacity=".28"/><stop offset=".38" stop-color="#fff" stop-opacity=".04"/><stop offset=".7" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#35162a" stop-opacity=".19"/></linearGradient>',
  svgArt('classic','<path d="M151 312Q210 334 269 312L264 331Q210 355 156 331Z" fill="#38947d"/><circle cx="210" cy="343" r="19" fill="#ffca48"/><path d="M210 362V351M203 334L199 340"/>'),
  ...Object.keys(fabrics).map(id=>
-  `<g id="stitch-${id}" stroke="${fabrics[id][2]}" stroke-width="3">${embroidery[id]}</g>`+
+  `<g id="stitch-${id}" stroke="${fabrics[id][2]}" stroke-width="3">${embroidery[id]}</g>
+   <g id="back-${id}" fill="none" stroke="${fabrics[id][2]}" stroke-width="2.5">${backDetails[id]}</g>`+
+  (id==='royal'?'':`<g id="sleeve-${id}">${cuff(id)}</g>`)+
   svgArt(id,`<g transform="translate(210 333)">${vest(id)}</g>`))
 ];
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -772,6 +834,7 @@ document.getElementById('accessories').innerHTML=eyeArt+skyArt+capArt.join('')+o
 function fitClothes(land,suit,hat){
  land.dataset.suit=suit;
  land.dataset.hat=hat;
+ land.querySelector('#backPrint')?.setAttribute('href',fabrics[suit]?'#back-'+suit:'');
  const fabric=fabrics[suit];
  for(const [i,name] of ['--vest','--vest-trim','--vest-ink'].entries()){
   if(fabric)land.style.setProperty(name,fabric[i]);else land.style.removeProperty(name);
