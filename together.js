@@ -82,7 +82,7 @@ function createDuo(t,ui){
   try{
    const home=(await api.getDocFromServer(api.doc(db,'homes',uid))).data();
    if(owner!==client||!home||document.hidden||!ui.available()||find(uid)?.duo?.id!==id||!live(link)||Date.now()-d.at.toMillis()>30000)throw Error();
-   ui.start({uid,name:ui.name(uid),home,host:d.host===client.uid,id,watch:watch(d),minutes:d.minutes,at:d.at.toMillis()});
+   ui.start({client,ref:link.ref,uid,name:ui.name(uid),home,host:d.host===client.uid,id,watch:watch(d),minutes:d.minutes,at:d.at.toMillis()});
   }catch{note('duoError')}
   finally{joining='';render()}
  }

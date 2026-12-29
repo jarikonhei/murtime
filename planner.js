@@ -76,6 +76,7 @@ function createPlanner({t,read,write,googleWrite,selectHome,onComplete,onPageCha
   lists=new Map([['inbox',t('myTasks')]]);
   for(const row of live.filter(x=>x.kind==='list').sort((a,b)=>a.created-b.created))lists.set(row.id,row.google?'Google · '+row.title:row.title);
   tasks=live.filter(x=>x.kind==='task').map(x=>lists.has(x.list)?x:{...x,list:'inbox'});
+  window.studyAlerts?.tasks(tasks,today());
   active=tasks.find(x=>x.id===data.working&&!x.completed);
   const banner=$('working');
   banner.hidden=!active;

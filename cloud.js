@@ -56,6 +56,9 @@ const studyCloud=(()=>{
    }
    const source=client.source(user.uid,byUser);
    if(!source){
+    // A restored Google session may still need consent to upload local history.
+    // Keep requests available without importing guest progress.
+    if(source==='')client.friends({api:dbApi,db,uid:user.uid});
     state(source===''?'confirmSync':'wrongProfile');
     return;
    }
@@ -67,6 +70,7 @@ const studyCloud=(()=>{
     ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
    let ready=false,failed=false,lastSent='',confirmed='',others='';
    const fail=error=>{
+    if(id!==generation)return;
     failed=true;
     state(error.code==='permission-denied'?'cloudBlocked':'syncError');
    };

@@ -68,13 +68,14 @@ function effect(kind){
   osc.start(t);osc.stop(t+.66);
  });
 }
-function touchKitten(reaction){
+function touchKitten(reaction,local=true){
  const kitten=$('kitten');
  if(recovery().left||kitten.dataset.reaction===reaction)return;
  if(kitten.dataset.reaction&&kitten.dataset.reaction!=='purr'&&reaction!=='purr')return;
  stopReaction();
  stopAct();
  kitten.dataset.reaction=reaction;
+ if(local&&visitor?.id)livePair.tap(true,reaction);
  reactionTimer=setTimeout(()=>delete kitten.dataset.reaction,reaction==='purr'?3100:950);
  playKitten(reaction);
 }
@@ -843,7 +844,7 @@ function startDuo(pair){
     startedAt:pair.at,end:pair.watch?null:pair.at+pair.minutes*minute,extensions:{},awayUntil:0,mode:'run',interrupted:false};
  if(!save()){s=previous;throw Error('save')}
  document.body.classList.remove('fall');
- partner=pair;
+ partner=pair;livePair.start(pair);
  if(pair.demo){visitor=pair;setRoomControls(false);speech.dismiss()}
  else enterRoom(pair);
  effect('start');update();
@@ -851,7 +852,7 @@ function startDuo(pair){
 function stopDuo(){
  if(!s.duo)return;
  const {id,plan}=s.duo;
- delete s.duo;partner=null;
+ livePair.close();delete s.duo;partner=null;
  Object.assign(s,plan);
  if(visitor?.id===id)visitor=null;
  if(!testing)friends.finish(id);
@@ -1028,12 +1029,15 @@ function syncNavigation(){
   else button.removeAttribute('aria-current');
  }
 }
-function navigate(page){
+window.addEventListener('murtimeAgenda',e=>{
+ if(['today','deadlines'].includes(e.detail))navigate('planner',e.detail);
+});
+function navigate(page,view){
  if($('navigation').inert||$('pEditor').open)return;
  if(currentSheet)closeSheet();
  planner.close();
  if(shopping&&page!=='shop')exitShop()
- if(page==='planner')planner.show();
+ if(page==='planner')planner.show(view);
  else if(page==='shop'){if(!shopping)openShop()}
  else if(tabPages.includes(page))openSheet(page);
  else syncNavigation();
@@ -1087,12 +1091,16 @@ function profileStats(el,data){
  }
  if(data.week==null)return;
  const days=document.createElement('div'),end=new Date(data.last+'T12:00:00');
+ const label=document.createElement('strong');
+ label.className='weekTitle';label.textContent=t('weekCats');
+ el.append(label);
  days.className='catDays';days.setAttribute('aria-label',t('weekCats'));
  for(let i=6;i>=0;i--){
   const date=dateAt(new Date(),-i),day=document.createElement('div'),mark=document.createElement('b');
   const diff=Math.round((end-date)/86400000);
   const done=diff>=0&&diff<7&&(data.week&(1<<diff));
   mark.textContent=done?'✓':date.getDate();
+  if(i===0)day.setAttribute('aria-current','date');
   day.title=key(date);day.classList.toggle('studied',!!done);
   day.append(date.toLocaleDateString(s.lang,{weekday:'short'}),mark);days.append(day);
  }
@@ -1414,7 +1422,8 @@ let zoomIndex=0;
 function scaleScene(){
  const factor=compact&&!shopping?[1,1.15,1.3][zoomIndex]:1;
  $('sceneZoom').querySelector('span').textContent=factor+'×';
- if(inside||shopping){room.setZoom(factor);return}
+ $('sceneZoom').hidden=inside||shopping;
+ if(inside)return;
  for(const el of [$('vista'),$('flowers')]){
   el.setAttribute('preserveAspectRatio',compact?'xMidYMid slice':'none');
   el.setAttribute('viewBox',[(420-420/factor)/2,(480-480/factor)/2,420/factor,480/factor].join(' '));
@@ -1466,6 +1475,28 @@ const otherCat=document.createElement('div');
 otherCat.id='otherCat';otherCat.setAttribute('aria-hidden','true');
 const shadow=otherCat.attachShadow({mode:'open'});
 const restingStage=$('catStage').cloneNode(true);
+let peerTimeout;
+function reactPair(mine,reaction){
+ if(!visitor?.id||shopping)return;
+ if(mine){touchKitten(reaction,false);return}
+ if(visitor.dead)return;
+ const node=shadow.getElementById('kitten');
+ if(!node)return;
+ clearTimeout(peerTimeout);
+ node.dataset.reaction=reaction;
+ peerTimeout=setTimeout(()=>delete node.dataset.reaction,reaction==='purr'?3000:960);
+}
+const livePair=createLivePair(t,{
+ cat:mine=>mine?$('headPose'):shadow.getElementById('headPose'),
+ react:reactPair
+});
+shadow.addEventListener('click',e=>{
+ if(!visitor?.id||visitor.dead||shopping)return;
+ const head=shadow.getElementById('head');
+ const y=new DOMPoint(e.clientX,e.clientY).matrixTransform(head.getScreenCTM().inverse()).y;
+ const reaction=e.target.id==='nose'?'sneeze':y<=224?'purr':'meow';
+ reactPair(false,reaction);livePair.tap(false,reaction);
+});
 function placePair(){
  if(!visitor||shopping)return;
  const land=$('land'),pan=$('housePan'),cat=$('catStage');
@@ -1513,7 +1544,7 @@ function renderPartner(inRoom){
   land.querySelector('defs').append($('paw').cloneNode(true));
   frame.append(land);shadow.append(frame);
   const css=document.createElement('style');
-  css.textContent='#land{position:static!important;display:block;width:100%!important;height:100%!important;transform:none!important}div{width:100%;height:100%}#butterfly,#joy,div:not([data-mode=idle]) #book{display:none!important}[data-mode=dead]{filter:grayscale(1)}';
+  css.textContent='#kitten{pointer-events:visiblePainted;cursor:pointer}#kitten[data-reaction=meow]{animation:peerJump .8s}#kitten[data-reaction=sneeze] #head{animation:achoo .72s}@keyframes peerJump{45%{transform:translateY(-28px)}}#land{position:static!important;display:block;width:100%!important;height:100%!important;transform:none!important}div{width:100%;height:100%}#butterfly,#joy,div:not([data-mode=idle]) #book{display:none!important}[data-mode=dead]{filter:grayscale(1)}';
   shadow.append(css);
  }
  const outfit={};
@@ -1645,7 +1676,7 @@ function choose(item){
  $('earning').hidden=!!caption||decor;
  $('decorTools').hidden=!decor;
  $('editDecor').setAttribute('aria-pressed',String(editingRoom));
- dress(decor?progress().wearing:{...progress().wearing,[category]:item[0]});
+ dress(decor?progress().wearing:{...progress().wearing,[category]:item?.[0]??progress().wearing[category]});
  if(!item){
   $('purchase').disabled=true;$('purchase').textContent=t('pickDecor');
   return;
@@ -1676,6 +1707,10 @@ $('editDecor').onclick=()=>{
  editingRoom=!editingRoom;
  choose(selection);
 };
+$('collection').onclick=()=>{
+ $('collection').setAttribute('aria-pressed',String($('collection').getAttribute('aria-pressed')!=='true'));
+ showSection(category);
+};
 let openColors='';
 function showSection(key,keepPosition=false){
  if(!keepPosition)openColors='';
@@ -1687,18 +1722,26 @@ function showSection(key,keepPosition=false){
  const profile=progress();
  const gift=(profile.giftUnlocked||(profile.pairUnlocked&&key!=='suit'))&&giftSet[key];
  const slot=$('roomFilter').value;
- const items=key==='interior'?catHouse.items.filter(i=>!slot||(slot==='furniture'?Object.hasOwn(catHouse.fittings,i[5])&&!['frame','door','mat'].includes(i[5]):slot==='objects'?!catHouse.fixed(i[0])&&i[5]!=='wall':slot===i[5])).flatMap(item=>{
+ const ownedOnly=$('collection').getAttribute('aria-pressed')==='true';
+ let items=key==='interior'?catHouse.items.filter(i=>!slot||(slot==='furniture'?Object.hasOwn(catHouse.fittings,i[5])&&!['frame','door','mat'].includes(i[5]):slot==='objects'?!catHouse.fixed(i[0])&&i[5]!=='wall':slot===i[5])).flatMap(item=>{
   const id=item[0],base=catHouse.baseId[id];
   if(!base)return [item];
   if(base!==id)return [];
   const group=catHouse.variants[base].map(k=>catHouse.items.find(i=>i[0]===k));
   if(base===openColors)return group;
+  if(ownedOnly&&!group.some(owned))return [];
   return [group.find(i=>i===selection&&keepPosition)||group.find(i=>placed(profile,i))||group.find(owned)||item];
  }):catalog[key].filter(item=>![belgorod,belgorod2].includes(item)||profile.belgorodUnlocked||owned(belgorod)||owned(belgorod2));
  if(gift)items.unshift(gift);
+ if(ownedOnly)items=items.filter(owned);
+ if(!items.length){
+  const empty=document.createElement('p');
+  empty.textContent=t('noItems');$('shelf').append(empty);
+ }
  for(const item of items){
   const [id,cost]=item, b=document.createElement('button'),active=placed(profile,item);
   b.dataset.id=id;
+  b.classList.toggle('forSale',!owned(item));
   if(item===gift)b.className='giftItem';
   const price=active?'<span class="check">✓</span>':item===gift?t('gift'):owned(item)?t('owned'):priceMarkup(item);
   b.innerHTML=(key==='interior'?catHouse.thumb(item):icon(id))+'<span>'+itemName(item)+'</span><small>'+price+'</small>';
@@ -1721,7 +1764,8 @@ function showSection(key,keepPosition=false){
 }
 function openShop(edit=false){
  $('roomFilter').value='';
- drafts.clear();editingRoom=edit;
+ drafts.clear();editingRoom=true;
+ $('collection').setAttribute('aria-pressed','false');
  if(edit)category='interior';
  speech.dismiss();
  stopAct();
@@ -1900,7 +1944,7 @@ const friends=createFriends(t,{
   if(partner?.demo)return;
   if(partner&&!links.some(l=>l.duo?.id===partner.id)){
    if(visitor?.id===partner.id)visitor=null;
-   partner=null;
+   livePair.close();partner=null;
    if(!shopping)dress(progress().wearing);
   }
   if(!visitor)return;

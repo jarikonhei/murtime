@@ -644,7 +644,6 @@ const catHouse=(()=>{
    front.querySelector('.hourHand')?.setAttribute('transform','rotate('+(date.getHours()*30+m/2)+')');
    front.querySelector('.minuteHand')?.setAttribute('transform','rotate('+m*6+')');
   }
-  let magnification=1;
   function resize(){
    if(!shown)return;
    const width=pan.clientWidth,height=pan.clientHeight;
@@ -652,8 +651,8 @@ const catHouse=(()=>{
    const editor=mode==='edit'||mode==='preview';
    const wide=width>=700||width/height>=1.45||editor&&width>=630&&width/height>=1;
 
-   const w=(wide?width:Math.max(width,height*1000/560))*magnification;
-   zoom=Math.min(w/1000,height*magnification/560);
+   const w=(wide?width:Math.max(width,height*1000/560));
+   zoom=Math.min(w/1000,height/560);
    // Put the additional height of a tall editor below the floor instead of cropping the desk.
    const top=Math.max(-120,(560-height/zoom)/2);
    stage.style.width=w+'px';
@@ -838,7 +837,7 @@ const catHouse=(()=>{
    clock(new Date());
    if(entering&&(mode==='owner'||mode==='guest'))focus('');
   }
-  return {show,hide,focus,clock,setZoom(n){if(n!==magnification){magnification=n;resize()}},burning:()=>shown&&lit()&&!!slots.querySelector('[data-piece=hearth]')};
+  return {show,hide,focus,clock,burning:()=>shown&&lit()&&!!slots.querySelector('[data-piece=hearth]')};
  }
  // Avoid legacy items, freely placed objects and the fixed desk lamp.
  function restSpots(home){

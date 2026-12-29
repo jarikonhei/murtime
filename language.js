@@ -1,6 +1,21 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ friendSent:['Request delivered to the account','Заявка отправлена','Solicitud enviada'],
+ friendExisting:['Already in your list','Уже в списке друзей','Ya está en tu lista'],
+ friendIncoming:['Accept the request below','Прими встречную заявку ниже','Acepta la solicitud de abajo'],
+ friendDenied:['Request denied. Check the code and Firestore rules.','Сервер отклонил заявку. Проверь код и правила Firestore.','Revisa el código y las reglas de Firestore.'],
+ friendSending:['Sending…','Отправляем…','Enviando…'],
+ sayNow:['Send a phrase','Сказать фразу','Enviar una frase'],
+ linking:['Connecting the cats…','Соединяем котиков…','Conectando…'],
+ linkFailed:['No direct connection. Tap to retry.','Нет прямой связи. Нажми для повтора.','Sin conexión. Toca para reintentar.'],
+ linkRules:['Update Firebase rules to connect the cats','Для связи котиков обнови правила Firebase','Actualiza las reglas de Firebase'],
+ liveNote:['Phrases go directly to your friend. No chat history.','Фразы идут прямо другу, без истории.','Frases directas sin historial.'],
+ fastPhrases:[['You’ve got this!','Five more minutes?','Almost done!','Break?','Great job!','Meow!'],['Ты справишься!','Ещё пять минут?','Почти готово!','Перерыв?','Молодец!','Мяу!'],['¡Tú puedes!','¿Cinco minutos más?','¡Ya casi!','¿Pausa?','¡Genial!','¡Miau!']],
+ dragHint:['Drag objects in the room','Перетаскивай предметы в комнате','Arrastra objetos en la habitación'],
+ inventory:['My items','Мои вещи','Mis objetos'],
+ purchaseList:['All items','Все вещи','Todos'],
+
  duoTitle:['Study together','Учимся вместе','Estudiar juntos'],
  sceneZoom:['Zoom background','Масштаб фона','Ampliar fondo'],
  duoHint:['Timer or stopwatch · invitation valid for 2 min. Keep Murtime open.','Таймер или секундомер · приглашение на 2 мин. Оставьте Муртайм открытым.','Temporizador o cronómetro · invitación válida 2 min. Mantén Murtime abierto.'],
@@ -34,6 +49,8 @@ const words = {
  corner:["By the wall","У стены","Junto a la pared"],
  editRoom:["Decorate","Обустроить","Decorar"],
  editing:["Edit","Правка","Editar"],
+ myItems:['My collection','Моя коллекция','Mi colección'],
+ noItems:['Nothing here yet','Здесь пока пусто','Todavía no hay artículos'],
  chooseSpot:['Drag items around the room','Перетаскивай предметы в комнате','Arrastra los objetos en la habitación'],
  previewDecor:["Select an item to preview it","Выбери предмет для примерки","Elige un artículo para verlo en la habitación"],
  expandTimer:["Focus controls","Управление занятием","Controles de estudio"],
@@ -98,7 +115,7 @@ const words = {
  accept:['Accept','Принять','Aceptar'],
  removeFriend:['Remove','Удалить','Eliminar'],
  friendError:['Friends unavailable. Check your connection and Firestore rules.','Друзья недоступны. Проверь подключение и правила Firestore.','Amigos no disponibles. Comprueba la conexión y las reglas de Firestore.'],
- invalidCode:['Check the code or existing requests.','Проверь код и уже отправленные заявки.','Comprueba el código y las solicitudes existentes.'],
+ friendInvalid:['Check the code or existing requests.','Проверь код и уже отправленные заявки.','Comprueba el código y las solicitudes existentes.'],
 
  navigation:['Navigation','Навигация','Navegación'],
  home:['Home','Главная','Inicio'],

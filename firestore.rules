@@ -4,8 +4,11 @@ service cloud.firestore {
     function signed() {
       return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
+    function pairKey(a,b) {
+      return a + ((a.matches('.*_.*') || b.matches('.*_.*')) ? '~' : '_') + b;
+    }
     function linked(a,b) {
-      let key = a + '_' + b;
+      let key = pairKey(a,b);
       return exists(/databases/$(database)/documents/links/$(key))
         && get(/databases/$(database)/documents/links/$(key)).data.accepted == true;
     }
@@ -17,10 +20,10 @@ service cloud.firestore {
         let d = request.resource.data;
         return d.keys().hasOnly(['members','names','accepted'])
           && d.members is list && d.members.size() == 2
-          && d.members[0].matches('^[A-Za-z0-9]{10,128}$')
-          && d.members[1].matches('^[A-Za-z0-9]{10,128}$')
+          && d.members[0].matches('^[A-Za-z0-9_-]{10,128}$')
+          && d.members[1].matches('^[A-Za-z0-9_-]{10,128}$')
           && d.members[0] != d.members[1]
-          && key == d.members[0] + '_' + d.members[1]
+          && key == pairKey(d.members[0],d.members[1])
           && d.names is list && d.names.size() == 2
           && d.names[0] is string && d.names[0].size() <= 30 && d.names[0].size() > 0
           && d.names[1] is string && d.names[1].size() <= 30;
@@ -49,12 +52,33 @@ service cloud.firestore {
       allow create: if signed() && valid()
         && request.resource.data.members[0] == request.auth.uid
         && request.resource.data.accepted == false && request.resource.data.names[1] == ''
-        && !exists(/databases/$(database)/documents/links/$(request.resource.data.members[1] + '_' + request.auth.uid));
+        && !exists(/databases/$(database)/documents/links/$(pairKey(request.resource.data.members[1],request.auth.uid)));
       allow update: if member() && valid()
         && resource.data.members[1] == request.auth.uid && !resource.data.accepted
         && request.resource.data.members == resource.data.members
         && request.resource.data.names[0] == resource.data.names[0]
         && request.resource.data.names[1].size() > 0 && request.resource.data.accepted == true;
+    }
+    // Only the two session participants can exchange WebRTC descriptions.
+    // No chat, audio, video or reaction payloads are written to Firestore.
+    match /links/{pair}/sessions/{sid}/handshake/{uid} {
+      function current() {
+        return get(/databases/$(database)/documents/links/$(pair)).data;
+      }
+      function joined(d) {
+        return signed() && d.accepted && request.auth.uid in d.members &&
+          uid in d.members && sid == d.duo.id && d.duo.running && d.duo.at + duration.value(3,'m') > request.time;
+      }
+      function signal(d,s) {
+        return joined(d) && request.auth.uid == uid
+          && s.keys().hasOnly(['session','sdp','at','type'])
+          && s.at == request.time && s.session == d.duo.id
+          && s.type == (d.duo.host == uid ? 'offer' : 'answer')
+          && s.sdp is string && s.sdp.size() <= 16384 && s.sdp.size() >= 64;
+      }
+      allow get: if joined(current());
+      allow create,update: if signal(current(),request.resource.data);
+      allow delete: if signed() && request.auth.uid == uid;
     }
     match /profiles/{uid} {
       function validProfile(d) {

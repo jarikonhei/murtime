@@ -327,7 +327,7 @@
  <button id="quickDecor" data-label="editRoom"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="15" height="8" rx="2" fill="currentColor" stroke="none"/><path d="M17 7h4v6l-11 2v5"/></svg></button>
 </div>
 <div id="spotCaption" role="status"></div>
-<div id="togetherBar" hidden><span class="duoMark"><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg></span><span id="duoName"></span></div><div id="houseBar">
+<div id="togetherBar" hidden><span class="duoMark"><svg><use href="#paw"/></svg><svg><use href="#paw"/></svg></span><span id="duoName"></span><button id="sayNow" data-label="sayNow"><svg viewBox="0 0 24 24"><path d="M5 18Q2 17 2 12V8Q2 3 8 3H16Q22 3 22 9V12Q22 18 16 18H11L5 22Z"/><path d="M8 11h.2M12 11h.2M16 11h.2"/></svg></button></div><div id="houseBar">
  <button id="fullHome" data-label="fullHome"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
  <button id="sceneZoom" data-label="sceneZoom"><svg viewBox="0 0 24 24" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg><span>1×</span></button>
  <button id="miniAdmin" hidden data-text="adminButton"></button>
@@ -344,6 +344,7 @@
 <button id="exitShop" class="circle" data-label="back"><svg viewBox="0 0 24 24"><path d="M14 5L7 12L14 19"/></svg></button>
 <strong id="shopTitle" data-text="shop"></strong>
 <button id="shieldButton" data-label="shields"><svg><use href="#shield"/></svg><span id="stock">1</span><span aria-hidden="true">+</span></button>
+<button id="collection" class="circle" aria-pressed="false" data-label="myItems"><svg viewBox="0 0 24 24"><path d="M5 4h14v17l-7-5-7 5Z"/><path d="m9 10 2 2 4-4"/></svg></button>
 <button id="lighting" class="circle"><svg viewBox="0 0 24 24"><path id="luna" d="M21 14A9.4 9.4 0 0 1 10 3A9.4 9.4 0 1 0 21 14Z"/><g id="sol"><circle cx="12" cy="12" r="4.5"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.4 6.4M17.6 17.6L19 19M5 19L6.4 17.6M17.6 6.4L19 5"/></g></svg></button>
 <button id="streakButton" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#flame"/></svg><b id="streakValue">0</b></button>
 <button id="deathButton" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#ghost"/></svg><b id="deaths">0</b></button>
@@ -586,7 +587,7 @@
   <div id="friendTools" hidden>
    <small data-text="sharing"></small>
    <button id="myCode"></button>
-   <form id="invite"><input id="friendCode" autocomplete="off" spellcheck="false" autocapitalize="off" required maxlength="128" data-label="friendCode"><button data-text="sendInvite"></button></form>
+   <form id="invite"><input id="friendCode" autocomplete="off" spellcheck="false" autocapitalize="off" required maxlength="256" data-label="friendCode"><button data-text="sendInvite"></button></form>
    <div id="duoInbox"></div><div id="friendList"></div>
   </div>
 </div>
@@ -730,6 +731,11 @@
 <script src="room.js"></script>
 <script src="truffle.js"></script>
 <script src="firebase-config.js"></script>
+<dialog id="phrases"><div class="phraseTop"><strong data-text="sayNow"></strong><button id="closePhrases" data-label="cancel">×</button></div>
+ <button id="liveState" aria-live="polite"></button><div id="fastPhrases"></div>
+ <form id="phraseForm" autocomplete="off"><input id="lineText" maxlength="64" required autocomplete="off" spellcheck="false" data-label="sayNow"><button type="submit" data-label="sendInvite">➤</button></form>
+</dialog><div class="duoBubble" id="ownWords" hidden></div><div class="duoBubble" id="theirWords" hidden></div>
+<script src="live-pair.js"></script>
 <script src="together.js"></script>
 <script src="friends.js"></script>
 <script src="cloud.js"></script>
