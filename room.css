@@ -30,7 +30,7 @@ body:not(.atHome) .controls #status{max-width:calc(100% - 100px);text-align:cent
 .houseScene :is(#flowers,#rug,#butterfly){display:none!important}
 .houseScene #scene,.atHome main{background:#813e2b}
 .night.houseScene #scene,.night.atHome main{background:#402339}
-#houseBar,#houseTimer,.shopping :is(#enterHouse,#compactHome),.atHome :is(#compactHome,header,#navigation,#drawerClip,#enterHouse,#working,#speech,#progress),
+#houseBar,#houseTimer,.shopping :is(#enterHouse,#compactHome),.atHome :is(#compactHome,header,#navigation,#drawerClip,#enterHouse,#working,#progress),
 .visiting .panel,.visiting #decorate,.atHome[data-mode=run]:not(.roomExpanded) .panel{display:none}
 .atHome main{display:flex;flex-direction:column;padding:0}
 .atHome #scene{flex:1;min-height:0;width:100%;margin:0}
@@ -294,3 +294,7 @@ body:not(.atHome) .controls #status{max-width:calc(100% - 100px);text-align:cent
  .shopping header #shopTitle{font-size:clamp(15px,4.7vw,20px)}
 }
 @media(max-width:359px){.shopping header #shopTitle{display:none}.shopping header{justify-content:space-between}}
+
+.houseScene #speech{z-index:3;max-width:min(78%,310px)}
+#speech:after{left:calc(50% + var(--tip,0px))}
+.houseScene #housePan{isolation:isolate}

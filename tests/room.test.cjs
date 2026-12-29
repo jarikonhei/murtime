@@ -163,3 +163,39 @@ test('A cat only naps on installed furniture with an unoccupied surface',()=>{
  assert.equal(house.restSpots({...room,deskKit:'deskKit'}).length,2);
  assert.equal(house.restSpots({...room,deskKit:'deskKit',decor:'[["bearToy",880,343],["cocoa",780,360]]'}).length,0);
 });
+
+test('Floor and wall panels swap together and travel to guests independently of wallpaper',()=>{
+ const styles=house.items.filter(row=>row[5]==='finish');
+ assert.equal(styles.length,6);
+ let state=house.move({},'wallpaper','fernPaper');
+ for(const [id] of styles){
+  state=house.merge([state,house.move(state,'finish',id)]);
+  const shared=house.shareLayout(state);
+  assert.equal(shared.finish,undefined);
+  assert.equal(house.unpack(shared).finish,id);
+  assert.equal(house.unpack(shared).wallpaper,'fernPaper');
+ }
+ assert.equal(house.unpack({decor:'[["fixed","finish","guitar"]]'}).finish,undefined);
+});
+
+test('An unhurried trip ends in a new seat and the next trip starts there',()=>{
+ let raf,tick,now=0;
+ const pet={dataset:{}},cat={setAttribute(){},classList:{add(){},remove(){}}};
+ const motion={stop(){},show(){},play(){}};
+ const scope={catHouse:house,document:{getElementById:id=>({catStage:cat,pet,housePan:{addEventListener(){}}})[id]},
+  profileMotion:motion,kittenMotion:motion,performance:{now:()=>now},Date:{now:()=>now},
+  requestAnimationFrame:f=>{raf=f},cancelAnimationFrame(){},setInterval:f=>{tick=f}};
+ const create=require('node:vm').runInNewContext(source.slice(source.indexOf('function createRoaming'))+';createRoaming',scope);
+ const tour=create({eligible:()=>true,home:()=>({}),quiet(){}});
+ const start=tour.seatX;
+ now=104000;tick();assert.equal(tour.active,false);
+ now=261000;tick();assert.equal(tour.active,true);
+ now+=3000;raf(now);assert.ok(tour.active);
+ now+=30000;raf(now);assert.equal(tour.active,false);
+ const second=tour.seatX;
+ assert.ok(Math.abs(second-start)>145);
+ tour.begin();assert.equal(tour.seatX,second);
+ now+=30000;raf(now);
+ assert.notEqual(tour.seatX,start);
+ assert.notEqual(tour.seatX,second);
+});

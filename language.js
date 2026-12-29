@@ -55,6 +55,7 @@ const words = {
  previewDecor:["Select an item to preview it","Выбери предмет для примерки","Elige un artículo para verlo en la habitación"],
  expandTimer:["Focus controls","Управление занятием","Controles de estudio"],
  garland:["String lights","Гирлянды","Guirnaldas"],
+ finish:["Floor & panels","Пол и панели","Suelo y paneles"],
  wallpaper:["Wallpaper","Обои","Papel pintado"],
  deskArt:["Above the desk","Над столом","Sobre el escritorio"],
  desk:["Desk","Письменный стол","Escritorio"],

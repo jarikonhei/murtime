@@ -36,7 +36,7 @@ function createLivePair(t,{cat,react}){
   lastIn=Date.now();
   const kind=raw[0],value=raw.slice(1);
   if(kind===':'&&value.trim()&&value.length<=64)show(false,value);
-  if((kind==='+'||kind==='-')&&reactions.includes(value))react(kind==='-',value);
+  if(kind==='+'&&reactions.includes(value))react(value);
  }
  function drop(){
   const c=connection;connection=null;
@@ -130,5 +130,5 @@ function createLivePair(t,{cat,react}){
  $('housePan').addEventListener('scroll',move,{passive:true});
  window.addEventListener('resize',move);
  window.addEventListener('pagehide',close);
- return {start,close,tap:(mine,value)=>send((mine?'+':'-')+value)};
+ return {start,close,tap:value=>send('+'+value)};
 }

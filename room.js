@@ -10,7 +10,7 @@ const catHouse=(()=>{
   standingLamp:[699,139,160,262],
   oakClock:[46,70,96,96],
   deskKit:[42,190,141,120],
-  mat:[260,365,470,130],frame:[332,96,228,207],door:[615,149,116,218]
+  finish:[0,268,1000,292],mat:[260,365,470,130],frame:[332,96,228,207],door:[615,149,116,218]
  };
  const items=[
   ['fjordDesk',18,'Nordic desk','Сканди','Escritorio nórdico','writingDesk'],
@@ -58,6 +58,12 @@ const catHouse=(()=>{
   ['roseLights',12,'Berry lights','Ягодные','Frutos rojos','garland'],
   ['mintLights',12,'Mint lights','Мятные','Menta','garland'],
   ['rainbowLights',15,'Rainbow lights','Радужные','Arcoíris','garland'],
+  ['sageOak',16,'Sage oak','Шалфей и дуб','Roble salvia','finish'],
+  ['tideFloor',16,'Sea glass','Морская мозаика','Mosaico marino','finish'],
+  ['roseFloor',17,'Rosewood','Розовая вишня','Cerezo rosa','finish'],
+  ['moonFloor',19,'Starlight','Звёздный зал','Salón estelar','finish'],
+  ['amberFloor',15,'Amber','Янтарь','Ámbar','finish'],
+  ['alpineFloor',17,'Mountain pine','Горная сосна','Pino alpino','finish'],
   ['sailPaper',16,'Little sails','Парусники','Veleros','wallpaper'],
   ['citronPaper',15,'Lemon grove','Лимоны','Limonero','wallpaper'],
   ['sakuraPaper',17,'Cherry blossom','Цветение','Cerezos','wallpaper'],
@@ -375,10 +381,56 @@ const catHouse=(()=>{
   const slot=item[5];
   return ['corner','sill','wall','floor'].includes(slot)?spaces[slot].slice(2):[92,78];
  }
+ // The shop swatch and the room use the same moulding and parquet artwork.
+ const finishes={
+  sageOak:    ['#385c54','#75a690','#b2cdae','#ffe4af','#dca268','#ac6841','leaf','chevron'],
+  tideFloor:  ['#265477','#65a8b3','#c8eddf','#ffefd1','#8db8bd','#528894','wave','tile'],
+  roseFloor:  ['#7d475a','#cc7d8a','#f4c1be','#ffe9c4','#e2ac8c','#b57668','bloom','plank'],
+  moonFloor:  ['#352f53','#545883','#8185ba','#ffdb88','#686083','#423954','star','diamond'],
+  amberFloor: ['#8a4b32','#ca8241','#f1b953','#fff2bc','#df914a','#ae5936','sun','tile'],
+  alpineFloor:['#374a61','#638398','#acc2c7','#ffdeb3','#b38970','#835345','peak','chevron']
+ };
+ function finishArt(id,mini=false){
+  const [edge,panel,inset,trim,wood,dark,token,cut]=finishes[id];
+  const badge={
+   leaf:'M0 14Q-19 7-16-10Q-1-9 0 6Q1-13 17-14Q18 3 0 14Z',
+   wave:'M-24 3Q-12-9 0 0T24-4Q13 13 0 6T-24 8Z',
+   bloom:'M0-4C-14-27-24-3-7 0C-31 5-12 23 0 6C12 23 31 5 7 0C24-3 14-27 0-4Z',
+   star:'M0-19Q3-3 16 0Q3 3 0 19Q-3 3-16 0Q-3-3 0-19Z',
+   sun:'M0-17L5-9L14-10L10-2L17 4L8 6L7 16L0 10L-7 16L-8 6L-17 4L-10-2L-14-10L-5-9Z',
+   peak:'M-22 11L-6-14L3-2L9-10L23 11L10 2L7 6L-5-4Z'
+  }[token];
+  const prefix=mini?'swatch'+id:'roomFinish';
+  const motif=cut==='chevron'?
+   `<path d="M0 0L40 20V40L0 20ZM40 0L80-20V0L40 20ZM40 40L80 20V40L40 60Z" fill="${trim}" opacity=".24"/>
+    <path d="M0 0L40 20L80 0M0 20L40 40L80 20M40 0V40M0 0V40" stroke="${dark}" stroke-width="2"/>`:
+   cut==='plank'?`<path d="M0 0H80V19H0Z" fill="${trim}" opacity=".24"/><path d="M0 0H80M0 20H80M14 0V20M62 20V40" stroke="${dark}" stroke-width="2"/><path d="M29 9q15 4 34 0M8 34q18-5 34-2" stroke="${dark}" opacity=".6"/>`:
+   `<path d="M0 20L40 0L80 20L40 40Z" fill="${cut==='diamond'?dark:trim}" opacity=".6" stroke="${trim}" stroke-width="2"/>
+    <path d="M0 14L11 20L0 26M80 14L69 20L80 26M30 0L40 6L50 0M30 40L40 34L50 40" fill="${cut==='diamond'?trim:dark}"/>`;
+  return `<defs>
+   <pattern id="${prefix}Panel" patternUnits="userSpaceOnUse" x="0" y="282" width="84" height="72">
+    <rect width="84" height="72" fill="${panel}"/>
+    <path d="M6 66V15Q42-5 78 15V66Z" stroke="${edge}" fill="${inset}" stroke-width="3"/>
+    <path d="M10 61V18Q42 0 74 18V61" stroke="${trim}" stroke-width="2" opacity=".85"/>
+    <path transform="translate(42 37)" d="${badge}" fill="${token==='star'?trim:edge}" opacity=".88"/>
+   </pattern>
+   <pattern id="${prefix}Floor" width="80" height="40" patternUnits="userSpaceOnUse" y="367">
+    <rect width="80" height="40" fill="${wood}"/>${motif}
+   </pattern>
+  </defs>
+  <rect x="-800" y="279" width="2600" height="88" fill="url(#${prefix}Panel)"/>
+  <path d="M-800 276h2600M-800 359h2600" stroke="${edge}" stroke-width="17"/>
+  <path d="M-800 271h2600M-800 354h2600" stroke="${trim}" stroke-width="5"/>
+  <path d="M-800 278h2600M-800 361h2600" stroke="${panel}" stroke-width="6"/>
+  <rect x="-800" y="367" width="2600" height="1250" fill="url(#${prefix}Floor)"/>
+  <path d="M-800 367h2600" stroke="${edge}" stroke-width="5"/>
+  ${mini?'':'<rect x="-800" y="367" width="2600" height="240" fill="url(#floorShade)"/>'}`;
+ }
  function thumb(item){
   const id=item[0];
   let [w,h]=artSize(item),body=art[id];
   const fit=item[5];
+  if(fit==='finish')return `<svg class="art" aria-hidden="true" viewBox="0 268 252 198" fill="none">${finishArt(id,true)}</svg>`;
   if(Object.hasOwn(fittings,fit)){
    const [x,y,fw,fh]=fittings[fit];
    const image=fit==='mat'?rug(id):fit==='door'?doorArt(id):fit==='frame'?
@@ -410,10 +462,11 @@ const catHouse=(()=>{
   <ellipse cx="495" cy="431" rx="198" ry="47" fill="${center}" stroke="${edge}" stroke-width="4"/>
   <ellipse cx="492" cy="431" rx="107" ry="15" fill="#6a292b" opacity=".47"/>`;
  }
- function cabin(paper,mat){
+ function cabin(paper,mat,finish){
   const [base,light,motif]=papers[paper]||['#e7a461','#ffdf9e',''];
   return `<defs>
   <linearGradient id="roomPaper" x2="0" y2="1"><stop stop-color="${base}"/><stop offset=".65" stop-color="${light}"/><stop offset="1" stop-color="${base}"/></linearGradient>
+  <linearGradient id="floorShade" x2="0" y2="1"><stop stop-color="#29182e" stop-opacity=".52"/><stop offset=".42" stop-color="#281423" stop-opacity="0"/><stop offset="1" stop-color="#fff1d9" stop-opacity=".21"/></linearGradient>
   <linearGradient id="floorboards" x2=".1" y2="1"><stop stop-color="#864332"/><stop offset=".48" stop-color="#e09a5f"/><stop offset="1" stop-color="#f6c17f"/></linearGradient>
   <linearGradient id="roomEdge"><stop stop-color="#522633" stop-opacity=".48"/><stop offset=".16" stop-color="#903a27" stop-opacity="0"/><stop offset=".83" stop-color="#903a27" stop-opacity="0"/><stop offset="1" stop-color="#522633" stop-opacity=".48"/></linearGradient>
   <pattern id="ceilingBoards" width="146" height="52" patternUnits="userSpaceOnUse">
@@ -439,18 +492,20 @@ const catHouse=(()=>{
   <path d="M-800 23h2600" stroke="#f7b776" stroke-width="5"/>
   <path d="M-800 35h2600" stroke="#6d3430" stroke-width="6"/>
   <path d="M-800 45h2600" stroke="#793332" opacity=".2" stroke-width="14"/>
+  ${Object.hasOwn(finishes,finish)?finishArt(finish):`
   <rect x="-800" y="280" width="2600" height="90" fill="#974835"/>
   ${repeat(36,i=>`<g transform="translate(${(i-11)*75+12} 288)"><rect width="68" height="62" rx="4" fill="#773a34"/><rect x="4" y="5" width="63" height="56" rx="4" fill="#b66642"/><path d="M12 52H55" stroke="#de9052" stroke-width="3"/></g>`)}
   <path d="M-800 276h2600M-800 359h2600" stroke="#693731" stroke-width="16"/>
   <path d="M-800 271h2600M-800 354h2600" stroke="#f6b674" stroke-width="6"/>
   <path d="M-800 279h2600" stroke="#bc684a" stroke-width="6"/>
-  <path d="M7-90V365M993-90V365" stroke="#68322c" stroke-width="26"/>
-  <path d="M11-90V365M989-90V365" stroke="#ce7750" stroke-width="6"/>
   <path d="M-800 367h2600v1250H-800Z" fill="#f6c17f"/>
   <path d="M-800 367h2600v265H-800Z" fill="url(#floorboards)"/>
   <path d="${repeat(39,i=>`M${(i-19)*70+500} 369l${(i-19)*230} 700`)}" stroke="#76382e" opacity=".46" stroke-width="3"/>
   ${repeat(9,i=>`<path d="M-800 ${394+i*31+i*i*5}h2600" stroke="#73332b" stroke-width="3" opacity=".43"/>
    <path d="M-800 ${398+i*31+i*i*5}h2600" stroke="#ffd190" stroke-width="2" opacity=".55"/>`)}
+`}
+  <path d="M7-90V365M993-90V365" stroke="#68322c" stroke-width="26"/>
+  <path d="M11-90V365M989-90V365" stroke="#ce7750" stroke-width="6"/>
   <path class="sun" d="M330 303H563L840 560H440Z" fill="#fff3b0" opacity=".35"/>
   ${rug(mat)}
   <path d="M-800-100h760v1450h-760ZM1040-100h760v1450h-760Z" fill="#522633" opacity=".48"/>
@@ -759,11 +814,12 @@ const catHouse=(()=>{
    back.replaceChildren();front.replaceChildren();slots.replaceChildren();
   }
   let activeHome={};
-  function show(layout,nextMode,target){
+  function show(layout,nextMode,target,seatX=500){
    layout=unpack(layout);
    activeHome=layout;
    const entering=!shown||mode!==nextMode;
    mode=nextMode;
+   if(entering)center=mode==='owner'?seatX/1000:.5;
    if(!shown){
     document.body.classList.add('houseScene');
     shown=true;
@@ -774,7 +830,7 @@ const catHouse=(()=>{
    const signature=mode+document.documentElement.lang+JSON.stringify(layout)+target;
    if(previous===signature)return;
    previous=signature;slots.replaceChildren();
-   back.innerHTML=cabin(allowed('wallpaper',layout.wallpaper)?layout.wallpaper:'',layout.mat);
+   back.innerHTML=cabin(allowed('wallpaper',layout.wallpaper)?layout.wallpaper:'',layout.mat,layout.finish);
    front.innerHTML=fixtures(layout);
    $('roomDoor').onclick=()=>{if(mode==='owner'||mode==='guest')leave()};
    front.querySelector('.drapes').style.display=layout.curtain==='velvet'?'':'none';
@@ -858,16 +914,19 @@ const catHouse=(()=>{
  }
  return {restSpots,shareLayout,unpack,fittings,fixed,position,arrange,suggest,settle,readDecor,items,variants,baseId,spaces,allowed,findSlot,merge,layout,move,thumb,create};
 })();
-// Floor and furniture anchors share the room's 1000 x 560 coordinate system.
+// Floor and furniture anchors share the room's 1000 × 560 coordinate system.
 function createRoaming({eligible,home,quiet}){
  const cat=document.getElementById('catStage'),pan=document.getElementById('housePan');
  const pet=document.getElementById('pet');
- let active=false,frame=0,follow=true,next;
- const later=()=>{next=Date.now()+35000+Math.random()*75000};
- later();
- const start={x:493,y:439,w:346};
+ const rug={x:493,y:439,w:346};
+ const stops=[{x:170,y:485,w:313},{x:320,y:450,w:316},rug,
+  {x:612,y:489,w:341},{x:712,y:443,w:301},{x:831,y:486,w:317}];
+ const pick=list=>list[Math.floor(Math.random()*list.length)];
  const mix=(a,b,f)=>a+(b-a)*f;
  const ease=v=>v*v*(3-2*v);
+ let active=false,frame=0,follow=false,next,seat=rug,previous=null;
+ const later=()=>{next=Date.now()+105000+Math.random()*155000};
+ later();
  function place({x,y,w}){
   const k=w/420;
   for(const [name,value] of Object.entries({x:x-w/2,y:y-393*k,width:w,height:480*k}))cat.setAttribute(name,value);
@@ -881,65 +940,80 @@ function createRoaming({eligible,home,quiet}){
   if(!active)return;
   active=false;cancelAnimationFrame(frame);
   profileMotion.stop();kittenMotion.stop();delete pet.dataset.act;
-  cat.classList.remove('roaming');place(start);
-  later();
+  cat.classList.remove('roaming');place(seat);
+  follow=false;later();
  }
  function begin(force=false){
   if(active||!eligible(force))return;
-  const beds=catHouse.restSpots(home());
-  const bed=beds.length&&(force||Math.random()<.66)?beds[Math.floor(Math.random()*beds.length)]:null;
-  const end=bed||{x:Math.random()<.5?185:813,y:464,w:273};
-  const sign=Math.sign(end.x-start.x);
-  const approach={x:end.x-sign*(bed?72:0),y:464,w:263};
-  const steps=Math.abs(approach.x-start.x)/81;
-  const travel=steps*1050,leap=bed?660:0;
-  const stay=bed?12500+Math.random()*9000:1400;
-  const route={distance:0,direction:sign,turn:1};
-  let phase='',epoch=performance.now();
-  function change(name){
-   if(phase===name)return;
-   phase=name;
-   if(name==='out'||name==='back'){
-    kittenMotion.stop();delete pet.dataset.act;
-    route.direction=name==='out'?sign:-sign;
+  const start=seat;
+  const beds=catHouse.restSpots(home()).filter(b=>Math.abs(b.x-start.x)>165);
+  const bed=beds.length&&(force||Math.random()<.42)?pick(beds):null;
+  const sign=bed?Math.sign(bed.x-start.x):0;
+  const approach=bed?{x:bed.x-sign*85,y:465,w:288}:null;
+  const choices=stops.filter(p=>p!==previous&&Math.abs(p.x-(approach||start).x)>145&&
+   (!bed||Math.abs(p.x-start.x)>95));
+  const nearby=choices.filter(p=>Math.abs(p.x-(approach||start).x)<420);
+  const goal=pick(nearby.length&&Math.random()<.82?nearby:choices);
+  const legs=[];
+  const walk=(from,to)=>{
+   const length=Math.abs(to.x-from.x);
+   // Short, soft starts and stops with a steady, unhurried stride between them.
+   legs.push({kind:'walk',from,to,ms:1200+length*(22+Math.random()*5),dir:Math.sign(to.x-from.x)});
+  };
+  if(bed){
+   walk(start,approach);
+   legs.push({kind:'up',from:approach,to:bed,dir:sign,ms:740},
+    {kind:'relax',ms:30000+Math.random()*35000},{kind:'wake',ms:2300},
+    {kind:'down',from:bed,to:approach,dir:-sign,ms:680});
+   walk(approach,goal);
+  }else walk(start,goal);
+  const route={distance:0,direction:0,turn:1};
+  let phase,epoch=performance.now();
+  function enter(leg){
+   profileMotion.stop();kittenMotion.stop();delete pet.dataset.act;
+   phase=leg;
+   if(leg.dir){
+    route.direction=leg.dir;route.distance=0;route.turn=leg.kind==='walk'?1:0;
     profileMotion.show(true,route);
-   }else if(name==='sleep'||name==='wake'){
-    profileMotion.stop();
-    pet.dataset.act=name==='sleep'?'relax':'wake';
-    kittenMotion.play(pet.dataset.act);
+   }else{
+    pet.dataset.act=leg.kind;kittenMotion.play(leg.kind);place(bed);
    }
   }
   function draw(now){
    if(!eligible(force)){stop();return}
-   const elapsed=now-epoch,atBed=travel+leap,remaining=2*atBed+stay-elapsed;
-   if(remaining<=0){stop();return}
-   const returning=remaining<atBed;
-   const t=Math.max(0,Math.min(elapsed,remaining));
-   if(t<atBed){
-    change(returning?'back':'out');
-    const f=Math.min(1,t/travel);
-    const jump=leap?Math.max(0,(t-travel)/leap):0;
-    const k=ease(f);
-    route.turn=1-ease(Math.min(1,f*5));
-    route.distance=(returning?1-k:k)*steps*96;
-    place({x:mix(mix(start.x,approach.x,k),end.x,jump),
-     y:mix(mix(start.y,approach.y,k),end.y,jump)-80*4*jump*(1-jump),
-     w:mix(mix(start.w,approach.w,k),end.w,ease(jump))});
-   }else if(bed){
-    change(remaining-atBed<2300?'wake':'sleep');
-    place(end);
-   }else{
-    const u=(elapsed-travel)/stay;
-    route.direction=u<.5?sign:-sign;
-    route.turn=Math.sin(u*Math.PI)**2;
+   while(legs.length&&now-epoch>=legs[0].ms)epoch+=legs.shift().ms;
+   if(!legs.length){previous=start;seat=goal;stop();return}
+   const leg=legs[0];
+   if(phase!==leg)enter(leg);
+   if(leg.dir){
+    const {from,to,ms}=leg,u=(now-epoch)/ms;
+    const jump=leg.kind!=='walk',ramp=Math.min(.28,950/ms);
+    const progress=u<ramp?u*u/(2*ramp):u>1-ramp?1-ramp-(1-u)**2/(2*ramp):u-ramp/2;
+    const k=jump?ease(u):progress/(1-ramp);
+    const p={x:mix(from.x,to.x,k),y:mix(from.y,to.y,k),w:mix(from.w,to.w,k)};
+    if(jump)p.y-=68*4*u*(1-u);
+    else{
+     p.y+=Math.sin(Math.PI*k)*15;
+     route.turn=1-ease(Math.min(1,u*ms/750,(1-u)*ms/750));
+     // Integrate the ground distance at the current body scale.
+     route.distance+=Math.abs(p.x-(leg.lastX??from.x))*420/p.w;
+     leg.lastX=p.x;
+     seat=p;
+    }
+    place(p);
    }
    frame=requestAnimationFrame(draw);
   }
-  active=true;follow=true;quiet();cat.classList.add('roaming');
+  active=true;
+  // Respect manual panning instead of snapping the camera to the cat.
+  const offset=pan.scrollWidth*start.x/1000-pan.scrollLeft-pan.clientWidth/2;
+  follow=pan.scrollWidth<=pan.clientWidth+1||Math.abs(offset)<4||
+   (pan.scrollLeft<1&&offset<0)||(pan.scrollLeft+pan.clientWidth>=pan.scrollWidth-1&&offset>0);
+  quiet();cat.classList.add('roaming');
   draw(epoch);
  }
  setInterval(()=>{
   if(!active&&Date.now()>next&&eligible(false)&&!pet.dataset.act&&!document.hidden)begin();
  },1200);
- return {begin,stop,get active(){return active}};
+ return {begin,stop,restore:()=>place(seat),get seatX(){return seat.x},get active(){return active}};
 }
