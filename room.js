@@ -811,6 +811,7 @@ const catHouse=(()=>{
    pan.scrollLeft=0;pan.classList.remove('pannable');
    vista.setAttribute('preserveAspectRatio','none');
    for(const el of [vista,cat])attr(el,{x:0,y:0,width:'100%',height:'100%',viewBox:'0 0 420 480'});
+   slots.classList.remove('editing');
    back.replaceChildren();front.replaceChildren();slots.replaceChildren();
   }
   let activeHome={};

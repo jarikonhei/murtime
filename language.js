@@ -1,6 +1,10 @@
 // English, Russian, Spanish. The saved preference is independent of the device locale.
 const languages = ['en','ru','es'];
 const words = {
+ compareStudy:['Study comparison','Сравнение учёбы','Comparación de estudio'],
+ compareYou:['You','Ты','Tú'],
+ compareDays:['Active days · last 7','Учебных дней за неделю','Días de estudio · últimos 7'],
+ compareTotal:['Total time','Всего за занятиями','Tiempo total'],
  friendSent:['Request delivered to the account','Заявка отправлена','Solicitud enviada'],
  friendExisting:['Already in your list','Уже в списке друзей','Ya está en tu lista'],
  friendIncoming:['Accept the request below','Прими встречную заявку ниже','Acepta la solicitud de abajo'],

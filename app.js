@@ -292,7 +292,22 @@ function renderRecovery(){
  if(left)stopReaction();
  if(left&&$('pet').dataset.act)stopAct();
  document.body.classList.toggle('recovering',!!left);
- document.body.dataset.mode=left&&s.mode!=='run'?'dead':s.mode;
+ const mode=left&&s.mode!=='run'?'dead':s.mode;
+ const before=document.body.dataset.mode;
+ document.body.dataset.mode=mode;
+ if(before&&mode!==before&&!left&&!reducedMotion.matches){
+  if(mode==='run'||mode==='idle'){
+   $('bodycat').animate([{scale:'1 1'},{scale:'1.025 .956',offset:.3},{scale:'.986 1.027',offset:.7},{scale:'1 1'}],
+    {duration:480,easing:'ease-in-out'});
+  }
+  if(before==='idle'&&mode==='run'&&!document.body.matches('.dressed,.shopping')){
+   const book=$('book');
+   book.classList.add('putAway');
+   const motion=book.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(18px) rotate(-5deg)',opacity:.9,offset:.42},
+    {transform:'translateY(92px) rotate(-13deg) scale(.75)',opacity:0}],{duration:410,easing:'ease-in'});
+   motion.onfinish=motion.oncancel=()=>book.classList.remove('putAway');
+  }
+ }
  speech.sync();
  if(left)$('scene').dataset.mode='dead';
  else delete $('scene').dataset.mode;
@@ -355,7 +370,7 @@ function renderGoogleTasks(){
 let loginPending=false,loginError='';
 function renderAccount(){
  renderGoogleTasks();
- $('account').hidden=!firebaseConfig||testing;
+ $('account').hidden=!firebaseConfig||testing||(currentSheet==='profile'&&!!(accountUid||accountEmail));
  const run=s.mode==='run'||loginPending;
  $('googleButton').disabled=run||!cloudAction;
  $('joinGoogle').disabled=run||!cloudAction||!!accountEmail;
@@ -1074,6 +1089,47 @@ function weekMask(history,last){
 function liveStreak(data){
  return data.last>=key(dateAt(new Date(),-1))?data.streak:0;
 }
+// Keep each person's rolling seven-day activity on the same local calendar.
+function activeDays(last,week){
+ if(!last||!Number.isInteger(week))return 0;
+ const end=new Date(last+'T12:00:00');
+ let count=0;
+ for(let n=0;n<7;n++){
+  const diff=Math.round((end-dateAt(new Date(),-n))/86400000);
+  if(diff>=0&&diff<7&&(week&(1<<diff)))count++;
+ }
+ return count;
+}
+function comparison(data){
+ const box=document.createElement('section');
+ box.className='compareStudy';
+ const add=(parent,tag,content)=>{
+  const child=document.createElement(tag);child.textContent=content;parent.append(child);return child;
+ };
+ add(box,'h3',t('compareStudy'));
+ const people=add(box,'div','');people.className='compareNames';
+ for(const [name,skin] of [[t('compareYou'),progress().wearing.skin],[data.name,data.skin]]){
+  const card=add(people,'div','');
+  card.innerHTML=avatar(skin);add(card,'b',name);
+ }
+ const history=studyHistory();
+ const studied=Array.from({length:7},(_,i)=>history[key(dateAt(new Date(),-i))]?.[1]>0).filter(Boolean).length;
+ const metrics=[
+  ['compareTotal',minutesEarned(),data.minutes,duration],
+  ['inARow',Number($('streakValue').textContent),liveStreak(data),String],
+  ['compareDays',studied,activeDays(data.last,data.week),String,7]
+ ];
+ for(const [label,a,b,fmt,limit] of metrics){
+  if(!Number.isFinite(b)||label==='compareDays'&&data.week==null)continue;
+  const row=add(box,'div','');row.className='compareMetric';
+  add(row,'b',fmt(a));add(row,'span',t(label));add(row,'b',fmt(b));
+  for(const n of [a,b]){
+   const track=add(row,'div','');track.setAttribute('aria-hidden','true');
+   add(track,'i','').style.width=(100*n/(limit||Math.max(1,a,b)))+'%';
+  }
+ }
+ return box;
+}
 function profileStats(el,data){
  el.replaceChildren();
  if(!data)return;
@@ -1083,7 +1139,7 @@ function profileStats(el,data){
   const tile=document.createElement('div'),num=document.createElement('strong');
   num.textContent=value;tile.append(num,label);box.append(tile);
  }
- el.append(box);
+ el.append(el.id==='peerStats'?comparison(data):box);
  if(data.remaining){
   const warning=document.createElement('p');warning.className='catLost';
   warning.textContent=t('catLost')+' · '+t('revival')+' '+duration(data.remaining);
@@ -1182,7 +1238,7 @@ function onboarding(){
   return;
  }
  if(!s.introDone&&!s.cloudSource&&!accountEmail&&!intro.open&&!currentSheet&&!shopping){
-  $('welcomeCat').innerHTML=avatar(progress().wearing.skin);
+  $('welcomeCat').innerHTML=avatar('ginger');
   $('profileForm').hidden=true;$('welcome').hidden=false;
   intro.showModal();$('introTitle').focus({preventScroll:true});
  }
@@ -1555,10 +1611,15 @@ function enterRoom(guest=null){
  planner.close();closeSheet();speech.dismiss();
  inside=true;visitor=guest;setRoomControls(false);
  $('houseLabel').textContent=guest?guest.name:t('enterHouse');
+ revealPlace();
  dress(progress().wearing);
  $(guest&&!guest.id?'leaveHouse':compact?'fullHome':'enterHouse').focus({preventScroll:true});
 }
+function revealPlace(){
+ if(!reducedMotion.matches)$('land').animate([{opacity:.55},{opacity:1}],{duration:240,easing:'ease-out'});
+}
 function leaveRoom(backToPeer=true){
+ revealPlace();
  speech.dismiss();
  const visited=visitor;
  inside=!!visited&&!visited.id;
@@ -1580,7 +1641,6 @@ function applyLook(root,land,container,{skin,hat,suit}){
  const [drop,width]=hatFit[hat]||[0,1];
  byId('wornHat').setAttribute('transform',`translate(210 ${drop}) scale(${width} 1) translate(-210 0)`);
  byId('wornHat').setAttribute('href',hat==='bare'?'':'#'+hat);
- byId('wornSuit').setAttribute('href',suit==='classic'?'':'#'+suit);
  byId('collar').style.display=suit==='classic'?'':'none';
 }
 function dress(outfit){
@@ -1707,7 +1767,10 @@ $('collection').onclick=()=>{
 };
 let openColors='';
 function showSection(key,keepPosition=false){
- if(!keepPosition)openColors='';
+ if(!keepPosition){
+  openColors='';
+  if(!reducedMotion.matches)$('shelf').animate([{opacity:.35,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:195,easing:'ease-out'});
+ }
  const scroll=keepPosition?$('shelf').scrollTop:0;
  category=key;
  $('shelf').dataset.category=key;
@@ -2034,6 +2097,7 @@ function createSpeech(){
  return {sync,say,dismiss};
 }
 const speech=createSpeech();
+for(const tip of document.querySelectorAll('.mascot'))tip.innerHTML=avatar('ginger');
 syncNavigation();
 translate();
 syncTime();

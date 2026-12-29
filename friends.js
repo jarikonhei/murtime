@@ -90,7 +90,7 @@ function createFriends(t,ui){
   $('peerActivity').textContent=data?.remaining?'':[activity(uid),data?'':t('noProfile')].filter(Boolean).join(' · ');
   const last=data?.last;
   const date=last?new Date(last+'T12:00:00'):null;
-  $('peerTime').textContent=data?ui.duration(data.minutes):'—';
+  $('peerDeaths').textContent=data?.deaths??'—';
   $('peerDate').textContent=date?date.toLocaleDateString(document.documentElement.lang,{dateStyle:'long'}):t('noStudy');
  }
  const notice=k=>{$('friendStatus').textContent=k?t(k):''};
@@ -118,7 +118,10 @@ function createFriends(t,ui){
   duo.sync(session,accepted());
   const count=accepted().length;
   $('friendsTotal').textContent=count;
-  $('friendCount').textContent=count||'';
+  $('friendCount').textContent=count;
+  const shortcuts=$('friendShortcuts');
+  shortcuts.replaceChildren();
+  $('openFriends').classList.toggle('incoming',links.some(l=>!l.accepted&&l.members[1]===session?.uid));
   notice(error||feedback||(!session&&uid?status:''));
   if(ui.view()==='friendProfile'&&!accepted().some(l=>peer(l)===selected))ui.show('friends');
   $('friendList').replaceChildren();
@@ -168,6 +171,14 @@ function createFriends(t,ui){
     label.textContent=activity(uid);
     text.append(name,label);open.append(pic,text);
     open.onclick=()=>openPeer(uid);
+    if(shortcuts.childElementCount<4){
+     const card=document.createElement('button');
+     const portrait=pic.cloneNode(true),caption=document.createElement('span');
+     portrait.classList.toggle('online',rank(link)<3);
+     caption.textContent=name.textContent;
+     card.append(portrait,caption);card.onclick=open.onclick;
+     shortcuts.append(card);
+    }
     const quick=open.cloneNode(true),invite=document.createElement('span');
     const d=link.duo;
     invite.textContent=d&&!d.running&&d.at?.toMillis()>Date.now()-120000?

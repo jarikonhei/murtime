@@ -152,8 +152,8 @@ body:not(.atHome) .controls #status{max-width:calc(100% - 100px);text-align:cent
 #furniture.editing .movable{pointer-events:all;touch-action:none;cursor:grab}
 #furniture.editing .moving{cursor:grabbing;opacity:.94}
 #furniture .selectedPiece>rect:last-child,#furniture .moving>rect:last-child{stroke:#fff4ab;stroke-width:3;stroke-dasharray:6 5;rx:10px}
-#land:has(#furniture.editing) #catStage *{pointer-events:none!important}
-#land:has(#furniture.editing) #catStage{opacity:.42}
+.shopping.houseScene #land:has(#furniture.editing) #catStage *{pointer-events:none!important}
+.shopping.houseScene #land:has(#furniture.editing) #catStage{opacity:.42}
 #shelf .paletteCell button{position:relative}
 @media(min-width:761px),(orientation:landscape){.fullRoom #homeTools{bottom:18px}}
 .roomPlay:focus-visible rect{stroke:#69e7b3;stroke-width:5px}

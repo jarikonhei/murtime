@@ -458,8 +458,8 @@ body:not([data-mode=dead]) #kitten[data-reaction=sneeze] #closedeyes{animation:n
 [data-mode=run] #land #pet{animation:none}
 #land #pet[data-act] :is(#head,#bodycat){animation:none;transform:none}
 #land #pet[data-act] #trTail{animation:none;transform-origin:0 0}
-#trShoulder{display:none}
-#land #pet[data-act=wash] #trShoulder{display:inline}
+#trShoulder,#washingSleeve{display:none}
+#land #pet[data-act=wash] :is(#trShoulder,#washingSleeve){display:inline}
 #land #pet[data-act=wash] #trRight{display:none}
 #land #pet[data-act=wash] #trWash{display:inline}
 #land #pet[data-act=wash] #tongue{animation:none;transform-origin:210px 273px;opacity:1}
@@ -624,3 +624,19 @@ body:has(dialog[open]) #speech,.recovering #speech,.resting #speech,.shopping #s
 #catStage.roaming #book{display:none}
 #catStage.roaming #pet{transform:none}
 #land #catStage.roaming #trForelegs{display:inline}
+
+@media(prefers-reduced-motion:no-preference){
+ main #bodycat{transform-origin:210px 390px}
+ main #land #book.putAway{display:inline;pointer-events:none}
+ main #land #pet:not([data-act]){transition:transform .3s ease-out}
+ main #catStage:has(#book.putAway) #trForelegs{animation:revealLegs .4s ease-out}
+ @keyframes revealLegs{0%,42%{opacity:0}100%{opacity:1}}
+ body[data-mode=idle]:not(.dressed,.shopping) main #land #catStage:not(.roaming) #book{animation:pickUp .43s ease-out}
+ body:is([data-mode=idle],[data-mode=run]):not(.shopping) main #land #pet:not([data-act]) #bodycat{animation:softBreath 4.2s ease-in-out infinite}
+ body[data-mode=run] main #kitten:not([data-reaction]) #pet:not([data-act]) #head{animation:lookAround 14s ease-in-out infinite}
+ main #catStage.profilePreview #sideKitten{animation:riseToWalk .29s ease-out;transform-origin:210px 393px}
+ @keyframes softBreath{0%,100%{scale:1 1}48%{scale:1.005 1.023}}
+ @keyframes lookAround{0%,26%,43%,80%,100%{transform:rotate(0)}31%,38%{transform:rotate(-4deg) translateY(2px)}87%,91%{transform:rotate(3deg) translateY(-2px)}}
+ @keyframes riseToWalk{from{scale:1.06 .93}65%{scale:.98 1.015}}
+ @keyframes pickUp{from{opacity:0;transform:translateY(60px) rotate(8deg)}72%{opacity:1;transform:translateY(-3px)}}
+}

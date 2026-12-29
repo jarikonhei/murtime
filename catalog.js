@@ -213,12 +213,14 @@ const sleeveMarks={
 };
 function cuff(id){
  const [cloth,trim,ink]=fabrics[id];
- return `<g stroke="${ink}" stroke-width="3.3">
-  <path d="M-21 18Q-22-6-12-16Q1-25 13-16Q22-6 21 18Q0 27-21 18Z" fill="${cloth}"/>
-  <path d="M-20 15Q-22-5-12-16Q-15-1-10 18" fill="#32172e" opacity=".16" stroke="none"/>
-  <path d="M-21 17Q0 25 21 17L22 26Q3 35-22 26Z" fill="${trim}" stroke-width="2.7"/>
-  <path d="M-14 23Q0 28 15 23" stroke="white" opacity=".46" stroke-width="2" fill="none"/>
-  ${sleeveMarks[id]}
+ // The top opens into the chest. Only the seam and the rolled edge are outlined.
+ return `<g stroke="${ink}" stroke-width="3.2" stroke-linejoin="round">
+  <path d="M-20 18Q-23-5-14-17Q-2-24 14-16Q21-7 20 18Z" fill="${cloth}" stroke="none"/>
+  <path d="M-20 18Q-23-5-14-17Q-15 2-9 20Z" fill="#27162a" opacity=".19" stroke="none"/>
+  <path d="M-20 18Q-23-5-14-17M20 18Q21 5 17-4" fill="none"/>
+  <path d="M-20 15Q0 22 20 15L21 24Q1 31-21 24Z" fill="${trim}" stroke-width="2.6"/>
+  <path d="M-14 20Q0 24 14 20" stroke="white" opacity=".46" stroke-width="1.8" fill="none"/>
+  <g transform="translate(0 -1) scale(.9)" fill="none">${sleeveMarks[id]}</g>
  </g>`;
 }
 // Distinct details on the part of the back visible when curled up or walking.
@@ -244,10 +246,10 @@ function tailor(id,front,dir=1,reach=0){
   near:`translate(${nearX} ${3-6*side}) rotate(${12-37*reach}) scale(${sw+.24*side} ${1+.14*side})`,
   far:`translate(${spread-3*side} 3) rotate(-12) scale(${-sw*front} 1)`,
   // Keep the text readable even when the entire skeleton faces left.
-  print:`translate(${x} ${side*2}) rotate(${-6*side}) scale(${tee?width*dir:width} 1)`
+  print:`translate(${x} ${side*2}) rotate(${-6*side}) scale(${tee?width*dir*.85:width} 1)`
  };
 }
-function vest(id){
+function vest(id,preview=true){
  const pose=tailor(id,1);
  const [cloth,trim,ink]=fabrics[id],cut=vestCut(1,id),cape=id==='royal';
  return `<g stroke="${ink}" stroke-width="3.7" fill="none">
@@ -259,7 +261,7 @@ function vest(id){
    <use href="#back-${id}" transform="translate(-39 -24) rotate(6)"/>
   </g>
   ${cape?`<path d="M-59 24L-39-5L-41 19L-19 9M58 16L37-5L41 14L24 9" fill="#841936" stroke="none"/>`:
-   `<use class="farSleeve" href="#sleeve-${id}" transform="${pose.far}"/>
+   !preview?'':`<use class="farSleeve" href="#sleeve-${id}" transform="${pose.far}"/>
     <use class="nearSleeve" href="#sleeve-${id}" transform="${pose.near}"/>`}
   <use class="chestPrint" href="#stitch-${id}" transform="${pose.print}"/>
  </g>`;
@@ -270,7 +272,8 @@ const outfitArt=[
  ...Object.keys(fabrics).map(id=>
   `<g id="stitch-${id}" stroke="${fabrics[id][2]}" stroke-width="3">${embroidery[id]}</g>
    <g id="back-${id}" fill="none" stroke="${fabrics[id][2]}" stroke-width="2.5">${backDetails[id]}</g>`+
-  (id==='royal'?'':`<g id="sleeve-${id}">${cuff(id)}</g>`)+
+  (id==='royal'?'':`<g id="sleeve-${id}" transform="${id==='loveTee'?'translate(-3 12) scale(.82 .61)':'scale(1)'}">${cuff(id)}</g>`)+
+  svgArt('torso-'+id,`<g transform="translate(210 333)">${vest(id,false)}</g>`)+
   svgArt(id,`<g transform="translate(210 333)">${vest(id)}</g>`))
 ];
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -836,6 +839,9 @@ function fitClothes(land,suit,hat){
  land.dataset.hat=hat;
  land.querySelector('#backPrint')?.setAttribute('href',fabrics[suit]?'#back-'+suit:'');
  const fabric=fabrics[suit];
+ const sleeves=fabric&&suit!=='royal';
+ land.querySelector('#wornSuit').setAttribute('href',fabric?'#torso-'+suit:'');
+ for(const arm of land.querySelectorAll('.armCloth'))arm.setAttribute('href',sleeves?'#sleeve-'+suit:'');
  for(const [i,name] of ['--vest','--vest-trim','--vest-ink'].entries()){
   if(fabric)land.style.setProperty(name,fabric[i]);else land.style.removeProperty(name);
  }

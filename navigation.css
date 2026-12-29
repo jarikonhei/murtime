@@ -320,3 +320,56 @@ body[data-page=planner] #navigation:before{
 .catDays div[aria-current] b{outline:2px solid var(--active);outline-offset:2px}
 .catDays div[aria-current]{color:var(--active)}
 .profileLinks button{box-shadow:0 3px var(--line)}
+
+/* Quick access to friends, including their current cats. */
+#profile{position:relative}
+#profileHero.identity{padding-inline:44px}
+#profile #editProfile{position:absolute;right:10px;top:10px;width:36px;height:36px;color:#24483f;background:#fff9;border-radius:50%}
+#editProfile svg{width:18px}
+#editProfile span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#profile .profileLinks{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;background:var(--selected);border-radius:21px;box-shadow:0 3px var(--line);margin:14px 0 16px}
+#profile #openFriends{padding:0;min-height:40px;justify-content:flex-start;box-shadow:none;font-size:clamp(14px,4.4vw,18px);font-weight:1000}
+#profile #addFriend{width:auto;min-height:38px;margin:0;padding:7px 11px;font-size:clamp(12px,3.45vw,15px);background:var(--green);color:white;box-shadow:0 3px #19523f}
+#friendCount{display:grid;place-items:center;background:var(--paper);font-size:13px;min-width:24px;height:24px;border-radius:15px;padding-inline:4px}
+.incoming #friendCount{outline:2px solid #ed7847}
+#friendShortcuts:not(:empty){display:grid;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#friendShortcuts button{display:grid;justify-items:center;min-width:0;grid-template-columns:minmax(0,1fr);border:0;box-shadow:none;font-size:13px;padding:3px;gap:4px}
+#friendShortcuts button span,.compareNames b{max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#friendShortcuts button div{display:grid;place-items:center;position:relative;width:46px;height:46px;border:2px solid var(--paper);border-radius:50%}
+#friendShortcuts .art{width:36px}
+#friendShortcuts .online:after{content:"";position:absolute;right:-1px;bottom:0;width:10px;height:10px;border:2px solid var(--paper);border-radius:50%;background:#40be72}
+.compareStudy{padding:13px 15px;background:var(--faint);border-radius:21px;margin:10px 0;box-shadow:0 3px var(--line)}
+.compareStudy h3{font-size:17px;font-weight:1000;text-align:center;margin:0 0 8px}
+.compareNames,.compareMetric{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.compareNames>div{display:flex;align-items:center;min-width:0;font-weight:900;gap:6px}
+.compareNames>div:last-child{flex-direction:row-reverse}
+.compareNames svg{width:36px;flex:none}
+.compareMetric{grid-template-columns:1fr minmax(0,1fr) minmax(0,1fr) 1fr;align-items:center;margin-top:11px;font-size:14px;line-height:1.15}
+.compareMetric span{grid-column:2/4;text-align:center;font-weight:800;font-size:13px;color:var(--muted)}
+.compareMetric b:last-of-type{text-align:right}
+.compareMetric>div{grid-column:span 2;border-radius:8px;background:var(--line);overflow:hidden}
+.compareMetric i{display:block;height:9px;border-radius:8px;background:#33aa82;transform-origin:right;margin-left:auto}
+.compareMetric>div:last-child i{margin-left:0;background:#9580e6;transform-origin:left}
+.catTip{display:flex;align-items:center;text-align:left;gap:12px;padding:12px 14px;margin:13px 0 16px;background:var(--faint);border-radius:19px;line-height:1.32}
+.catTip :is(p,small),#friends .catTip small,#streak .catTip #dailyStatus{flex:1;font-size:15px;color:var(--ink);font-weight:800;margin:0;padding:0}
+.mascot{display:grid;place-items:center;width:54px;height:53px;flex:none;position:relative;background:#ffe2ae;border-radius:50%}
+.mascot svg{width:51px;stroke-linejoin:round}
+.mascot:before,.mascot:after{content:"";position:absolute;bottom:0;left:9px;width:11px;height:8px;background:#fff3d5;border:2px solid #783e26;border-radius:10px;z-index:1}
+.mascot:after{left:auto;right:9px}
+@media(max-width:355px){
+ #profile #openFriends svg{display:none}
+ #profile #addFriend{padding-inline:7px}
+ .compareMetric{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .catTip .mascot svg{animation:catHello .52s ease-out}
+ @keyframes catHello{0%{transform:rotate(-12deg) translateY(3px)}58%{transform:rotate(7deg) translateY(-2px)}}
+ .compareMetric i{animation:compareGrow .48s cubic-bezier(.2,.7,.3,1)}
+ @keyframes compareGrow{from{transform:scaleX(0)}}
+ .tabPage .sheet>div:not([hidden]),#planner[open] .pHeading,#pEditor[open] form,#phrases[open],#profileForm:not([hidden]),#store:not([hidden]){animation:panelArrive .23s ease-out}
+ @keyframes panelArrive{from{opacity:0;transform:translateY(9px)}}
+ .profileLinks button,#friendShortcuts button,#shelf button[data-id],#navigation button,#go{transition:scale .14s ease-out,background-color .18s,box-shadow .18s}
+ #friendShortcuts button:active,#shelf button[data-id]:active,#navigation button:active{scale:.95}
+ #shelf [aria-pressed=true] .art{animation:tryOn .24s ease-out;transform-origin:center bottom}
+ @keyframes tryOn{0%{transform:scale(.9)}60%{transform:scale(1.06)}}
+}

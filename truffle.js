@@ -95,6 +95,8 @@ const kittenMotion=(()=>{
   const nx=18*Math.cos(b),ny=18*Math.sin(b);
   el('trShoulder').setAttribute('d',`M219 322 Q216 334 ${ex-13} ${ey+5} Q${ex} ${ey+21} ${ex+14} ${ey+4} Q${ex+22} ${ey-10} 253 309`);
   el('trArm').setAttribute('d',`M${left} ${top} Q${left-dy} ${top+dx} ${ex-nx} ${ey-ny} A18 18 0 0 0 ${ex+nx} ${ey+ny} Q${right-dy} ${bottom+dx} ${right} ${bottom}`);
+  // Keep the rolled cuff above the moving elbow during a face wash.
+  transform('washingSleeve',`translate(${ex-1} ${ey-1}) rotate(${(236-ex)*.8}) scale(-.93 ${Math.max(.5,(ey-294)/46)}) translate(0 -24)`);
   move('trWrist',x,y,angle);
  }
  function wash(t){
@@ -121,6 +123,8 @@ const kittenMotion=(()=>{
   // As the chest rolls down, the back of the vest emerges behind the head.
   transform('wornSuit',`translate(${-3*turn-30*lower**3} ${11*fold*(1-lower)})`);
   transform('foldedVest',`translate(${205+16*fold} 305) scale(${fold}) translate(-205 -305)`);
+  transform('sleeveLeft',`translate(${177-5*turn-9*fold} ${321+21*fold}) rotate(${-5-14*fold}) scale(.94 ${1-.3*fold})`);
+  transform('sleeveRight',`translate(${243-10*turn-3*fold} ${321+23*fold}) rotate(${5-12*fold}) scale(-.94 ${1-.3*fold})`);
   tail(curl);
   head(210-16*turn-29*lower,230+7*turn+85*lower-1.6*breath,-4*turn-8*lower+breath);
   // Only the ribcage expands. Feet and elbows stay on the blanket.
@@ -132,7 +136,9 @@ const kittenMotion=(()=>{
   head(210+4*rise,230-38*rise,-9*rise);
   transform('trBody',`translate(0 390) scale(1 ${1+.23*rise}) translate(0 -390)`);
   transform('trForelegs',`translate(0 383) scale(1 ${1-.12*rise}) translate(0 -383)`);
-  transform('trGear',`translate(0 ${-21-34*rise}) translate(0 300) scale(1 ${1+.24*rise}) translate(0 -300)`);
+  transform('trGear',`translate(0 ${-21-8*rise}) translate(0 300) scale(1 ${1+.13*rise}) translate(0 -300)`);
+  for(const [id,x,sign] of [['sleeveLeft',177,1],['sleeveRight',243,-1]])
+   transform(id,`translate(${x} ${321-14*rise}) rotate(${-5*sign}) scale(${.94*sign} ${1+.45*rise})`);
   transform('trTail',`rotate(${-15*rise} 270 364)`);
  }
  let frame=0,active=false,restStart=0;
@@ -189,7 +195,7 @@ const profileMotion=(()=>{
   const marks=['siam','truffle','calico','cosmos'].includes(skin)?'none':'var(--bands)';
   const headShape='M0-66C47-66 83-35 83 11C83 48 47 66 0 66S-83 48-83 11C-83-35-47-66 0-66Z';
   const leg=(name,far)=>`<g id="side${name}" fill="${far?'var(--shade)':'var(--coat)'}">
-   <path/><g fill="var(--paws)">
+   <path/>${name.startsWith('Front')&&dressed&&suit!=='royal'?`<use class="walkingCuff" href="#sleeve-${suit}"/>`:''}<g fill="var(--paws)">
     <path d="M-15-16C-17-2-9 0 2 0H19C34 0 26-21 10-20Q-5-26-15-16Z"/>
     <path d="M10-1q-2-4 0-8m8 8q-2-3 0-6" fill="none" stroke-width="2.4" opacity=".58"/>
    </g></g>`;
@@ -213,13 +219,14 @@ const profileMotion=(()=>{
     <g id="sideBell"><path d="M239 250Q256 287 302 282L303 294Q251 302 233 262Z" fill="#398975" stroke-width="3.5"/>
     <circle cx="296" cy="299" r="10" fill="#ffc440" stroke-width="3"/><path d="M293 296l1-2" stroke="#fff9cd" stroke-width="3"/></g>
    </g>
-   ${leg('Back',false)}${leg('Front',false)}
+   ${leg('Back',false)}
    <g id="sideTurn" stroke="none">
     <path d="M169 258Q210 238 251 258Q249 312 210 337Q171 312 169 258Z" fill="${muzzle}"/>
     <path d="M171 279Q210 303 249 279" stroke="#358475" stroke-width="12"/>
     <circle cx="210" cy="298" r="10" fill="#ffca48" stroke="var(--outline)" stroke-width="3"/>
    </g>
-   ${dressed?`<g id="sideVest">${vest(suit)}</g>`:''}
+   ${dressed?`<g id="sideVest">${vest(suit,false)}</g>`:''}
+   ${leg('Front',false)}
    <g id="sideHead">
     ${[0,1].map(i=>`<g id="sideEar${i}">
      <path d="M-74-21C-81-49-81-99-70-100Q-57-102-20-62L-34-22Z" fill="var(--coat)"/>
@@ -260,16 +267,14 @@ const profileMotion=(()=>{
   const jacket=get('Vest'),panel=jacket?.firstElementChild;
   const part=selector=>panel?.querySelector(selector);
   const fabric=part('.fabric'),folds=part('.folds'),hem=part('.hem'),seam=part('.backSeam');
-  const print=part('.chestPrint'),near=part('.nearSleeve'),far=part('.farSleeve');
+  const print=part('.chestPrint');
   let lastTurn,lastDir;
-  function wear(turn,bob,dir,cycle,weight){
+  function wear(turn,bob,dir){
    if(!jacket)return;
    const side=1-turn;
    jacket.setAttribute('transform',`translate(${253-43*turn} ${301+bob}) scale(${1-.14*turn} 1)`);
-   const pose=tailor(suit,turn,dir,weight*strideOffset((cycle+contacts[3])%1));
-   if(near)near.setAttribute('transform',pose.near);
    if(turn===lastTurn&&dir===lastDir)return;
-   far?.setAttribute('transform',pose.far);
+   const pose=tailor(suit,turn,dir);
    print.setAttribute('transform',pose.print);
    const cut=vestCut(turn,suit);
    fabric.setAttribute('d',cut.cloth);
@@ -301,7 +306,7 @@ const profileMotion=(()=>{
   }
   // Solve the elbow behind the shoulder-to-wrist line. The scapula glides
   // forward as the paw reaches, while the carpus folds on the return.
-  function foreleg(path,sx,sy,wx,wy){
+  function foreleg(path,sx,sy,wx,wy,sleeve){
    const dx=wx-sx,dy=wy-sy,d=Math.hypot(dx,dy);
    const upper=37,lower=46;
    const along=(upper*upper-lower*lower+d*d)/(2*d);
@@ -310,6 +315,10 @@ const profileMotion=(()=>{
    const bend=.76*Math.sqrt(Math.max(0,upper*upper-along*along));
    const ex=sx+(dx*along-dy*bend)/d,ey=sy+(dy*along+dx*bend)/d;
    const mx=.48*sx+.52*ex,my=.48*sy+.52*ey;
+   if(sleeve){
+    const tilt=Math.atan2(sx-ex,ey-sy)*180/Math.PI;
+    sleeve.setAttribute('transform',`translate(${sx} ${sy}) rotate(${tilt}) scale(1.04 1.08) translate(0 5)`);
+   }
    path.setAttribute('d',`M${sx-18} ${sy-6}
     C${sx-22} ${sy+6} ${ex-17} ${ey-12} ${ex-16} ${ey}
     C${ex-15} ${ey+14} ${wx-15} ${wy-14} ${wx-14} ${wy+3}
@@ -325,6 +334,7 @@ const profileMotion=(()=>{
   }
   const legs=['BackFar','FrontFar','Back','Front'].map((name,i)=>{
    const group=get(name),front=i%2,far=i<2;
+   const sleeve=group.querySelector('.walkingCuff');
    const hip=front?(far?270:258):144;
    return (cycle,bob,weight,turn)=>{
     const dest=204+(far?1:-1)*(front?22:34);
@@ -341,7 +351,7 @@ const profileMotion=(()=>{
     if(front){
      const sx=hip-3+weight*(.32*reach+6*lift)+(far?13:-9)*turn;
      const sy=294+bob+(far?-6:0)-weight*3*Math.sin(u*tau)-5*lift;
-     foreleg(group.firstElementChild,sx,sy,x,wristY);
+     foreleg(group.firstElementChild,sx,sy,x,wristY,sleeve);
      angle=lift*(55-80*swing);
     }else{
      const top=274+bob,knee=.5*(x+hip)+16-8*lift,hock=x-12;
@@ -372,13 +382,13 @@ const profileMotion=(()=>{
    // The far shoulder emerges from behind the chest during the turn.
    if(frontal!==(turn>.61)){
     frontal=!frontal;
-    stage.insertBefore(farArm,frontal?facing:spine);
+    stage.insertBefore(farArm,frontal?get('Front'):spine);
    }
    facing.style.display=frontal?'':'none';
    facing.setAttribute('transform',`translate(${86*(1-turn)} ${bob})`);
    bell.style.display=frontal?'none':'';
    tail.setAttribute('transform',`translate(${137+73*turn} ${280+bob}) rotate(${Math.sin(t*2.9)*8+32*turn}) scale(1 ${1-.48*turn}) translate(-137 -280)`);
-   wear(turn,bob,dir,cycle,weight);
+   wear(turn,bob,dir);
    look(t,bob,turn,weight);
    frame=requestAnimationFrame(draw);
   }

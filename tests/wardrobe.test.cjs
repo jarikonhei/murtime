@@ -43,3 +43,18 @@ test('Short sleeves follow the front stride and stay off the cape',()=>{
   }
  }
 });
+
+test('Only previews bake sleeves into the vest, live sleeves are attached to each foreleg',()=>{
+ for(const [id] of [...catalog.suit.slice(1),giftSet.suit]){
+  assert.doesNotMatch(vest(id,false),/#sleeve-/);
+  assert.ok(outfitArt.some(art=>art.includes('id="torso-'+id+'"')&&art.includes(vest(id,false))),id);
+ }
+ const scene=readFileSync(require.resolve('../index.html'),'utf8');
+ const order=['trGear','trForelegs','trLeft','trLeftLeg','sleeveLeft','trRight','trRightLeg','sleeveRight'];
+ let last=-1;
+ for(const name of order){
+  const at=scene.indexOf('id="'+name+'"');
+  assert.ok(at>last,name);
+  last=at;
+ }
+});
